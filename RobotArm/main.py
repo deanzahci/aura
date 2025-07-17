@@ -1,5 +1,5 @@
 import socket
-from RobotArm.src.robotControl.robotController import robotController
+from src.robotControl.robotController import robotController
 
 
 RC = robotController()
