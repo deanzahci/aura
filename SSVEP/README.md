@@ -9,7 +9,7 @@ SSVEP is a brain-computer interface technique that detects brain responses to vi
 ## Features
 
 - **Multi-class Classification**: Supports up to 4 different visual stimuli (classes 1-4)
-- **Advanced Signal Processing**: 
+- **Advanced Signal Processing**:
   - Notch filtering for power line interference removal
   - Bandpass filtering (1-40 Hz)
   - Power Spectral Density (PSD) feature extraction
@@ -26,11 +26,13 @@ SSVEP is a brain-computer interface technique that detects brain responses to vi
 ## Installation
 
 1. Install required dependencies:
+
 ```bash
 pip install -r requirements.txt
 ```
 
 2. Ensure you have the following packages:
+
 - numpy >= 1.21.0
 - pandas >= 1.3.0
 - scipy >= 1.7.0
@@ -80,11 +82,13 @@ python ssvep_example.py
 ### Data Format
 
 Your EEG data should be in CSV format with:
+
 - Each row represents one EEG sample
 - Each column represents one EEG channel
 - The last column contains the class labels (1-4)
 
 Example:
+
 ```csv
 channel1,channel2,channel3,channel4,channel5,channel6,channel7,channel8,label
 0.123,0.456,0.789,0.234,0.567,0.890,0.345,0.678,1
@@ -126,6 +130,7 @@ The main class that handles all SSVEP processing:
 ### Visual Stimuli Setup
 
 For optimal SSVEP detection, set up your visual stimuli with these frequencies:
+
 - **Class 1**: 7.5 Hz (Red object)
 - **Class 2**: 10.0 Hz (Blue object)
 - **Class 3**: 12.0 Hz (Green object)
@@ -154,6 +159,7 @@ def process_ssvep_selection(eeg_data):
 ### Performance Optimization
 
 For real-time performance:
+
 1. Use pre-trained models
 2. Process data in chunks (2-4 seconds)
 3. Implement confidence thresholds
@@ -162,6 +168,7 @@ For real-time performance:
 ## Performance Metrics
 
 The system provides:
+
 - **Accuracy**: Overall classification accuracy
 - **Confusion Matrix**: Detailed classification results
 - **Classification Report**: Precision, recall, F1-score per class
@@ -223,6 +230,7 @@ processor.model = MLPClassifier(hidden_layer_sizes=(100, 50))
 ## Research Applications
 
 This SSVEP system is suitable for:
+
 - Brain-computer interfaces
 - Assistive technology
 - Gaming applications
@@ -235,4 +243,4 @@ This code is part of the AURA project and follows the project's licensing terms.
 
 ## Contributing
 
-For improvements or bug reports, please refer to the main AURA project guidelines. 
+For improvements or bug reports, please refer to the main AURA project guidelines.
