@@ -6,6 +6,13 @@ This module provides a complete SSVEP (Steady-State Visual Evoked Potential) cla
 
 SSVEP is a brain-computer interface technique that detects brain responses to visual stimuli flickering at specific frequencies. When a user focuses on a flickering object, their brain generates electrical activity at the same frequency, which can be detected in EEG signals.
 
+## how to run
+
+pip install -r requirements.txt or use uv with pyproject.toml
+run the pre processing file
+then run the feature extraction file
+then run the classifier simple ssvep file
+
 ## Features
 
 - **Multi-class Classification**: Supports up to 4 different visual stimuli (classes 1-4)
