@@ -9,4 +9,5 @@ dependencies = []
 [tool.uv.workspace]
 members = [
     "SSVEP",
+    "dataset/p300",
 ]
