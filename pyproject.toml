@@ -10,4 +10,5 @@ dependencies = []
 members = [
     "SSVEP",
     "dataset/p300",
+    "data/mi",
 ]
