@@ -9,5 +9,4 @@ Pz, Cz, POz, PO3, PO4, O1, O2
 
 ## Format
 
-
 You can check the actual data collection script file for details. Each file is for around 150 seconds, and the timing of the blinking is random between 5 to 20 seconds. Those event markers are in the p300-num.csv file.
