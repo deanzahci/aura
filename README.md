@@ -37,4 +37,4 @@ A P300 brain-computer interface model for the AURA (Agentic Unified Robotics Arc
 
 - Trained model saved as `p300_model_aura.pkl`
 - Comprehensive performance metrics
-- Model comparison results 
+- Model comparison results
