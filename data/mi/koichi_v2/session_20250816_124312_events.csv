@@ -1,2 +1,0 @@
-trial,block,label,label_name,sublabel_hand,ts_fix_start_unix,ts_cue_onset_unix,ts_exec_start_unix,ts_exec_end_unix,ts_iti_start_unix,ts_iti_end_unix,ts_fix_start_iso,ts_cue_onset_iso,ts_exec_start_iso,ts_exec_end_iso,ts_iti_start_iso,ts_iti_end_iso
-1,1,1,MI_GRASP,right,1755373392.464453220,1755373394.467056990,1755373395.469383001,1755373399.469502926,1755373399.469633102,1755373401.707909107,2025-08-16T12:43:12-07:00,2025-08-16T12:43:14-07:00,2025-08-16T12:43:15-07:00,2025-08-16T12:43:19-07:00,2025-08-16T12:43:19-07:00,2025-08-16T12:43:21-07:00
