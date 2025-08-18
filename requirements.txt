@@ -4,3 +4,5 @@ scipy>=1.7.0
 scikit-learn>=1.0.0
 matplotlib>=3.5.0
 joblib>=1.1.0 
+fastapi>=0.95.0
+uvicorn>=0.22.0

@@ -1,0 +1,15 @@
+{
+  "fs": 125,
+  "p300_channels": [9, 2, 10, 11, 12, 13, 14],
+  "epoch_tmin": 0.0,
+  "epoch_tmax": 0.8,
+  "feature_order": [
+    "ch9_peak", "ch9_p2p", "ch9_lat", "ch9_mean", "ch9_auc",
+    "ch2_peak", "ch2_p2p", "ch2_lat", "ch2_mean", "ch2_auc",
+    "ch10_peak", "ch10_p2p", "ch10_lat", "ch10_mean", "ch10_auc",
+    "ch11_peak", "ch11_p2p", "ch11_lat", "ch11_mean", "ch11_auc",
+    "ch12_peak", "ch12_p2p", "ch12_lat", "ch12_mean", "ch12_auc",
+    "ch13_peak", "ch13_p2p", "ch13_lat", "ch13_mean", "ch13_auc",
+    "ch14_peak", "ch14_p2p", "ch14_lat", "ch14_mean", "ch14_auc"
+  ]
+}

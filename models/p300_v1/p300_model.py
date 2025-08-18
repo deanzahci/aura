@@ -37,6 +37,7 @@ from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support, confusion_matrix
 import joblib
 import os
+import json
 
 class P300Classifier:
     def __init__(self, fs=125, epoch_tmin=0.0, epoch_tmax=0.8):
@@ -377,24 +378,27 @@ if __name__ == '__main__':
     
     # Process all files and combine data
     available_files = []
-    file_patterns = [
-        # Files without leading zero
-        (1, "data/openbci-1.csv", "data/stim-1.csv"),
-        (2, "data/openbci-2.csv", "data/stim-2.csv"),
-        (3, "data/openbci-3.csv", "data/stim-3.csv"),
-        # Files with leading zero
-        (4, "data/openbci-04.csv", "data/stim-04.csv"),
-        (5, "data/openbci-05.csv", "data/stim-05.csv"),
-        (6, "data/openbci-06.csv", "data/stim-06.csv"),
-        (7, "data/openbci-07.csv", "data/stim-07.csv"),
-        (8, "data/openbci-08.csv", "data/stim-08.csv"),
-        (9, "data/openbci-09.csv", "data/stim-09.csv"),
-        (10, "data/openbci-10.csv", "data/stim-10.csv"),
-    ]
-    
-    for file_id, eeg_file, events_file in file_patterns:
-        if os.path.exists(eeg_file) and os.path.exists(events_file):
-            available_files.append((file_id, eeg_file, events_file))
+    # prefer repo layout data/p300/data, fallback to data/
+    repo_data_candidate = os.path.join('data', 'p300', 'data')
+    base = 'data'
+    if os.path.isdir(repo_data_candidate):
+        base = repo_data_candidate
+
+    # Support both `openbci-1.csv` and `openbci-01.csv` naming
+    for i in range(1, 11):
+        candidates = [
+            (os.path.join(base, f'openbci-{i}.csv'), os.path.join(base, f'stim-{i}.csv')),
+            (os.path.join(base, f'openbci-{i:02}.csv'), os.path.join(base, f'stim-{i:02}.csv')),
+        ]
+        found = False
+        for eeg_path, stim_path in candidates:
+            if os.path.exists(eeg_path) and os.path.exists(stim_path):
+                available_files.append((i, eeg_path, stim_path))
+                found = True
+                break
+        if not found:
+            # not added
+            pass
     
     print(f"Found {len(available_files)} available data files: {[f[0] for f in available_files]}")
     
@@ -526,9 +530,39 @@ if __name__ == '__main__':
         print(f"Model Performance: {'GOOD' if final_accuracy > 0.7 else 'FAIR' if final_accuracy > 0.5 else 'NEEDS IMPROVEMENT'}")
         print(f"\nThis model is ready for real-time AURA BCI!")
         
-        # Save the trained model
+        # Save the trained model (legacy filename)
         joblib.dump(p300.pipeline, 'p300_model_aura.pkl')
         print("Model saved as 'p300_model_aura.pkl'")
+
+        # Also save model and a small manifest into a cache directory that
+        # `P300Deployer` expects (models/p300_v1/cache/default)
+        cache_dir = os.path.join(os.path.dirname(__file__), 'cache', 'default')
+        os.makedirs(cache_dir, exist_ok=True)
+        try:
+            model_path = os.path.join(cache_dir, 'model.joblib')
+            joblib.dump(p300.pipeline, model_path)
+            print(f"Model saved as '{model_path}' for deployer compatibility")
+
+            # Create a simple feature-order manifest so deployers can validate
+            metrics = ['peak', 'p2p', 'lat', 'mean', 'auc']
+            feature_order = []
+            for ch in p300.p300_channels:
+                for m in metrics:
+                    feature_order.append(f"ch{ch}_{m}")
+
+            manifest = {
+                'fs': p300.fs,
+                'p300_channels': p300.p300_channels,
+                'epoch_tmin': p300.epoch_tmin,
+                'epoch_tmax': p300.epoch_tmax,
+                'feature_order': feature_order,
+            }
+            manifest_path = os.path.join(cache_dir, 'manifest.json')
+            with open(manifest_path, 'w') as mf:
+                json.dump(manifest, mf, indent=2)
+            print(f"Wrote manifest to '{manifest_path}'")
+        except Exception as e:
+            print(f"Warning: failed to write deploy artifacts to {cache_dir}: {e}")
         
     else:
         print("No data was successfully processed. Check your file paths and formats.")

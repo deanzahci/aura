@@ -298,6 +298,13 @@ def main():
                 csp_feats = np.vstack([csp_transform(ep, W) for ep in X_epochs_all])
                 X = np.hstack([X, csp_feats])
                 names = names + [f"CSP_{i}" for i in range(args.csp_components)]
+                # Persist CSP weights so inference can compute CSP features from raw epochs
+                try:
+                    wpath = os.path.join(effective_cache_dir, 'csp_W.joblib')
+                    joblib.dump(W, wpath)
+                    print(f"Saved CSP weights to {wpath}")
+                except Exception:
+                    print('Warning: failed to save CSP weights to cache')
         # Safety: ensure names length matches X feature dimension
         if len(names) < X.shape[1]:
             names = names + [f"f{i}" for i in range(len(names), X.shape[1])]
