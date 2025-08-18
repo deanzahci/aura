@@ -1,0 +1,9 @@
+=== mi_v3 Summary ===
+Best Model: LDA
+accuracy: 0.6373
+precision: 0.6471
+recall: 0.6346
+f1: 0.6408
+
+Selected Features:
+ch0_Alpha, ch1_Alpha, ch2_Alpha, ch4_Alpha, ch5_Alpha, ch0_Beta, ch1_Beta, ch3_Beta, ch5_Beta, ch6_Beta, ch0_FB_8_12, ch1_FB_8_12, ch2_FB_8_12, ch4_FB_8_12, ch5_FB_8_12, ch4_FB_12_16, ch0_FB_16_20, ch6_FB_16_20, ch2_FB_20_24, ch4_FB_20_24, ch6_FB_20_24, ch0_FB_24_28, ch2_FB_24_28, ch3_FB_24_28, ch5_FB_24_28, ch6_FB_24_28, ch0_FB_28_32, ch1_FB_28_32, ch4_FB_28_32, ch5_FB_28_32, ch6_FB_28_32, ch0_Mean, ch2_Mean, ch5_Mean, ch6_Mean, ch3_STD, ch5_STD, ch6_STD, ch3_PeakToPeak, ch5_PeakToPeak, ch6_PeakToPeak, ch2_Skewness, ch1_Kurtosis, ch4_Kurtosis, ch5_Kurtosis, ch6_Kurtosis, ch0_Entropy, ch1_Entropy, ch2_Entropy, ch3_Entropy, ch5_Entropy, ch3_RMS, ch4_RMS, ch5_RMS, ch6_RMS, ch0_Median, ch1_Median, ch2_Median, ch3_Median, ch4_Median, ch5_Median, ch6_Median, ch0_HjorthMobility, ch1_HjorthMobility, ch2_HjorthMobility, ch3_HjorthMobility, ch4_HjorthMobility, ch5_HjorthMobility, ch6_HjorthMobility, ch0_HjorthComplexity, ch1_HjorthComplexity, ch2_HjorthComplexity, ch3_HjorthComplexity, ch4_HjorthComplexity, ch5_HjorthComplexity, ch6_HjorthComplexity, ch0_TF_AlphaPower, ch1_TF_AlphaPower, ch2_TF_AlphaPower, ch3_TF_AlphaPower, ch4_TF_AlphaPower, ch5_TF_AlphaPower, ch6_TF_AlphaPower, ch0_TF_BetaPower, ch1_TF_BetaPower, ch2_TF_BetaPower, ch3_TF_BetaPower, ch4_TF_BetaPower, ch5_TF_BetaPower, ch6_TF_BetaPower, CSP_0, CSP_1, CSP_2, CSP_3, CSP_4, CSP_5
