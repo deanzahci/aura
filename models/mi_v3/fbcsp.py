@@ -4,6 +4,7 @@ Filter Bank Common Spatial Patterns (FBCSP) implementation.
 import numpy as np
 from scipy.signal import butter, filtfilt
 from sklearn.base import BaseEstimator, TransformerMixin
+from scipy.linalg import eigh  # stable generalized eigen-solver
 
 
 class FilterBankCSP(BaseEstimator, TransformerMixin):
@@ -62,10 +63,11 @@ class FilterBankCSP(BaseEstimator, TransformerMixin):
             cov_trial = np.cov(trial.T)
             cov_class2 += cov_trial / len(X_class2)
         
-        # Solve generalized eigenvalue problem
-        eigenvals, eigenvects = np.linalg.eig(cov_class1, cov_class1 + cov_class2)
-        eigenvals = np.real(eigenvals)
-        eigenvects = np.real(eigenvects)
+        # Composite covariance
+        Cc = cov_class1 + cov_class2
+        # Solve generalized eigenvalue problem: cov_class1 * w = lambda * Cc * w
+        # Use symmetric solver for stability
+        eigenvals, eigenvects = eigh(cov_class1, Cc)
         
         # Sort by eigenvalues
         idx = np.argsort(eigenvals)[::-1]

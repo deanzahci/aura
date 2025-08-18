@@ -1,7 +1,7 @@
 import os
 import csv
 import json
-from typing import Dict, List, Tuple
+from typing import Dict, List, Tuple, Optional
 import numpy as np
 
 from .io_openbci import read_openbci_csv, extract_exg_and_ts
@@ -55,7 +55,7 @@ def build_epochs(
     channels: List[int],
     fs: int,
     use_cue_window: bool,
-    fixed_len: float | None,
+    fixed_len: Optional[float],
     slack_pre: float,
     slack_post: float,
     notch_50: bool,
@@ -64,8 +64,8 @@ def build_epochs(
     bp_high: float,
     bp_order: int,
     car: bool = False,
-    winsor: float | None = None,
-    debug_max_trials: int | None = None,
+    winsor: Optional[float] = None,
+    debug_max_trials: Optional[int] = None,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Return (epochs, labels)
     epochs: list of np.ndarray (samples x channels) concatenated into ragged via array of objects or padded? 

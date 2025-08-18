@@ -23,4 +23,3 @@ def basic_clean(x: np.ndarray, fs: int, notch_50: bool, notch_60: bool, bp_low: 
         y = notch_filter(y, fs, 60.0)
     y = bandpass_filter(y, fs, bp_low, bp_high, order=bp_order)
     return y
-

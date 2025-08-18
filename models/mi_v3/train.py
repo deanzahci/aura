@@ -63,6 +63,7 @@ def main():
     ap.add_argument("--random-state", type=int, default=V3Config.random_state)
     ap.add_argument("--cache-dir", type=str, default=V3Config.cache_dir)
     ap.add_argument("--debug-max-trials", type=int, default=None)
+    ap.add_argument("--fast", action="store_true", help="Faster run: use a small classifier set without GridSearch/Voting")
     args = ap.parse_args()
 
     cfg = V3Config()
@@ -153,7 +154,8 @@ def main():
                 debug_max_trials=args.debug_max_trials,
             )
 
-        unique_runs = np.unique(run_ids)
+    # Always derive folds from the current epoch build later to avoid mismatch with cache
+    # unique_runs will be computed from run_ids_all per fixed_len sweep
         fixed_lens = args.sweep_fixed if args.sweep_fixed else [args.fixed_len]
         best_overall = None
         for flen in fixed_lens:
@@ -178,12 +180,15 @@ def main():
             )
             X_base_all = build_features(X_epochs_all, args.fs)
 
+            # Derive unique runs from the current build to avoid empty folds under debug caps
+            unique_runs = np.unique(run_ids_all)
             fold_metrics = []
             for test_run in unique_runs:
                 tr_mask = run_ids_all != test_run
                 te_mask = run_ids_all == test_run
                 if te_mask.sum() == 0 or tr_mask.sum() == 0:
                     continue
+                print(f"[LOSO] Test run {int(test_run)}: te={int(te_mask.sum())}, tr={int(tr_mask.sum())}")
 
                 if args.use_csp:
                     W, _ = compute_csp_filters(X_epochs_all[tr_mask], y_all[tr_mask], n_components=args.csp_components)
@@ -205,11 +210,14 @@ def main():
 
                 clfs = get_classifiers()
                 grids = get_param_grids()
+                if args.fast:
+                    # keep only light, strong baselines
+                    clfs = {k: v for k, v in clfs.items() if k in ("LDA", "SVM_Linear")}
                 best_f1 = -1.0
                 best_name, best_model = None, None
                 trained = []
                 for name, clf in clfs.items():
-                    if name in grids:
+                    if not args.fast and name in grids:
                         grid = GridSearchCV(clf, grids[name], cv=3, n_jobs=-1)
                         grid.fit(X_tr, y_tr)
                         model = grid.best_estimator_
@@ -222,24 +230,25 @@ def main():
                         best_f1, best_name, best_model = f1, name, model
 
                 # try voting
-                try:
-                    hard = VotingClassifier(trained, voting="hard").fit(X_tr, y_tr)
-                    y_pred = hard.predict(X_te)
-                    f1 = f1_score(y_te, y_pred)
-                    if f1 > best_f1:
-                        best_f1, best_name, best_model = f1, "VotingHard", hard
-                except Exception:
-                    pass
-                soft_models = [(n, m) for n, m in trained if hasattr(m, "predict_proba")]
-                if soft_models:
+                if not args.fast:
                     try:
-                        soft = VotingClassifier(soft_models, voting="soft").fit(X_tr, y_tr)
-                        y_pred = soft.predict(X_te)
+                        hard = VotingClassifier(trained, voting="hard").fit(X_tr, y_tr)
+                        y_pred = hard.predict(X_te)
                         f1 = f1_score(y_te, y_pred)
                         if f1 > best_f1:
-                            best_f1, best_name, best_model = f1, "VotingSoft", soft
+                            best_f1, best_name, best_model = f1, "VotingHard", hard
                     except Exception:
                         pass
+                    soft_models = [(n, m) for n, m in trained if hasattr(m, "predict_proba")]
+                    if soft_models:
+                        try:
+                            soft = VotingClassifier(soft_models, voting="soft").fit(X_tr, y_tr)
+                            y_pred = soft.predict(X_te)
+                            f1 = f1_score(y_te, y_pred)
+                            if f1 > best_f1:
+                                best_f1, best_name, best_model = f1, "VotingSoft", soft
+                        except Exception:
+                            pass
                 y_pred = best_model.predict(X_te)
                 fold_metrics.append({
                     "run": int(test_run),
@@ -373,6 +382,25 @@ def main():
     joblib.dump(scaler, fscaler)
     joblib.dump(sel_names, fselected)
     print(f"Saved model and artifacts to {effective_cache_dir}")
+
+    # Write a manifest.json so deployers can deterministically load features
+    try:
+        import json
+        sel_idx_list = sel_idx.tolist() if hasattr(sel_idx, 'tolist') else list(sel_idx)
+        manifest = {
+            'n_channels': n_ch,
+            'csp_components': args.csp_components if args.use_csp else 0,
+            'feature_order': names,
+            'selected_names': sel_names,
+            'selected_indices': sel_idx_list,
+            'scaler_n_features_in': getattr(scaler, 'n_features_in_', None),
+            'sklearn_version': getattr(__import__('sklearn'), '__version__', None),
+        }
+        with open(os.path.join(effective_cache_dir, 'manifest.json'), 'w') as mf:
+            json.dump(manifest, mf, indent=2)
+        print(f'Wrote manifest to {os.path.join(effective_cache_dir, "manifest.json")}')
+    except Exception:
+        print('Warning: failed to write manifest.json')
 
     # Write a small summary log like mi_v1
     logs_dir = os.path.join(os.path.dirname(args.cache_dir), "logs")

@@ -16,8 +16,8 @@ def get_classifiers():
         "SVM_Linear": SVC(kernel="linear", probability=True, random_state=42),
         "RandomForest": RandomForestClassifier(n_estimators=100, random_state=42),
         "KNN": KNeighborsClassifier(),
-        "LogisticRegression": LogisticRegression(max_iter=1000, random_state=42),
-        "LogReg_Elastic": LogisticRegression(max_iter=5000, random_state=42, solver="saga", penalty="elasticnet"),
+        "LogisticRegression": LogisticRegression(max_iter=2000, random_state=42),
+        "LogReg_Elastic": LogisticRegression(max_iter=10000, random_state=42, solver="saga", penalty="elasticnet", l1_ratio=0.5),
         "AdaBoost": AdaBoostClassifier(n_estimators=50, random_state=42),
     "GradientBoosting": GradientBoostingClassifier(n_estimators=50, random_state=42),
     }

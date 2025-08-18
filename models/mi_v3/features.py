@@ -23,14 +23,16 @@ def _hjorth(x: np.ndarray):
 
 
 def _bandpower_welch(x: np.ndarray, fs: int, band: tuple) -> np.ndarray:
-    """Welch bandpower per-channel with fixed params for stability.
+    """Welch bandpower per-channel with FIXED params for stability.
     x: (samples, channels) -> returns (channels,)
     """
-    target_nperseg = 256
-    nperseg = min(target_nperseg, len(x))
-    if nperseg < 16:
-        nperseg = len(x)
-    noverlap = max(0, nperseg // 2)
+    # FIXED parameters for consistent output length
+    nperseg = 256  # Always use 256-point segments
+    noverlap = 128  # Always use 50% overlap
+    # Zero-pad if signal is too short
+    if len(x) < nperseg:
+        pad_len = nperseg - len(x)
+        x = np.pad(x, ((0, pad_len), (0, 0)), mode='constant')
     f, Pxx = welch(x, fs=fs, nperseg=nperseg, noverlap=noverlap, axis=0)
     idx = (f >= band[0]) & (f <= band[1])
     if not np.any(idx):
@@ -43,11 +45,13 @@ def _bandpowers_welch_multi(x: np.ndarray, fs: int, bands: list[tuple[float, flo
     """Return stacked bandpowers per-channel for each band in bands.
     Output shape: (len(bands) * n_channels,)
     """
-    target_nperseg = 256
-    nperseg = min(target_nperseg, len(x))
-    if nperseg < 16:
-        nperseg = len(x)
-    noverlap = max(0, nperseg // 2)
+    # FIXED parameters for consistent output length
+    nperseg = 256  # Always use 256-point segments
+    noverlap = 128  # Always use 50% overlap
+    # Zero-pad if signal is too short
+    if len(x) < nperseg:
+        pad_len = nperseg - len(x)
+        x = np.pad(x, ((0, pad_len), (0, 0)), mode='constant')
     f, Pxx = welch(x, fs=fs, nperseg=nperseg, noverlap=noverlap, axis=0)
     out = []
     for band in bands:
@@ -61,21 +65,29 @@ def _bandpowers_welch_multi(x: np.ndarray, fs: int, bands: list[tuple[float, flo
 
 
 def _tf_bandpower(x: np.ndarray, fs: int, band: tuple) -> np.ndarray:
-    """STFT mean power in band per-channel with fixed params.
+    """STFT mean power in band per-channel with FIXED params.
     x: (samples, channels) -> returns (channels,)
     """
-    target_nperseg = 128
-    nperseg = min(target_nperseg, len(x))
-    if nperseg < 16:
-        nperseg = len(x)
-    noverlap = max(0, nperseg // 2)
+    # FIXED parameters for consistent output length
+    nperseg = 128  # Always use 128-point segments for STFT
+    noverlap = 64   # Always use 50% overlap
+    # Zero-pad if signal is too short
+    if len(x) < nperseg:
+        pad_len = nperseg - len(x)
+        x = np.pad(x, ((0, pad_len), (0, 0)), mode='constant')
     f, t, Zxx = stft(x, fs=fs, nperseg=nperseg, noverlap=noverlap, axis=0)
     power = np.abs(Zxx) ** 2
     idx = (f >= band[0]) & (f <= band[1])
     if not np.any(idx) or power.size == 0:
         return np.zeros(x.shape[1], dtype=float)
-    # mean over freq and time, remains per channel
-    band_power = power[idx, :, :].mean(axis=(0, 1))
+    # Extract power in frequency band and average over time
+    band_power = power[idx, :, :].mean(axis=(0, 2))  # mean over freq bins and time
+    # Ensure output has correct shape (n_channels,)
+    if band_power.size != x.shape[1]:
+        if band_power.size < x.shape[1]:
+            band_power = np.pad(band_power, (0, x.shape[1] - band_power.size))
+        else:
+            band_power = band_power[:x.shape[1]]
     return np.asarray(band_power).reshape(-1)
 
 
