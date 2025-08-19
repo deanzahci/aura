@@ -2,6 +2,14 @@
 
 This module builds a subject-specific Motor Imagery (MI) classifier from your OpenBCI recordings, aligned by UNIX timestamps to the cue/exec windows you logged with the CLI script.
 
+## Model summary (Selected model and representative score)
+
+- **Selected model**: Filter-Bank CSP (FBCSP) + SelectKBest + LDA
+- **Representative score**: Mean F1 ≈ 0.61 (LOSO evaluation, per-run F1 typically 0.52–0.67)
+- **Rationale**: Most stable and practical performance in our experiments, easy to implement, and consistently outperformed other pipelines
+
+For more details and comparisons, see the "Full model list, measured performance, and rationale" section below.
+
 Key points
 - Data source: `data/mi/koichi_v2/data/<run>/`
   - EEG: `eeg-<run>.csv` (OpenBCI raw, 16 EXG channels + extra columns)
