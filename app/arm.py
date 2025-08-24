@@ -49,6 +49,10 @@ class ArmController:
         while findObject:
             if self.cap.isOpened():
                 ret, frame = self.cap.read()
+                #BLOCKING
+                #Current setup relies on dev pressing q when all markers' positions have been set correctly
+                #the production version will automtically terminate the camera on its ownsearching when all markers have reasonable coordinates
+                #this is marked with #BLOCKING becuase this while loop will only end once the markers have been set, blocking the normal loop
                 if cv2.waitKey(1) & 0xFF == ord('q'):
                     findObject = False
                 if ret:
@@ -81,13 +85,16 @@ class ArmController:
     def pick(self):
         print("OPENING CLAW")
         self.RC.openClaw()
+        #BLOCKING
         time.sleep(1)
         #currPos = self.getPosition()
         print( self.currPos)
         self.currPos[2] -= 50
         self.RC.goToPos(self.convertToArmFrame(self.currPos), False)
+        #BLOCKING
         time.sleep(1)
         self.RC.closeClaw()
+        #BLOCKING
         time.sleep(1)
         self.currPos[2] += 50
         self.RC.goToPos(self.convertToArmFrame(self.currPos), False)
@@ -96,8 +103,10 @@ class ArmController:
     def drop(self):
         self.currPos[2] -= 50
         self.RC.goToPos(self.convertToArmFrame(self.currPos), False)
+        #BLOCKING
         time.sleep(1)
         self.RC.openClaw()
+        #BLOCKING
         time.sleep(1)
         self.currPos[2] += 50
         self.RC.goToPos(self.convertToArmFrame(self.currPos), False)
