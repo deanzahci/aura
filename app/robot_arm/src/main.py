@@ -10,7 +10,7 @@ from marker import Marker
 #Getting values from the Config File
 import configparser
 parser = configparser.ConfigParser()
-parser.read("src/config.cfg")
+parser.read("config.cfg")
 shoulder = parser['Arm'].getint('shoulderArm') #Shoulder Length
 elbow = parser['Arm'].getint('elbowArm') #Elbow Arm Length
 wrist = parser['Arm'].getint('wristArm') #Wrist+Claw(Closed) Length

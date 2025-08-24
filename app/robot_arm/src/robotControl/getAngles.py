@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 checkPlot = True
 
 chain = ikpy.chain.Chain.from_urdf_file(
-    "RobotArm/src/robotControl/robotArm.urdf",base_elements=["base_stand"], 
+    "robot_arm/src/robotControl/robotArm.urdf",base_elements=["base_stand"], 
     active_links_mask=[False, True, True, True, True, False],
     last_link_vector = [0, 0, -0.11]  # adjust based on claw length
     )

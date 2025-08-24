@@ -12,7 +12,7 @@ import numpy as np
 
 import configparser
 parser = configparser.ConfigParser()
-parser.read("src/config.cfg")
+parser.read("config.cfg")
 
 armX = parser['Arm'].getint('armXpos')
 armY = parser['Arm'].getint('armYpos')
@@ -71,7 +71,7 @@ while findObject:
         ret, frame = cap.read()
         if cv2.waitKey(1) & 0xFF == ord('q'):
             findObject = False
-            cv2.imwrite('src/GeminiImage.jpg', frame)
+            cv2.imwrite('GeminiImage.jpg', frame)
         if ret:
             markers = tags.getpos(frame) #Get Marker 4 world xy position
             print(markers)

@@ -3,12 +3,12 @@ import time
 import configparser # Config Info
 import socket
 
-from RobotArm.src.robotControl import trapezoidalMotion as trap
-from RobotArm.src.robotControl import getAngles as IK
+from . import trapezoidalMotion as trap
+from . import getAngles as IK
 
 
 parser = configparser.ConfigParser()
-parser.read("RobotArm/src/config.cfg")
+parser.read("robot_arm/src/config.cfg")
 
 #This code handles setting robot joint angles and serial communication with the Arduino Uno in the Robot Arm
 
@@ -20,7 +20,7 @@ dt = float(parser['Motion'].get('dt'))
 
 
 class robotController:
-    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    #sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     ser = None
     init = False
 
@@ -38,7 +38,8 @@ class robotController:
             print("Error initilizing Arduino .. is it plugged in?")
             print("Running Detached Arduino State")
             self.arduino = False
-        time.sleep(2)  # Wait for Arduino to reset and establish connection
+        #BLOCKING
+        time.sleep(2) #Wait two seconds for Arduino to init - this can be removed (its just a good practice)
         IK.init_plot()
         self.init = True
         
@@ -48,10 +49,12 @@ class robotController:
 
     def closeClaw(self):
         self.claw = 0
+        self.updateArm()
         return self.claw
 
     def openClaw(self):
         self.claw = 90
+        self.updateArm()
         return self.claw
 
     def updateArm(self):
@@ -65,7 +68,7 @@ class robotController:
         angle[1] = (180-(180-self.values[1]-25))
         angle[2] = 180 + self.values[2] + 45
         angle[3] = int(self.values[3] * (180/130))
-        angle[4] = 90
+        angle[4] = self.claw
 
         angle2[0] = int(self.values[0])
         angle2[1] = int(self.values[1])
@@ -78,12 +81,12 @@ class robotController:
         encoded2 = data2.encode()
         if(self.arduino):
             self.ser.write(encoded)
-        try:
-            self.sock.sendall(encoded2)
+        #try:
+        #    self.sock.sendall(encoded2)
             #sockresponse = self.sock.recv(1024).decode("utf-8")
             #print(sockresponse)
-        except:
-            self.initUnity("127.0.0.1", 25001)
+        #except:
+        #    self.initUnity("127.0.0.1", 25001)
         #print("Sent:", data.strip())
         # Read the response from Arduino
         if(self.arduino):
@@ -102,16 +105,18 @@ class robotController:
                 for pointarr in motion:
                     self.values = IK.getAngs([pointarr[0] / 1000, pointarr[1] / 1000, pointarr[2] / 1000])
                     self.updateArm()
+                    #BE CAREFUL HERE - the time sleep might cause issues with the threading
+                    #BLOCKING
                     time.sleep(dt)
         else:
             self.values = IK.getAngs([(endPos[0]) / 1000, (endPos[1]) / 1000, (endPos[2])/1000])
         self.updateArm()
-        self.currPos = endPos
+        self.currPos = endPos.copy()
         #print(self.currPos)
         return self.values
 
     def reset(self):
-        array = parser.get('Arm', 'ResetPos')
+        array = parser.get('Arm', 'resetPos')
         arr = [value.strip() for value in array.split(',')]
         ints = list(map(int, arr))
         self.goToPos(ints.copy(), False)

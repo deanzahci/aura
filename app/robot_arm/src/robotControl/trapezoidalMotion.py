@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import configparser
 
 parser = configparser.ConfigParser()
-parser.read("RobotArm/src/config.cfg")
+parser.read("robot_arm/src/config.cfg")
 
 vmax = int(parser['Motion'].getint('vmax'))
 amax = int(parser['Motion'].getint('amax'))
