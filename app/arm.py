@@ -12,6 +12,7 @@ class ArmController:
     RC = None
     cap = cv2.VideoCapture(0)
     currPos = [0,0,0]
+    deposit = {4: [-1,-1], 11: [-1,-1]}
 
     #currently only has support for markers positioning not marker rotations
     # 4 Possible Markers available - ID indexed from 0 to 3
@@ -47,7 +48,10 @@ class ArmController:
         '''
         findObject = True
         self.resetArm()
-        while findObject:
+        start_time = time.time()
+                
+        #Camera runs for 6 seconds and collect as much qr code data as possible
+        while findObject and (time.time() - start_time) < 6.0:
             if self.cap.isOpened():
                 ret, frame = self.cap.read()
                 #BLOCKING
@@ -58,15 +62,21 @@ class ArmController:
                     findObject = False
                 if ret:
                     markers = tags.getpos(frame) 
-                    print("Maker Location: ", self.markerList[2])
-                    if len(markers) >= 4: 
-                        pass
-                        #PLACEHOLDER - ADD LOGIC TO ONLY STOP THE LOOP IF ALL NECESSARY MARKERS ARE FOUND
-                        #findObject = False
-                    self.markerList[0].updatePos(markers[0]) #Update Marker4 object
-                    self.markerList[1].updatePos(markers[1]) #Update Marker5 object
-                    self.markerList[2].updatePos(markers[2]) #Update Marker6 object
-                    self.markerList[3].updatePos(markers[3]) #Update Marker7 object
+                    # markers now are object positions: [obj0, obj1, obj2, obj3]
+                    for idx in range(min(4, len(markers))):
+                        x, y = markers[idx][0], markers[idx][1]
+                        if x > 0 and y > 0:
+                            self.markerList[idx].updatePos([x, y])
+                            print("Found: ", self.markerList[idx])
+                    # capture deposit markers if present at indices 4 and 5
+                    if len(markers) >= 5:
+                        dx, dy = markers[4][0], markers[4][1]
+                        if dx > 0 and dy > 0:
+                            self.deposit[4] = [dx, dy]
+                    if len(markers) >= 6:
+                        ex, ey = markers[5][0], markers[5][1]
+                        if ex > 0 and ey > 0:
+                            self.deposit[11] = [ex, ey]
                 cv2.imshow('Aruco Pose Estimation', frame)
         return True #Successfully Found the markers and updated their positions
     def convertToArmFrame(self, coords):
@@ -74,7 +84,6 @@ class ArmController:
     def goToPosition(self, coords: list = None, markerID: int = None):
         if coords == None:
             coords = [self.markerList[markerID].x, self.markerList[markerID].y, 0]
-        print("Moving arm to ", coords)
         coords[2] += 60
         #coords needs to be adjusted to reference the robot's local plane before calling goToPos
         currPos = self.getPosition()
@@ -83,6 +92,16 @@ class ArmController:
         data = self.RC.goToPos(self.convertToArmFrame(coords), True)
         self.currPos = coords.copy()
         strdata = (str(data[0]) + ", " + str(data[1]) + ", " + str(data[2]) + str(data[3]) + ", " + str(data[4]) + ", ")
+
+    def goToDeposit(self, deposit_id: int):
+        if deposit_id not in self.deposit:
+            print("Invalid deposit id. Use 4 or 11.")
+            return
+        pos = self.deposit[deposit_id]
+        if pos[0] <= 0 or pos[1] <= 0:
+            print(f"Deposit {deposit_id} position not available yet.")
+            return
+        self.goToPosition(coords=[pos[0], pos[1], 0])
 
     def pick(self):
         print("OPENING CLAW")
@@ -118,26 +137,33 @@ class ArmController:
         self.RC.reset()
 
     def releaseServos(self):
+        self.RC.reset()
+        time.sleep(1)
         self.RC.release()
 
     def close(self):
+        self.RC.reset()
         self.RC.release()
-        self.RC.close()    
+        self.RC.close()   
 
+    
 if __name__ == "__main__":
     #RUN THIS SCRIPT DIRECTLY TO OPEN A TESTBED FOR ALL THIS CLASS'S
     arm = ArmController()
     print("=== Arm Controller Class Testbed ===")
     print("Available commands:")
     print("1. go <x> <y> <z> - Move to coordinates")
-    print("2. marker <id> - Move to marker position (0-3, where 3 = marker 7)")
+    print("2. marker <id> - Move to marker position (0-3, where 3 = obj3)")
+    print("2b. deposit <4|11> - Move to deposit marker 4 or 11")
     print("3. pick - Close claw")
     print("4. drop - Open claw")
     print("5. reset - Reset arm position")
     print("6. release - Release servos")
     print("7. update - Update marker positions")
     print("8. status - Show current status")
-    print("9. quit - Exit")
+    print("9. markers - Show tracked object marker positions (0..3)")
+    print("10. deposits - Show deposit marker positions (4,11)")
+    print("11. quit - Exit")
     print("========================")
     
     while True:
@@ -168,6 +194,22 @@ if __name__ == "__main__":
                         print("Error: marker ID must be 0, 1, 2, or 3")
                 except ValueError:
                     print("Error: marker ID must be a number")
+            elif command[0] == "deposit" and len(command) == 2:
+                try:
+                    dep_id = int(command[1])
+                    if dep_id in (4, 11):
+                        arm.goToDeposit(dep_id)
+                    else:
+                        print("Error: deposit id must be 4 or 11")
+                except ValueError:
+                    print("Error: deposit id must be a number")
+            elif command[0] == "markers":
+                for i, m in enumerate(arm.markerList):
+                    print(f"marker[{i}] -> [{m.x}, {m.y}]")
+            elif command[0] == "deposits":
+                for k in (4,11):
+                    v = arm.deposit.get(k, [-1,-1])
+                    print(f"deposit[{k}] -> {v}")
                     
             elif command[0] == "pick":
                 arm.pick()

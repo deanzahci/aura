@@ -36,10 +36,8 @@ def getpos(frame):
     marker1pos, marker1rot = np.array([0,0,0]), np.array([0,0,0])
     marker2pos, marker2rot = np.array([0,0,0]), np.array([0,0,0])
     marker3pos, marker3rot = np.array([0,0,0]), np.array([0,0,0])
-    marker4pos, marker4rot = np.array([0,0,0]), np.array([0,0,0])
-    marker5pos, marker5rot = np.array([0,0,0]), np.array([0,0,0])
-    marker6pos, marker6rot = np.array([0,0,0]), np.array([0,0,0])
-    marker7pos, marker7rot = np.array([0,0,0]), np.array([0,0,0])
+    # tracked markers for desk mapping
+    id_to_cam = {i: np.array([0,0,0]) for i in range(4, 14)}
 
     # Convert frame to grayscale
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -53,41 +51,31 @@ def getpos(frame):
 
         # Estimate pose for each marker
         for i in range(len(ids)):
-            if ids[i][0] == 5 or ids[i][0] == 6 or ids[i][0] == 7:
+            mid = int(ids[i][0])
+            # Use small marker size for ids 5,6,7,8,9,10,12,13 (NOT 4 or 11 which are 5cm deposits)
+            if mid in (5,6,7,8,9,10,12,13):
                 objp_used = objp_5_6
             else:
                 objp_used = objp
             ret_pnp, rvec, tvec = cv2.solvePnP(objp_used, corners[i].reshape((4, 2)), 
                                             camera_matrix, dist_coeffs, flags=cv2.SOLVEPNP_IPPE_SQUARE)
             if ret_pnp:
-                # Draw the axis on the marker
                 cv2.drawFrameAxes(frame, camera_matrix, dist_coeffs, rvec, tvec, 0.03)
-                print("Detected marker IDs:", ids) 
-                if ids[i][0] == 0:
+                if mid == 0:
                     marker0pos = tvec.flatten()
                     marker0rot = rvec.flatten()
-                elif ids[i][0] == 1:
+                elif mid == 1:
                     marker1pos = tvec.flatten()
                     marker1rot = rvec.flatten()
-                elif ids[i][0] == 2:
+                elif mid == 2:
                     marker2pos = tvec.flatten()
                     marker2rot = rvec.flatten()
-                elif ids[i][0] == 3:
+                elif mid == 3:
                     marker3pos = tvec.flatten()
                     marker3rot = rvec.flatten()
-                elif ids[i][0] == 4:
-                    marker4pos = tvec.flatten()
-                    marker4rot = rvec.flatten()
-                elif ids[i][0] == 5:
-                    marker5pos = tvec.flatten()
-                    marker5rot = rvec.flatten()
-                elif ids[i][0] == 6:
-                    marker6pos = tvec.flatten()
-                    marker6rot = rvec.flatten()
-                elif ids[i][0] == 7:
-                    marker7pos = tvec.flatten()
-                    marker7rot = rvec.flatten()
-    #print("Marker positions:", marker0pos, marker1pos, marker2pos, marker3pos, marker4pos)
+                elif 4 <= mid <= 13:
+                    id_to_cam[mid] = tvec.flatten()
+
     imagepoints = [
             (marker0pos[0],marker0pos[1]),
             (marker1pos[0],marker1pos[1]),
@@ -102,24 +90,44 @@ def getpos(frame):
         (355,0),
         (355,400)
     ]
-    marker4, marker5, marker6, marker7 = (-1,-1),(-1,-1),(-1,-1),(-1,-1)
-    #Adjusting for fact that markers are raised up on the blocks
-    if marker4pos[0] != 0:
-        marker4 = map_desk_coordinates(imagepoints, mappoints, [(marker4pos[0], marker4pos[1])])
-    if marker5pos[0] != 0:
-        marker5 = map_desk_coordinates(imagepoints, mappoints, [(marker5pos[0], marker5pos[1])])
-        #marker5[1] -= 16
-        #marker5[0] += 5
-    if marker6pos[0] != 0:
-        marker6 = map_desk_coordinates(imagepoints, mappoints, [(marker6pos[0], marker6pos[1])])
-        #marker6[0] -= 15
-        #marker6[1] -= 5
-    if marker7pos[0] != 0:
-        marker7 = map_desk_coordinates(imagepoints, mappoints, [(marker7pos[0], marker7pos[1])])
-        #marker7[0] -= 15
-        #marker7[1] -= 5
-    
-    return [marker4,marker5,marker6,marker7]
+
+    # Map camera coords to desk coords for ids 4–13
+    desk = {k: (-1,-1) for k in range(4,14)}
+    for k in range(4,14):
+        cam = id_to_cam[k]
+        if cam[0] != 0:
+            mapped = map_desk_coordinates(imagepoints, mappoints, [(cam[0], cam[1])])
+            desk[k] = (float(mapped[0]), float(mapped[1]))
+
+    # Triangulate object position from a pair of markers
+    def triangulate(p1, p2):
+        x1, y1 = p1
+        x2, y2 = p2
+        if x1 <= 0 or x2 <= 0 or y1 <= 0 or y2 <= 0:
+            return (-1,-1)
+        xFIRST = (x1+x2)/2 - (y2-y1)/2
+        xSECOND = (x1+x2)/2 + (y2-y1)/2
+        yFIRST = (y1+y2)/2 + (x2-x1)/2
+        ySECOND = (y1+y2)/2 - (x2-x1)/2
+        base_x, base_y = 182.5, 50.2
+        d_first = (xFIRST - base_x) * (xFIRST - base_x) + (yFIRST - base_y) * (yFIRST - base_y)
+        d_second = (xSECOND - base_x) * (xSECOND - base_x) + (ySECOND - base_y) * (ySECOND - base_y)
+        if d_second < d_first:
+            return (xSECOND, ySECOND)
+        return (xFIRST, yFIRST)
+
+    # Objects per guidelines
+    # MARKER 4 and 11 reserved for deposit (not returned here)
+    # (5,6)->obj0, (7,8)->obj1, (9,10)->obj2, (12,13)->obj3
+    obj0 = triangulate(desk[5], desk[6])
+    obj1 = triangulate(desk[7], desk[8])
+    obj2 = triangulate(desk[9], desk[10])
+    obj3 = triangulate(desk[12], desk[13])
+    # Deposit markers
+    dep4 = desk[4]
+    dep11 = desk[11]
+
+    return [obj0, obj1, obj2, obj3, dep4, dep11]
 
 def map_desk_coordinates(image_points, desk_points, test_points):
     """
@@ -149,4 +157,3 @@ def map_desk_coordinates(image_points, desk_points, test_points):
     desk_mapped = cv2.perspectiveTransform(test_pts, H)
 
     return desk_mapped.squeeze()  # Output as (M,2)
-

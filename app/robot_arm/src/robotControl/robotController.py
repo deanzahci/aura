@@ -99,6 +99,7 @@ class robotController:
     def goToPos(self,endPos, smoothing):
         #Given an end goal position, generate and follows a trapezoidal path from current position
         #note, this function runs in coordinate plane LOCAL to the robot base
+        print("Going To: ", endPos)
         if smoothing == True:
             motion = trap.trapXYZ(self.currPos, endPos.copy())
             if motion != 0:
@@ -127,8 +128,9 @@ class robotController:
         if(self.arduino):
             self.ser.write(data.encode())
             response = self.ser.readline().decode().strip()
-            print(response)
+            #print(response)
         else:
+            print("Arduino not connected!")
             print(data)
 
     def close(self):

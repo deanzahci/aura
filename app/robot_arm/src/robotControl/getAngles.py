@@ -51,15 +51,15 @@ def getAngs(target_position):
         # Ensure angles are within valid ranges
         angs = [int(angs[2]), int(angs[3]), int(angs[4]), int(angs[1]), 90]
         
-        print(f"Negative X detected. Original: {original_position}, Transformed: {target_position}")
-        print(f"Transformed Angles: {angs}")
+        #print(f"Negative X detected. Original: {original_position}, Transformed: {target_position}")
+        #print(f"Transformed Angles: {angs}")
         
     else:
         # Normal case - positive X
         ik = chain.inverse_kinematics(target_position, target_orientation = [0, 0, 1], orientation_mode="Z")
         angs = list(map(lambda r:math.degrees(r),ik.tolist()))
         angs = [int(angs[2]), int(angs[3]), int(angs[4]), int(angs[1]), 90]
-        print("Angles: ", angs)
+        #print("Angles: ", angs)
     
     if(checkPlot):
         forwardKinematics(original_position, ik)
