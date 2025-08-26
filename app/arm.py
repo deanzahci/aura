@@ -25,9 +25,7 @@ class ArmController:
         self.updateMarkers()
         self.drop()
         self.currPos = self.RC.currPos
-        
-    def resetArm(self):
-        self.RC.reset()
+
     def getPosition(self):
         #Return the xyz coordinates the arm is pointed towards as array[]
         if self.RC:
@@ -79,8 +77,10 @@ class ArmController:
                             self.deposit[11] = [ex, ey]
                 cv2.imshow('Aruco Pose Estimation', frame)
         return True #Successfully Found the markers and updated their positions
+
     def convertToArmFrame(self, coords):
         return [coords[0]-182.5, coords[1]-50.2, coords[2]-40]
+
     def goToPosition(self, coords: list = None, markerID: int = None):
         if coords == None:
             coords = [self.markerList[markerID].x, self.markerList[markerID].y, 0]
@@ -120,7 +120,7 @@ class ArmController:
         self.currPos[2] += 50
         self.RC.goToPos(self.convertToArmFrame(self.currPos), False)
 
-    
+   
     def drop(self):
         self.currPos[2] -= 50
         self.RC.goToPos(self.convertToArmFrame(self.currPos), False)
