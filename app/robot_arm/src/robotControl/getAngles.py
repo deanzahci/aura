@@ -28,20 +28,43 @@ def init_plot(): #Initialize Matplotlib Visualization
         plt.show()
 
 def getAngs(target_position):
-    flipBase = False #When x becomes negative IKPy was having errors, so flipBase fixes it
-    if (target_position[0] <= 0):
-        target_position[0] *= -1
-        flipBase = True
-
+    """
+    Get inverse kinematics angles for target position.
+    Properly handles negative X coordinates by using coordinate transformation.
+    """
+    original_position = target_position.copy()
     
-    ik = chain.inverse_kinematics(target_position, target_orientation = [0, 0, 1], orientation_mode="Z")
-    angs = list(map(lambda r:math.degrees(r),ik.tolist()))
-    print("Angles: ", angs )
+    # Check if we need to handle negative X
+    if target_position[0] < 0:
+        # Transform to positive X space for IKPy
+        # This is equivalent to rotating the robot base 180 degrees
+        target_position[0] = abs(target_position[0])
+        
+        # Solve IK in the transformed space
+        ik = chain.inverse_kinematics(target_position, target_orientation = [0, 0, 1], orientation_mode="Z")
+        angs = list(map(lambda r:math.degrees(r),ik.tolist()))
+        
+        # Transform the angles back to the original coordinate system
+        # Base rotation needs 180 degree offset
+        angs[1] = (angs[1] + 180) % 360
+        
+        # Ensure angles are within valid ranges
+        angs = [int(angs[2]), int(angs[3]), int(angs[4]), int(angs[1]), 90]
+        
+        print(f"Negative X detected. Original: {original_position}, Transformed: {target_position}")
+        print(f"Transformed Angles: {angs}")
+        
+    else:
+        # Normal case - positive X
+        ik = chain.inverse_kinematics(target_position, target_orientation = [0, 0, 1], orientation_mode="Z")
+        angs = list(map(lambda r:math.degrees(r),ik.tolist()))
+        angs = [int(angs[2]), int(angs[3]), int(angs[4]), int(angs[1]), 90]
+        print("Angles: ", angs)
+    
     if(checkPlot):
-        forwardKinematics(target_position, ik)
-    if(flipBase):
-        angs[1] = abs(180-angs[1])
-    return [int(angs[2]), int(angs[3]), int(angs[4]), int(angs[1]), 90]
+        forwardKinematics(original_position, ik)
+    
+    return angs
 
 def forwardKinematics(target_position, ik):
     #Allows for double checking of Arm Values and matplot visualization

@@ -14,8 +14,8 @@ class ArmController:
     currPos = [0,0,0]
 
     #currently only has support for markers positioning not marker rotations
-    # 3 Possible Markers available - ID indexed from 0 to 1
-    markerList = [Marker(0, [0,0], [0,0,0]), Marker(1, [0,0], [0,0,0]), Marker(2, [0,0], [0,0,0])]
+    # 4 Possible Markers available - ID indexed from 0 to 3
+    markerList = [Marker(0, [0,0], [0,0,0]), Marker(1, [0,0], [0,0,0]), Marker(2, [0,0], [0,0,0]), Marker(3, [0,0], [0,0,0])]
    
     def __init__(self):
         print("Initializing Robot Arm")
@@ -46,6 +46,7 @@ class ArmController:
         updates all marker positions based upon camera and homography input data
         '''
         findObject = True
+        self.resetArm()
         while findObject:
             if self.cap.isOpened():
                 ret, frame = self.cap.read()
@@ -58,13 +59,14 @@ class ArmController:
                 if ret:
                     markers = tags.getpos(frame) 
                     print("Maker Location: ", self.markerList[2])
-                    if len(markers) >= 3: 
+                    if len(markers) >= 4: 
                         pass
                         #PLACEHOLDER - ADD LOGIC TO ONLY STOP THE LOOP IF ALL NECESSARY MARKERS ARE FOUND
                         #findObject = False
                     self.markerList[0].updatePos(markers[0]) #Update Marker4 object
-                    self.markerList[1].updatePos(markers[1]) #Update Marker4 object
-                    self.markerList[2].updatePos(markers[2]) #Update Marker4 object
+                    self.markerList[1].updatePos(markers[1]) #Update Marker5 object
+                    self.markerList[2].updatePos(markers[2]) #Update Marker6 object
+                    self.markerList[3].updatePos(markers[3]) #Update Marker7 object
                 cv2.imshow('Aruco Pose Estimation', frame)
         return True #Successfully Found the markers and updated their positions
     def convertToArmFrame(self, coords):
@@ -112,6 +114,7 @@ class ArmController:
         self.RC.goToPos(self.convertToArmFrame(self.currPos), False)
 
     def resetArm(self):
+        self.RC.openClaw()
         self.RC.reset()
 
     def releaseServos(self):
@@ -122,11 +125,12 @@ class ArmController:
         self.RC.close()    
 
 if __name__ == "__main__":
+    #RUN THIS SCRIPT DIRECTLY TO OPEN A TESTBED FOR ALL THIS CLASS'S
     arm = ArmController()
     print("=== Arm Controller Class Testbed ===")
     print("Available commands:")
     print("1. go <x> <y> <z> - Move to coordinates")
-    print("2. marker <id> - Move to marker position")
+    print("2. marker <id> - Move to marker position (0-3, where 3 = marker 7)")
     print("3. pick - Close claw")
     print("4. drop - Open claw")
     print("5. reset - Reset arm position")
@@ -158,10 +162,10 @@ if __name__ == "__main__":
             elif command[0] == "marker" and len(command) == 2:
                 try:
                     marker_id = int(command[1])
-                    if 0 <= marker_id <= 2:
+                    if 0 <= marker_id <= 3:
                         arm.goToPosition(markerID=marker_id)
                     else:
-                        print("Error: marker ID must be 0, 1, or 2")
+                        print("Error: marker ID must be 0, 1, 2, or 3")
                 except ValueError:
                     print("Error: marker ID must be a number")
                     

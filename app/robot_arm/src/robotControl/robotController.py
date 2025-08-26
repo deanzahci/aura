@@ -53,7 +53,7 @@ class robotController:
         return self.claw
 
     def openClaw(self):
-        self.claw = 90
+        self.claw = 100
         self.updateArm()
         return self.claw
 

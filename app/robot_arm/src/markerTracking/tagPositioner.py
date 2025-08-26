@@ -10,7 +10,7 @@ camera_matrix = np.array([[2227.35615, 0, 951.228987],
 dist_coeffs = np.array([0.12121332,-2.37294524 , 0.06190478 , 0.01709179 , 6.04749432], dtype=np.float32)
 
 # Define marker side length in meters (adjust if needed)
-marker_length = 0.05  # 5 cm marker
+marker_length = 0.047  # 5 cm marker
 marker5_6_length = 0.02  # 2 cm markers (for marker 5 and marker 6)
 
 # Define dictionary and detector parameters
@@ -39,6 +39,7 @@ def getpos(frame):
     marker4pos, marker4rot = np.array([0,0,0]), np.array([0,0,0])
     marker5pos, marker5rot = np.array([0,0,0]), np.array([0,0,0])
     marker6pos, marker6rot = np.array([0,0,0]), np.array([0,0,0])
+    marker7pos, marker7rot = np.array([0,0,0]), np.array([0,0,0])
 
     # Convert frame to grayscale
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -52,7 +53,7 @@ def getpos(frame):
 
         # Estimate pose for each marker
         for i in range(len(ids)):
-            if ids[i][0] == 5 or ids[i][0] == 6:
+            if ids[i][0] == 5 or ids[i][0] == 6 or ids[i][0] == 7:
                 objp_used = objp_5_6
             else:
                 objp_used = objp
@@ -83,6 +84,9 @@ def getpos(frame):
                 elif ids[i][0] == 6:
                     marker6pos = tvec.flatten()
                     marker6rot = rvec.flatten()
+                elif ids[i][0] == 7:
+                    marker7pos = tvec.flatten()
+                    marker7rot = rvec.flatten()
     #print("Marker positions:", marker0pos, marker1pos, marker2pos, marker3pos, marker4pos)
     imagepoints = [
             (marker0pos[0],marker0pos[1]),
@@ -93,12 +97,12 @@ def getpos(frame):
     
     #Homography edge April Tag Points
     mappoints = [
-        (0,365),
+        (0,400),
         (0,0),
-        (365,0),
-        (365,365)
+        (355,0),
+        (355,400)
     ]
-    marker4, marker5, marker6 = (-1,-1),(-1,-1),(-1,-1)
+    marker4, marker5, marker6, marker7 = (-1,-1),(-1,-1),(-1,-1),(-1,-1)
     #Adjusting for fact that markers are raised up on the blocks
     if marker4pos[0] != 0:
         marker4 = map_desk_coordinates(imagepoints, mappoints, [(marker4pos[0], marker4pos[1])])
@@ -110,7 +114,12 @@ def getpos(frame):
         marker6 = map_desk_coordinates(imagepoints, mappoints, [(marker6pos[0], marker6pos[1])])
         #marker6[0] -= 15
         #marker6[1] -= 5
-    return [marker4,marker5,marker6]
+    if marker7pos[0] != 0:
+        marker7 = map_desk_coordinates(imagepoints, mappoints, [(marker7pos[0], marker7pos[1])])
+        #marker7[0] -= 15
+        #marker7[1] -= 5
+    
+    return [marker4,marker5,marker6,marker7]
 
 def map_desk_coordinates(image_points, desk_points, test_points):
     """
