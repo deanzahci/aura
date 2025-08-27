@@ -1,9 +1,12 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import configparser
+from pathlib import Path
 
 parser = configparser.ConfigParser()
-parser.read("robot_arm/src/config.cfg")
+# Resolve config.cfg located at: app/robot_arm/src/config.cfg relative to this file app/robot_arm/src/robotControl/trapezoidalMotion.py
+_CONFIG_PATH = Path(__file__).resolve().parent.parent / "config.cfg"
+parser.read(_CONFIG_PATH)
 
 vmax = int(parser['Motion'].getint('vmax'))
 amax = int(parser['Motion'].getint('amax'))

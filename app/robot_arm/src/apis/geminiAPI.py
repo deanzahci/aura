@@ -4,8 +4,13 @@ import cv2
 import configparser
 import base64
 from google.genai import types
+from pathlib import Path
 parser = configparser.ConfigParser()
-parser.read("src/config.cfg")
+# This file: app/robot_arm/src/apis/geminiAPI.py ; config at app/robot_arm/src/config.cfg
+_THIS_DIR = Path(__file__).resolve().parent
+_CONFIG_PATH = _THIS_DIR.parent / "config.cfg"
+_IMAGE_PATH = _THIS_DIR.parent / "GeminiImage.jpg"
+parser.read(_CONFIG_PATH)
 
 key = parser['API'].get('APIKey')
 
@@ -39,7 +44,7 @@ I have a robotic arm with a claw that moves based on given commands. Output an a
     Red Block position = {str(object1)} Green Block position = {str(object2)}
     Command: {command}"""
 
-    with open('src/GeminiImage.jpg', 'rb') as f:
+    with open(_IMAGE_PATH, 'rb') as f:
         image_bytes = f.read()
 #gemini-2.0-flash
     response = client.models.generate_content(

@@ -9,8 +9,11 @@ from marker import Marker
 
 #Getting values from the Config File
 import configparser
+from pathlib import Path
 parser = configparser.ConfigParser()
-parser.read("config.cfg")
+# config.cfg is sibling to this file in app/robot_arm/src/
+_CONFIG_PATH = Path(__file__).resolve().parent / "config.cfg"
+parser.read(_CONFIG_PATH)
 shoulder = parser['Arm'].getint('shoulderArm') #Shoulder Length
 elbow = parser['Arm'].getint('elbowArm') #Elbow Arm Length
 wrist = parser['Arm'].getint('wristArm') #Wrist+Claw(Closed) Length

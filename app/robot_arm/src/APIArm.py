@@ -11,8 +11,12 @@ from marker import Marker
 import numpy as np
 
 import configparser
+from pathlib import Path
 parser = configparser.ConfigParser()
-parser.read("config.cfg")
+# config.cfg located in same directory as this file
+_THIS_DIR = Path(__file__).resolve().parent
+_CONFIG_PATH = _THIS_DIR / "config.cfg"
+parser.read(_CONFIG_PATH)
 
 armX = parser['Arm'].getint('armXpos')
 armY = parser['Arm'].getint('armYpos')
@@ -71,7 +75,8 @@ while findObject:
         ret, frame = cap.read()
         if cv2.waitKey(1) & 0xFF == ord('q'):
             findObject = False
-            cv2.imwrite('GeminiImage.jpg', frame)
+            # Save reference image next to this script deterministically
+            cv2.imwrite(str(_THIS_DIR / 'GeminiImage.jpg'), frame)
         if ret:
             markers = tags.getpos(frame) #Get Marker 4 world xy position
             print(markers)

@@ -1,5 +1,6 @@
 import ikpy.chain
 import ikpy.utils.plot as plot_utils
+from pathlib import Path
 
 import numpy as np
 import time
@@ -9,11 +10,12 @@ import matplotlib.pyplot as plt
 
 checkPlot = True
 
+_URDF_PATH = Path(__file__).resolve().with_name("robotArm.urdf")
 chain = ikpy.chain.Chain.from_urdf_file(
-    "robot_arm/src/robotControl/robotArm.urdf",base_elements=["base_stand"], 
+    str(_URDF_PATH), base_elements=["base_stand"],
     active_links_mask=[False, True, True, True, True, False],
-    last_link_vector = [0, 0, -0.11]  # adjust based on claw length
-    )
+    last_link_vector=[0, 0, -0.11]  # adjust based on claw length
+)
 
 # Global figure and axis
 fig, ax = None, None

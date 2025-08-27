@@ -2,13 +2,16 @@ import serial
 import time
 import configparser # Config Info
 import socket
+from pathlib import Path
 
 from . import trapezoidalMotion as trap
 from . import getAngles as IK
 
 
 parser = configparser.ConfigParser()
-parser.read("robot_arm/src/config.cfg")
+# config.cfg is located at: app/robot_arm/src/config.cfg ; this file is in app/robot_arm/src/robotControl/
+_CONFIG_PATH = Path(__file__).resolve().parent.parent / "config.cfg"
+parser.read(_CONFIG_PATH)
 
 #This code handles setting robot joint angles and serial communication with the Arduino Uno in the Robot Arm
 
