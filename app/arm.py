@@ -22,30 +22,30 @@ class ArmController:
         print("Initializing Robot Arm")
         self.RC = robotController()
         self.RC.reset()
-        self.updateMarkers()
+        self._update_markers()
         self.drop()
         self.currPos = self.RC.currPos
 
-    def getPosition(self):
+    def _get_position(self):
         #Return the xyz coordinates the arm is pointed towards as array[]
         if self.RC:
             return self.RC.currPos.copy()
         else:
             return ("RC has not initialized, cannot get current position")
    
-    def getArmAngles(self):
+    def _get_arm_angles(self):
         #Returns the current arm joint angles as an array[]
         if self.RC:
             return self.RC.values
         else:
             return ("RC has not initialized, cannot get arm angles")
 
-    def updateMarkers(self):
+    def _update_markers(self):
         '''
         updates all marker positions based upon camera and homography input data
         '''
         findObject = True
-        self.resetArm()
+        self.reset_arm()
         start_time = time.time()
                 
         #Camera runs for 6 seconds and collect as much qr code data as possible
@@ -78,22 +78,22 @@ class ArmController:
                 cv2.imshow('Aruco Pose Estimation', frame)
         return True #Successfully Found the markers and updated their positions
 
-    def convertToArmFrame(self, coords):
+    def _convert_to_arm_frame(self, coords):
         return [coords[0]-182.5, coords[1]-50.2, coords[2]-40]
 
-    def goToPosition(self, coords: list = None, markerID: int = None):
+    def _go_to_position(self, coords: list = None, markerID: int = None):
         if coords == None:
             coords = [self.markerList[markerID].x, self.markerList[markerID].y, 0]
         coords[2] += 60
         #coords needs to be adjusted to reference the robot's local plane before calling goToPos
-        currPos = self.getPosition()
+        currPos = self._get_position()
         currPos[2] += 100
-        self.RC.goToPos(self.convertToArmFrame(currPos), False)
-        data = self.RC.goToPos(self.convertToArmFrame(coords), True)
+        self.RC.goToPos(self._convert_to_arm_frame(currPos), False)
+        data = self.RC.goToPos(self._convert_to_arm_frame(coords), True)
         self.currPos = coords.copy()
         strdata = (str(data[0]) + ", " + str(data[1]) + ", " + str(data[2]) + str(data[3]) + ", " + str(data[4]) + ", ")
 
-    def goToDeposit(self, deposit_id: int):
+    def go_to_deposit(self, deposit_id: int):
         if deposit_id not in self.deposit:
             print("Invalid deposit id. Use 4 or 11.")
             return
@@ -101,42 +101,42 @@ class ArmController:
         if pos[0] <= 0 or pos[1] <= 0:
             print(f"Deposit {deposit_id} position not available yet.")
             return
-        self.goToPosition(coords=[pos[0], pos[1], 0])
+        self._go_to_position(coords=[pos[0], pos[1], 0])
 
     def pick(self):
         print("OPENING CLAW")
         self.RC.openClaw()
         #BLOCKING
         time.sleep(1)
-        #currPos = self.getPosition()
+        #currPos = self._get_position()
         print( self.currPos)
         self.currPos[2] -= 50
-        self.RC.goToPos(self.convertToArmFrame(self.currPos), False)
+        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False)
         #BLOCKING
         time.sleep(1)
         self.RC.closeClaw()
         #BLOCKING
         time.sleep(1)
         self.currPos[2] += 50
-        self.RC.goToPos(self.convertToArmFrame(self.currPos), False)
+        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False)
 
    
     def drop(self):
         self.currPos[2] -= 50
-        self.RC.goToPos(self.convertToArmFrame(self.currPos), False)
+        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False)
         #BLOCKING
         time.sleep(1)
         self.RC.openClaw()
         #BLOCKING
         time.sleep(1)
         self.currPos[2] += 50
-        self.RC.goToPos(self.convertToArmFrame(self.currPos), False)
+        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False)
 
-    def resetArm(self):
+    def reset_arm(self):
         self.RC.openClaw()
         self.RC.reset()
 
-    def releaseServos(self):
+    def _release_servos(self):
         self.RC.reset()
         time.sleep(1)
         self.RC.release()
@@ -181,7 +181,7 @@ if __name__ == "__main__":
             elif command[0] == "go" and len(command) == 4:
                 try:
                     x, y, z = float(command[1]), float(command[2]), float(command[3])
-                    arm.goToPosition(coords=[x, y, z])
+                    arm._go_to_position(coords=[x, y, z])
                 except ValueError:
                     print("Error: x, y, z must be numbers")
                     
@@ -189,7 +189,7 @@ if __name__ == "__main__":
                 try:
                     marker_id = int(command[1])
                     if 0 <= marker_id <= 3:
-                        arm.goToPosition(markerID=marker_id)
+                        arm._go_to_position(markerID=marker_id)
                     else:
                         print("Error: marker ID must be 0, 1, 2, or 3")
                 except ValueError:
@@ -198,7 +198,7 @@ if __name__ == "__main__":
                 try:
                     dep_id = int(command[1])
                     if dep_id in (4, 11):
-                        arm.goToDeposit(dep_id)
+                        arm.go_to_deposit(dep_id)
                     else:
                         print("Error: deposit id must be 4 or 11")
                 except ValueError:
@@ -220,21 +220,21 @@ if __name__ == "__main__":
                 print("Claw opened")
                 
             elif command[0] == "reset":
-                arm.resetArm()
+                arm.reset_arm()
                 print("Arm reset to home position")
                 
             elif command[0] == "release":
-                arm.releaseServos()
+                arm._release_servos()
                 print("Servos released")
                 
             elif command[0] == "update":
                 print("Updating marker positions...")
-                arm.updateMarkers()
+                arm._update_markers()
                 print("Markers updated")
                 
             elif command[0] == "status":
-                pos = arm.getPosition()
-                angles = arm.getArmAngles()
+                pos = arm._get_position()
+                angles = arm._get_arm_angles()
                 print(f"Current position: {pos}")
                 print(f"Current angles: {angles}")
                 
