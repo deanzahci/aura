@@ -1,118 +1,130 @@
-import webbrowser
-import multiprocessing as mp
+import multiprocessing
+import multiprocessing.queue
 
 import time
 import tkinter as tk
 from tkinter import ttk
 
-from logic import Logic
+from app.arm import ArmController
+from app.blink import P300BlinkManager
 
 class App(tk.Tk):
-    def __init__(self, logic):
+    """
+    Main application class for Aura GUI using P300 ML model.
+    """
+    def __init__(self, arm: ArmController, blink: P300BlinkManager):
         super().__init__()
-        self.logic = logic
+        self.arm = arm
+        self.blink = blink
+
+        # Basic window settings
         self.title("Aura")
         self.width = 750
         self.height = self.width
         self.geometry(f"{self.width}x{self.height}")
         self.resizable(False, False)
-        self.pages_cache = {}
-        self.mode_simple:bool = False
-        self.update_page(PageInit)
 
-        self.grid_rowconfigure(0, weight=1)
-        self.grid_rowconfigure(2, weight=1)
-        self.grid_columnconfigure(0, weight=1)
-        self.grid_columnconfigure(2, weight=1)
+        self.is_initial = True
+        self.pages_cache = {}
+        self.update_page(PageStart)
 
     def update_page(self, page_class):
+        self.clear_widgets()
         page = self.pages_cache.get(page_class)
         if page is None:
-            page = page_class(self, self.logic)
-            page.grid(row=1, column=1, sticky="nsew")
-            self.pages_cache[page_class] = page
+            page = page_class(self) # Create a new page instance
+            page.grid(row=0, column=0, sticky="nsew") # Place the frame in the grid
+            self.pages_cache[page_class] = page # Cache the page instance
         page.tkraise() # Raise the frame to the top
+    
+    def clear_widgets(self):
+        for widget in self.winfo_children():
+            widget.destroy()
 
-class PageInit(ttk.Frame):
-    def __init__(self, parent, logic):
+class PageStart(ttk.Frame):
+    """
+    Initial page to select whether to start the application or not.
+    """
+    def __init__(self, parent):
         super().__init__(parent)
-        ttk.Label(self, text="Welcome to Aura", anchor="center", font=("Arial", 18, "bold")).grid(row=0, column=0, columnspan=2, padx=10, pady=10, sticky="ew")
-        ttk.Button(self, text="Start", command=lambda:parent.update_page(PageSelect)).grid(row=1, column=0, padx=10, pady=10, sticky="ew")
-        ttk.Button(self, text="GitHub", command=self.open_github).grid(row=1, column=1, padx=10, pady=10, sticky="ew")
-
-    def open_github(self):
-        webbrowser.open("https://github.com/deanzahci/aura")
-
-class PageSelect(ttk.Frame):
-    def __init__(self, parent, logic):
-        super().__init__(parent)
-
+        title = "Welcome to Aura" if parent.is_initial else "Try Aura again?"
+        ttk.Label(self, text=title, anchor="center", font=("Arial", 18, "bold")).grid(row=0, column=0, columnspan=2, padx=10, pady=10, sticky="ew")
+        ttk.Label(self, text="Focus on the object you want to choose", anchor="center").grid(row=1, column=0, padx=10, pady=10, sticky="ew")
+        place_rectangles(self)
+        # TODO: start P300BlinkManager
+    
+    def place_rectangles(self):
         # Canvas base for rectangles
-        self.canvas = tk.Canvas(self, width=parent.width, height=parent.height, bg="gray")
-        self.canvas.grid(row=0, column=0, sticky="nsew")
-
-        # Variables
-        self.rec_basic_color = "white"
-        self.rec_stim_color = "blue"
-        self.rec_stim_duration = 5 # seconds
-        self.rec_stim_interval = 5 # seconds
-        self.rec_blink_speed = 0.05 # seconds
-        rec_width = parent.width // 5
-        rec_height = parent.height // 5
-        rec_gap = parent.width * 0.04
+        self.canvas = tk.Canvas(self, width=parent.width, height=parent.height - 20, bg="gray")
+        self.canvas.grid(row=2, column=0, sticky="nsew")
 
         # Place rectangles in the canvas
-        self.rec_1 = self.canvas.create_rectangle(rec_gap, rec_gap, rec_width + rec_gap, rec_height + rec_gap, fill=self.rec_basic_color)
-        self.rec_2 = self.canvas.create_rectangle(rec_width * 4 - rec_gap, rec_gap, rec_width * 5 - rec_gap, rec_height + rec_gap, fill=self.rec_basic_color)
-        self.rec_3 = self.canvas.create_rectangle(rec_gap, rec_height * 4 - rec_gap, rec_width + rec_gap, rec_height * 5 - rec_gap, fill=self.rec_basic_color)
-        self.rec_4 = self.canvas.create_rectangle(rec_width * 4 - rec_gap, rec_height * 4 - rec_gap, rec_width * 5 - rec_gap, rec_height * 5 - rec_gap, fill=self.rec_basic_color)
+        rec_1 = self.canvas.create_rectangle(rec_gap, rec_gap, rec_width + rec_gap, rec_height + rec_gap, fill=self.rec_basic_color)
+        rec_2 = self.canvas.create_rectangle(rec_width * 4 - rec_gap, rec_gap, rec_width * 5 - rec_gap, rec_height + rec_gap, fill=self.rec_basic_color)
+        self.rec_ids = [rec_1, rec_2]
 
-        self.enable_blink = True
-        self.after(1, self.start_blink) # To make sure the rectangles are drawn before starting the blink
-
-
-    def start_blink(self):
-        rec_ids = [self.rec_1, self.rec_2, self.rec_3, self.rec_4]
-        count = 0
-        while True:
-            rec_id = count % 4
-            self._blink(rec_ids[rec_id])
-            if not self.enable_blink:
-                return
-            time.sleep(self.rec_stim_interval)
-            count += 1
-
-    def _blink(self, rec_id):
-        start = time.monotonic()
-        while time.monotonic() - start < self.rec_stim_duration:
-            self.canvas.itemconfig(rec_id, fill=self.rec_stim_color)
-            self.canvas.update_idletasks()
-            time.sleep(self.rec_blink_speed)
-            self.canvas.itemconfig(rec_id, fill=self.rec_basic_color)
-            self.canvas.update_idletasks()
-            time.sleep(self.rec_blink_speed)
-            if not self.enable_blink:
-                return
-
-    def stop_blink(self):
-        self.enable_blink = False
-
-class PageMoveObject(ttk.Frame):
-    def __init__(self, parent, logic):
+class PageSelect(ttk.Frame):
+    """
+    Page to select from four objects.
+    """
+    def __init__(self, parent):
         super().__init__(parent)
-        pass
+        ttk.Label(self, text="Select an Object", anchor="center", font=("Arial", 18, "bold")).grid(row=0, column=0, padx=10, pady=10, sticky="ew")
+        ttk.Label(self, text="Focus on the object you want to pick up", anchor="center").grid(row=1, column=0, padx=10, pady=10, sticky="ew")
+        self.place_rectangles()
+        # TODO: start P300BlinkManager
 
-class PageGrabReleaseObject(ttk.Frame):
-    def __init__(self, parent, logic):
+    def place_rectangles(self):
+        # Canvas base for rectangles
+        self.canvas = tk.Canvas(self, width=parent.width, height=parent.height, bg=canvas_bg)
+        self.canvas.grid(row=2, column=0, sticky="nsew")
+
+        # Place rectangles in the canvas
+        rec_1 = self.canvas.create_rectangle(rec_gap, rec_gap, rec_width + rec_gap, rec_height + rec_gap, fill=self.rec_basic_color)
+        rec_2 = self.canvas.create_rectangle(rec_width * 4 - rec_gap, rec_gap, rec_width * 5 - rec_gap, rec_height + rec_gap, fill=self.rec_basic_color)
+        rec_3 = self.canvas.create_rectangle(rec_gap, rec_height * 4 - rec_gap, rec_width + rec_gap, rec_height * 5 - rec_gap, fill=self.rec_basic_color)
+        rec_4 = self.canvas.create_rectangle(rec_width * 4 - rec_gap, rec_height * 4 - rec_gap, rec_width * 5 - rec_gap, rec_height * 5 - rec_gap, fill=self.rec_basic_color)
+        self.rec_ids = [rec_1, rec_2, rec_3, rec_4]
+
+class PageMove(ttk.Frame):
+    """
+    Page to pick up and release an object.
+    """
+    def __init__(self, parent):
         super().__init__(parent)
-        pass
+        self.pick_up_or_release(False: is_picked_up)
+        self.pick_up_or_release(True: is_picked_up)
+        parent.update_page(PageFinish)
+
+    def pick_up_or_release(self, is_picked_up, parent):
+        title = "Pick up" if not is_picked_up else "Release"
+        ttk.Label(self, text=title, anchor="center", font=("Arial", 18, "bold"))
+                    .grid(row=0, column=0, padx=10, pady=10, sticky="ew")
+        ttk.Label(self, text="Imagine open and close your right hand",
+                    anchor="center").grid(row=1, column=0, padx=10, pady=10, sticky="ew")
+        self.detect_mi()
+        self.parent.clear_widgets()
+        ttk.Label(self, text="Arm is moving",
+                    anchor="center").grid(row=0, column=0, padx=10, pady=10, sticky="ew")
+        arm.pick() if not is_picked_up else arm.drop()
+        arm.goToDeposit(parent.destination_id) if not is_picked_up
+    
+    def detect_mi(self):
+        # TODO: run MI detection model here and wait to return until MI is detected
 
 class PageFinish(ttk.Frame):
-    def __init__(self, parent, logic):
+    """
+    Final page to ask if the user wants to continue or exit.
+    """
+    def __init__(self, parent):
         super().__init__(parent)
-        pass
+        ttk.Label(self, text="Actions completed!", anchor="center", font=("Arial", 18, "bold")).grid(row=0, column=0, columnspan=2, padx=10, pady=10, sticky="ew")
+        parent.is_initial = False
+        parent.arm.resetArm()
+        root.after(10000, lambda: parent.update_page(PageStart)) # Auto return to init page after 10 seconds
 
 if __name__ == "__main__":
-    logic = Logic()
-    app = App(logic)
+    arm = ArmController()
+    blink = P300BlinkManager()
+    app = App(arm, blink)
     app.mainloop()
