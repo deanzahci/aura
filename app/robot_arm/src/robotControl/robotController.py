@@ -28,7 +28,8 @@ class robotController:
 
     claw = 0 #Claw is open by default
     currPos = [0, 150, 79]
-    values = [0,0,0,0,0]
+    # values layout: [base, shoulder, elbow, wrist, claw, aux]
+    values = [0,0,0,0,0,90]
 
     def __init__(self): 
         print("Initilizing Serial with Arduino...")
@@ -58,27 +59,24 @@ class robotController:
         return self.claw
 
     def updateArm(self):
+        print("UPDATE")
         if not self.init:
             print("Controller not initialized")
             return
-        angle = [0,0,0,0,0]
-        angle2 = [0,0,0,0,0]
+        angle = [0,0,0,0,0,0]
+        angle2 = [0,0,0,0,0,0]
         
         angle[0] = int(((135-self.values[0]) * 100/180)+80)
         angle[1] = (180-(180-self.values[1]-25))
         angle[2] = 180 + self.values[2] + 45
         angle[3] = int(self.values[3] * (180/130))
         angle[4] = self.claw
+        # Sixth servo passthrough (e.g., wrist rotate/aux); adjust mapping if needed
+        angle[5] = int(self.values[5])
 
-        angle2[0] = int(self.values[0])
-        angle2[1] = int(self.values[1])
-        angle2[2] = int(self.values[2])
-        angle2[3] = int(self.values[3])
         
         data = ' '.join(str(a) for a in angle) + '\n' # Create a space-separated string ending with a newline
         encoded = data.encode()
-        data2 = ' '.join(str(a) for a in angle2) + '\n' # Create a space-separated string ending with a newline
-        encoded2 = data2.encode()
         if(self.arduino):
             self.ser.write(encoded)
         #try:
@@ -93,6 +91,7 @@ class robotController:
             response = self.ser.readline().decode().strip()
         else:
             response = data
+
         return response # Returns the response from the Arduino
 
 
@@ -104,13 +103,16 @@ class robotController:
             motion = trap.trapXYZ(self.currPos, endPos.copy())
             if motion != 0:
                 for pointarr in motion:
-                    self.values = IK.getAngs([pointarr[0] / 1000, pointarr[1] / 1000, pointarr[2] / 1000])
+                    ik_vals = IK.getAngs([pointarr[0] / 1000, pointarr[1] / 1000, pointarr[2] / 1000])
+                    # Preserve 6th servo value, update first five from IK
+                    self.values[:5] = ik_vals[:5]
                     self.updateArm()
                     #BE CAREFUL HERE - the time sleep might cause issues with the threading
                     #BLOCKING
                     time.sleep(dt)
         else:
-            self.values = IK.getAngs([(endPos[0]) / 1000, (endPos[1]) / 1000, (endPos[2])/1000])
+            ik_vals = IK.getAngs([(endPos[0]) / 1000, (endPos[1]) / 1000, (endPos[2])/1000])
+            self.values[:5] = ik_vals[:5]
         self.updateArm()
         self.currPos = endPos.copy()
         #print(self.currPos)
@@ -123,7 +125,7 @@ class robotController:
         self.goToPos(ints.copy(), False)
 
     def release(self):
-        vals = [0,0,0,0,0]
+        vals = [0,0,0,0,0,0]
         data = ' '.join(str(v) for v in vals) + '\n' # Create a space-separated string ending with a newline
         if(self.arduino):
             self.ser.write(data.encode())
