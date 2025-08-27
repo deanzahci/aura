@@ -17,12 +17,18 @@ const int SERVO4_MAX_PULSE = 2050;
 const int SERVO5_MIN_PULSE = 200;
 const int SERVO5_MAX_PULSE = 350;
 
+
+const int SERVO6_MIN_PULSE = 200;
+const int SERVO6_MAX_PULSE = 350;
+
 // ----- Servo pins -----
 const int SERVO1_PIN = 6;
 const int SERVO2_PIN = 5;
 const int SERVO3_PIN = 10;
 const int SERVO4_PIN = 11;
 const int SERVO5_PIN = 3;
+const int SERVO6_PIN = 9;
+
 
 // Create servo objects
 Servo servo1;
@@ -30,8 +36,9 @@ Servo servo2;
 Servo servo3;
 Servo servo4;
 Servo servo5;
+Servo servo6;
 
-  int values[5] = {150, 130, 90, 123, 90};  // Array to store five integers
+  int values[6] = {150, 130, 90, 123, 90, 90};  // Array to store five integers
 
 
 void setup() {
@@ -41,6 +48,7 @@ void setup() {
   servo3.attach(SERVO3_PIN, SERVO3_MIN_PULSE, SERVO3_MAX_PULSE);
   servo4.attach(SERVO4_PIN, SERVO4_MIN_PULSE, SERVO4_MAX_PULSE);
   servo5.attach(SERVO5_PIN, SERVO5_MIN_PULSE, SERVO5_MAX_PULSE);
+  servo6.attach(SERVO6_PIN, SERVO6_MIN_PULSE, SERVO6_MAX_PULSE);
   
   
   // Start serial communication
@@ -56,31 +64,34 @@ void loop() {
     String input = Serial.readStringUntil('\n');
     
     // Temporary variables for five integers
-    int a, b, c, d, e;
+    int a, b, c, d, e, f;
     // Use sscanf to parse the integers from the string
-    if (sscanf(input.c_str(), "%d %d %d %d %d", &a, &b, &c, &d, &e) == 5) {
+    if (sscanf(input.c_str(), "%d %d %d %d %d %d", &a, &b, &c, &d, &e, &f) == 6) {
         values[0] = a;
         values[1] = b;
         values[2] = c;
         values[3] = d;
         values[4] = e;
+        values[5] = f;
+
 
     // Echo the received integers back over serial (space-separated)
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 6; i++) {
       Serial.print(values[i]);
-      if (i < 4) {
+      if (i < 5) {
         Serial.print(" ");
       }
     }
     Serial.println(); // End the message with a newline
   }}
 
-      if(values[0] == 0 && values[1] == 0 && values[2] == 0 && values[3] == 0 && values[4] == 0){
+      if(values[0] == 0 && values[1] == 0 && values[2] == 0 && values[3] == 0 && values[4] == 0 && values[5] == 0){
         servo1.detach();
         servo2.detach();
         servo3.detach();
         servo4.detach();
         servo5.detach();
+        servo6.detach();
       }
       //values[0] = SERVO1_MIN_PULSE + (values[0] * ((SERVO1_MAX_PULSE - SERVO1_MIN_PULSE)/180));
       // Set servos to the specified angles
@@ -89,6 +100,7 @@ void loop() {
       servo3.write(values[2]);
       servo4.write(values[3]);
       servo5.write(values[4]);
+      servo6.write(values[5]);
       /*
       Serial.print("Servo 1 set to: ");
       Serial.println(values[0]);
