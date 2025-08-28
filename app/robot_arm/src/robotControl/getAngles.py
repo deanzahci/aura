@@ -21,14 +21,15 @@ chain = ikpy.chain.Chain.from_urdf_file(
 fig, ax = None, None
 
 def init_plot(): #Initialize Matplotlib Visualization
-    global fig, ax
-    if fig is None or ax is None:
-        fig, ax = plot_utils.init_3d_figure()
-        fig.set_figheight(9)
-        fig.set_figwidth(13)
-        # TEMP
-        # plt.ion()
-        # plt.show()
+    pass
+    # global fig, ax
+    # if fig is None or ax is None:
+    #     fig, ax = plot_utils.init_3d_figure()
+    #     fig.set_figheight(9)
+    #     fig.set_figwidth(13)
+    #     # TEMP
+    #     # plt.ion()
+    #     # plt.show()
 
 def getAngs(target_position):
     """

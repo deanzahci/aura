@@ -20,7 +20,7 @@ class ArmController:
    
     def __init__(self):
         print("Initializing Robot Arm")
-        # self.RC = robotController()
+        self.RC = robotController()
         # self.RC.reset()
         # self._update_markers()
         # self.drop()
