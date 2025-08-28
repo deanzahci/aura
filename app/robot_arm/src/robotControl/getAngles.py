@@ -13,7 +13,7 @@ checkPlot = True
 _URDF_PATH = Path(__file__).resolve().with_name("robotArm.urdf")
 chain = ikpy.chain.Chain.from_urdf_file(
     str(_URDF_PATH), base_elements=["base_stand"],
-    active_links_mask=[False, True, True, True, True, False],
+    active_links_mask=[False, True, True, True, True, True],
     last_link_vector=[0, 0, -0.11]  # adjust based on claw length
 )
 

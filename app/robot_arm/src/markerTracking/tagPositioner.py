@@ -1,5 +1,6 @@
 import cv2
 import numpy as np
+import math
 
 # Camera Calibration Parameters
 camera_matrix = np.array([[2227.35615, 0, 951.228987],
@@ -104,7 +105,7 @@ def getpos(frame):
         x1, y1 = p1
         x2, y2 = p2
         if x1 <= 0 or x2 <= 0 or y1 <= 0 or y2 <= 0:
-            return (-1,-1)
+            return [-1,-1, -1]
         xFIRST = (x1+x2)/2 - (y2-y1)/2
         xSECOND = (x1+x2)/2 + (y2-y1)/2
         yFIRST = (y1+y2)/2 + (x2-x1)/2
@@ -113,11 +114,12 @@ def getpos(frame):
         d_first = (xFIRST - base_x) * (xFIRST - base_x) + (yFIRST - base_y) * (yFIRST - base_y)
         d_second = (xSECOND - base_x) * (xSECOND - base_x) + (ySECOND - base_y) * (ySECOND - base_y)
         if d_second < d_first:
-            return (xSECOND, ySECOND)
-        return (xFIRST, yFIRST)
+            rotation = math.degrees(math.atan2(y1 - ySECOND, x1 - xSECOND))
+            return [xSECOND, ySECOND, int(rotation)]
+        rotation = math.degrees(math.atan2(y1 - yFIRST, x1 - xFIRST))
+        return [xFIRST, yFIRST, int(rotation)]
 
     # Objects per guidelines
-    # MARKER 4 and 11 reserved for deposit (not returned here)
     # (5,6)->obj0, (7,8)->obj1, (9,10)->obj2, (12,13)->obj3
     obj0 = triangulate(desk[5], desk[6])
     obj1 = triangulate(desk[7], desk[8])

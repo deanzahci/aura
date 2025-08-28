@@ -4,6 +4,8 @@ import configparser # Config Info
 import socket
 from pathlib import Path
 
+import math
+
 from . import trapezoidalMotion as trap
 from . import getAngles as IK
 
@@ -62,7 +64,6 @@ class robotController:
         return self.claw
 
     def updateArm(self):
-        print("UPDATE")
         if not self.init:
             print("Controller not initialized")
             return
@@ -75,7 +76,7 @@ class robotController:
         angle[3] = int(self.values[3] * (180/130))
         angle[4] = self.claw
         # Sixth servo passthrough (e.g., wrist rotate/aux); adjust mapping if needed
-        angle[5] = int(self.values[5])
+        angle[5] = int(self.values[5])+90
 
         
         data = ' '.join(str(a) for a in angle) + '\n' # Create a space-separated string ending with a newline
@@ -98,7 +99,7 @@ class robotController:
         return response # Returns the response from the Arduino
 
 
-    def goToPos(self,endPos, smoothing):
+    def goToPos(self,endPos, endRot, smoothing):
         #Given an end goal position, generate and follows a trapezoidal path from current position
         #note, this function runs in coordinate plane LOCAL to the robot base
         print("Going To: ", endPos)
@@ -116,6 +117,7 @@ class robotController:
         else:
             ik_vals = IK.getAngs([(endPos[0]) / 1000, (endPos[1]) / 1000, (endPos[2])/1000])
             self.values[:5] = ik_vals[:5]
+        self.values[5] = self.getClawRot(endPos, endRot)
         self.updateArm()
         self.currPos = endPos.copy()
         #print(self.currPos)
@@ -125,7 +127,7 @@ class robotController:
         array = parser.get('Arm', 'resetPos')
         arr = [value.strip() for value in array.split(',')]
         ints = list(map(int, arr))
-        self.goToPos(ints.copy(), False)
+        self.goToPos(ints.copy(),90, False)
 
     def release(self):
         vals = [0,0,0,0,0,0]
@@ -145,6 +147,13 @@ class robotController:
         else:
             print("Serial Detached - simulating closing")
         
+
+    def getClawRot(self, targetPos, targetRot):
+        robotRot = math.degrees(math.atan(targetPos[1]/targetPos[0]))
+        print(robotRot)
+        print(robotRot - targetRot)
+        return robotRot - targetRot
+
         
 
 

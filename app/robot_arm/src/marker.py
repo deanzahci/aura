@@ -3,7 +3,7 @@ class Marker:
     id = 0
     x = 0
     y = 0 
-    rot = [0,0,0]
+    rot = 0
 
     multip = 100
     add = 0
@@ -14,7 +14,7 @@ class Marker:
         self.rot = rot
         
     def __str__(self):
-        return f"{self.id} at {self.x} , {self.y}"
+        return f"{self.id} at {self.x} , {self.y}, and rotation: {self.rot}"
     
 
     def updatePos(self, newPos): #Putting this here in case we want to add smoothing in the future (comp filter etc.)
@@ -23,5 +23,6 @@ class Marker:
             self.y = int(newPos[1])
 
     def updateRot(self, newRot):
-        self.rot = newRot
+        if newRot != -1:
+            self.rot = newRot
 

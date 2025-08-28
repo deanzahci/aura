@@ -11,7 +11,7 @@ class ArmController:
     '''
     RC = None
     cap = cv2.VideoCapture(0)
-    currPos = [0,0,0]
+    currPos = [192.5,150.2,50]
     deposit = {4: [-1,-1], 11: [-1,-1]}
 
     #currently only has support for markers positioning not marker rotations
@@ -49,22 +49,21 @@ class ArmController:
         start_time = time.time()
                 
         #Camera runs for 6 seconds and collect as much qr code data as possible
-        while findObject and (time.time() - start_time) < 6.0:
+        while findObject and (start_time - start_time) < 6.0:
             if self.cap.isOpened():
                 ret, frame = self.cap.read()
                 #BLOCKING
-                #Current setup relies on dev pressing q when all markers' positions have been set correctly
-                #the production version will automtically terminate the camera on its ownsearching when all markers have reasonable coordinates
-                #this is marked with #BLOCKING becuase this while loop will only end once the markers have been set, blocking the normal loop
                 if cv2.waitKey(1) & 0xFF == ord('q'):
+                    #can end it earlier by pressing q
                     findObject = False
                 if ret:
                     markers = tags.getpos(frame) 
                     # markers now are object positions: [obj0, obj1, obj2, obj3]
                     for idx in range(min(4, len(markers))):
-                        x, y = markers[idx][0], markers[idx][1]
+                        x, y, rot = markers[idx][0], markers[idx][1], markers[idx][2]
                         if x > 0 and y > 0:
                             self.markerList[idx].updatePos([x, y])
+                            self.markerList[idx].updateRot(rot)
                             print("Found: ", self.markerList[idx])
                     # capture deposit markers if present at indices 4 and 5
                     if len(markers) >= 5:
@@ -83,13 +82,13 @@ class ArmController:
 
     def _go_to_position(self, coords: list = None, markerID: int = None):
         if coords == None:
-            coords = [self.markerList[markerID].x, self.markerList[markerID].y, 0]
+            coords = [self.markerList[markerID].x, self.markerList[markerID].y, 0, self.markerList[marker_id].rot]
         coords[2] += 60
         #coords needs to be adjusted to reference the robot's local plane before calling goToPos
         currPos = self._get_position()
         currPos[2] += 100
-        self.RC.goToPos(self._convert_to_arm_frame(currPos), False)
-        data = self.RC.goToPos(self._convert_to_arm_frame(coords), True)
+        self.RC.goToPos(self._convert_to_arm_frame(currPos),self.RC.values[5], False)
+        data = self.RC.goToPos(self._convert_to_arm_frame(coords), coords[3], True)
         self.currPos = coords.copy()
         strdata = (str(data[0]) + ", " + str(data[1]) + ", " + str(data[2]) + str(data[3]) + ", " + str(data[4]) + ", ")
 
@@ -111,26 +110,26 @@ class ArmController:
         #currPos = self._get_position()
         print( self.currPos)
         self.currPos[2] -= 50
-        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False)
+        self.RC.goToPos(self._convert_to_arm_frame(self.currPos),self.RC.values[5], False)
         #BLOCKING
         time.sleep(1)
         self.RC.closeClaw()
         #BLOCKING
         time.sleep(1)
         self.currPos[2] += 50
-        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False)
+        self.RC.goToPos(self._convert_to_arm_frame(self.currPos),self.RC.values[5], False)
 
    
     def drop(self):
         self.currPos[2] -= 50
-        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False)
+        self.RC.goToPos(self._convert_to_arm_frame(self.currPos),self.RC.values[5], False)
         #BLOCKING
         time.sleep(1)
         self.RC.openClaw()
         #BLOCKING
         time.sleep(1)
         self.currPos[2] += 50
-        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False)
+        self.RC.goToPos(self._convert_to_arm_frame(self.currPos),self.RC.values[5], False)
 
     def reset_arm(self):
         self.RC.openClaw()

@@ -92,25 +92,25 @@ class PageMove(ttk.Frame):
     """
     def __init__(self, parent):
         super().__init__(parent)
-        self.pick_up_or_release(False: is_picked_up)
-        self.pick_up_or_release(True: is_picked_up)
+        self.pick_up_or_release(is_picked_up=False)
+        self.pick_up_or_release(is_picked_up=True)
         parent.update_page(PageFinish)
 
     def pick_up_or_release(self, is_picked_up, parent):
         title = "Pick up" if not is_picked_up else "Release"
-        ttk.Label(self, text=title, anchor="center", font=("Arial", 18, "bold"))
-                    .grid(row=0, column=0, padx=10, pady=10, sticky="ew")
-        ttk.Label(self, text="Imagine open and close your right hand",
-                    anchor="center").grid(row=1, column=0, padx=10, pady=10, sticky="ew")
+        ttk.Label(self, text=title, anchor="center", font=("Arial", 18, "bold")).grid(row=0, column=0, padx=10, pady=10, sticky="ew")
+        ttk.Label(self, text="Imagine open and close your right hand",anchor="center").grid(row=1, column=0, padx=10, pady=10, sticky="ew")
         self.detect_mi()
         self.parent.clear_widgets()
-        ttk.Label(self, text="Arm is moving",
-                    anchor="center").grid(row=0, column=0, padx=10, pady=10, sticky="ew")
+        ttk.Label(self, text="Arm is moving", anchor="center").grid(row=0, column=0, padx=10, pady=10, sticky="ew")
         arm.pick() if not is_picked_up else arm.drop()
-        arm.goToDeposit(parent.destination_id) if not is_picked_up
+        if not is_picked_up:
+            arm.goToDeposit(parent.destination_id)
     
     def detect_mi(self):
         # TODO: run MI detection model here and wait to return until MI is detected
+        pass
+
 
 class PageFinish(ttk.Frame):
     """
