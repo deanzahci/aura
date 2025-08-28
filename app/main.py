@@ -3,57 +3,64 @@ from tkinter import ttk
 import time
 from multiprocessing import Process, Queue
 
-# CommentOutArm
-# from app.arm import ArmController
-from app.blink import P300Manager
+from app.arm import ArmController
+from app.p300 import P300Manager
+# from app.mi import MIManager
 from app.config import Config
 
 class App(tk.Tk):
     """
     Main application class for Aura GUI using P300 ML model.
     """
-    def __init__(self, blink: P300Manager, conf: Config):
+    def __init__(self, p300: P300Manager, arm: ArmController, conf: Config):
         super().__init__()
-        # self.arm = arm
-        self.blink = blink
+        self.arm = arm
+        self.p300 = p300
         self.conf = conf
         
         self.title(self.conf.Tk.title)
         self.geometry(self.conf.Tk.geometry)
         self.resizable(*self.conf.Tk.resizable)
-
         self.is_initial = True
         self.pages_cache = {}
 
         self.update_page(PageStart)
 
-    def update_page(self, page_class):
-        self.clear_widgets()
-        page = self.pages_cache.get(page_class)
-        if page is None:
-            page = page_class(self) # Create a new page instance
-            page.grid(row=0, column=0, sticky="nsew")
-            self.pages_cache[page_class] = page # Cache the page instance
-        page.tkraise() # Raise the frame to the top
-    
-    def clear_widgets(self):
+    def update_page(self, to_page):
+        self.rowconfigure(0, weight=1)
+        self.columnconfigure(0, weight=1)
+
+        # Clear all existing widgets to free memory
         for widget in self.winfo_children():
             widget.destroy()
 
+        page = to_page(self) # Create a new page instance
+        page.grid(row=0, column=0, sticky="nsew")
+        page.tkraise() # Raise the frame to the top
+    
 class PageStart(ttk.Frame):
     """
     Initial page to select whether to start the application or not.
     """
     def __init__(self, parent):
         super().__init__(parent)
-        self.blink = parent.blink
+        self.p300 = parent.p300
         self.conf = parent.conf
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(0, weight=1)
+        self.rowconfigure(1, weight=1)
+        self.rowconfigure(2, weight=1)
 
         title = "Welcome to Aura" if parent.is_initial else "Try Aura again?"
-        ttk.Label(self, text=title, anchor="center", font=self.conf.Tk.heading_font).grid(row=0, column=0, columnspan=2, padx=10, pady=10, sticky="ew")
-        ttk.Label(self, text="Focus on the object you want to choose", anchor="center").grid(row=1, column=0, padx=10, pady=10, sticky="ew")
+        text = ttk.Label(self, text=title, anchor="center", font=self.conf.Tk.heading_font)
+        text.grid(row=0, column=0, padx=10, pady=10, sticky="ew")
+        text = ttk.Label(self, text="Focus on the object you want to choose", anchor="center")
+        text.grid(row=1, column=0, padx=10, pady=10, sticky="ew")
         self.place_rectangles()
         # TODO: start P300Manager
+        # parent.after(10, lambda: parent.update_page(PageSelect)) comment out for testing
+        # After needs to be called on App (in this case, parent)
+        # because widget (including Frames) will be destroyed in update_page function to free up the memory
     
     def place_rectangles(self):
         self.canvas = tk.Canvas(self, width=self.conf.P300.width, height=self.conf.P300.height, bg=self.conf.P300.canvas_bg)
@@ -68,13 +75,20 @@ class PageSelect(ttk.Frame):
     """
     def __init__(self, parent):
         super().__init__(parent)
-        self.blink = parent.blink
+        self.p300 = parent.p300
         self.conf = parent.conf
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(0, weight=1)
+        self.rowconfigure(1, weight=1)
+        self.rowconfigure(2, weight=1)
 
-        ttk.Label(self, text="Select an Object", anchor="center", font=self.conf.Tk.heading_font).grid(row=0, column=0, padx=10, pady=10, sticky="ew")
-        ttk.Label(self, text="Focus on the object you want to pick up", anchor="center").grid(row=1, column=0, padx=10, pady=10, sticky="ew")
+        text = ttk.Label(self, text="Select an Object", anchor="center", font=self.conf.Tk.heading_font)
+        text.grid(row=0, column=0, padx=10, pady=10, sticky="ew")
+        text = ttk.Label(self, text="Focus on the object you want to pick up", anchor="center")
+        text.grid(row=1, column=0, padx=10, pady=10, sticky="ew")
         self.place_rectangles()
         # TODO: start P300Manager
+        parent.after(10, lambda: parent.update_page(PageMove))
 
     def place_rectangles(self):
         self.canvas = tk.Canvas(self, width=self.conf.P300.width, height=self.conf.P300.height, bg=self.conf.P300.canvas_bg)
@@ -93,16 +107,19 @@ class PageMove(ttk.Frame):
         super().__init__(parent)
         self.parent = parent
         self.conf = parent.conf
-        self.pick_up_or_release(False)
-        self.pick_up_or_release(True)
-        parent.update_page(PageFinish)
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(0, weight=1)
+        self.rowconfigure(1, weight=1)
+
+        # self.pick_up_or_release(False)
+        # self.pick_up_or_release(True)
+        parent.after(10, lambda: parent.update_page(PageFinish))
 
     def pick_up_or_release(self, is_picked_up):
         title = "Pick up" if not is_picked_up else "Release"
         ttk.Label(self, text=title, anchor="center", font=self.conf.Tk.heading_font).grid(row=0, column=0, padx=10, pady=10, sticky="ew")
         ttk.Label(self, text="Imagine open and close your right hand", anchor="center").grid(row=1, column=0, padx=10, pady=10, sticky="ew")
         self.detect_mi()
-        self.parent.clear_widgets()
         ttk.Label(self, text="Arm is moving", anchor="center").grid(row=0, column=0, padx=10, pady=10, sticky="ew")
         # CommentOutArm
         # arm.pick() if not is_picked_up else arm.drop()
@@ -119,20 +136,21 @@ class PageFinish(ttk.Frame):
     """
     def __init__(self, parent):
         super().__init__(parent)
+        self.parent = parent
         self.conf = parent.conf
+        self.columnconfigure(0, weight=1)
 
-        ttk.Label(self, text="Actions completed!", anchor="center", font=self.conf.Tk.heading_font).grid(row=0, column=0, columnspan=2, padx=10, pady=10, sticky="ew")
+        text = ttk.Label(self, text="Actions completed!", anchor="center", font=self.conf.Tk.heading_font)
+        text.grid(row=0, column=0, padx=10, pady=10, sticky="ew")
         parent.is_initial = False
         # CommentOutArm
         # parent.arm.resetArm()
-        self.after(10000, lambda: parent.update_page(PageStart)) # Auto return to init page after 10 seconds
+        parent.after(10000, lambda: parent.update_page(PageStart)) # Auto return to init page after 10 seconds
 
 if __name__ == "__main__":
-    # CommentOutArm
-    # arm = ArmController()
-    blink = P300Manager()
+    arm = ArmController()
+    p300 = P300Manager()
     conf = Config()
-    # CommentOutArm
-    # app = App(arm, blink)
-    app = App(blink, conf)
+
+    app = App(p300, arm, conf)
     app.mainloop()

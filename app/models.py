@@ -1,7 +1,5 @@
-class P300V1RandomForest:
-    def __init__():
-        pass
+class P300V1RandomForestModel:
+    pass
 
-class MotorImageryV3LinearDiscriminantAnalysis:
-    def __init__():
-        pass
+class MIV3LinearDiscriminantAnalysisModel:
+    pass

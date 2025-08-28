@@ -9,9 +9,6 @@ class P300Manager:
     def __init__(self):
         pass
 
-    def __init__(self):
-        pass
-
     def start(self, canvas, rec_ids):
         self.canvas = canvas
         rec_ids_num = len(rec_ids)
