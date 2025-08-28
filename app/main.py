@@ -4,15 +4,14 @@ import time
 from multiprocessing import Process, Queue
 
 from app.arm import ArmController
-from app.p300 import P300Manager
-# from app.mi import MIManager
+from app.ml_manager import P300Manager, MIManager
 from app.config import Config
 
 class App(tk.Tk):
     """
     Main application class for Aura GUI using P300 ML model.
     """
-    def __init__(self, p300: P300Manager, arm: ArmController, conf: Config):
+    def __init__(self, p300: P300Manager, mi: MIManager, arm: ArmController, conf: Config):
         super().__init__()
         self.arm = arm
         self.p300 = p300
@@ -150,7 +149,8 @@ class PageFinish(ttk.Frame):
 if __name__ == "__main__":
     arm = ArmController()
     p300 = P300Manager()
-    conf = Config()
+    mi = MIManager()
+    config = Config()
 
-    app = App(p300, arm, conf)
+    app = App(arm=arm, p300=p300, mi=mi, conf=config)
     app.mainloop()

@@ -44,3 +44,10 @@ class P300Manager:
         else:
             logging.error("enable_blink is already false, but stop function is called")
             return
+
+class MIManager:
+    """
+    Manages the MI model process.
+    """
+    def __init__(self):
+        pass
