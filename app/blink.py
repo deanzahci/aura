@@ -1,30 +1,25 @@
 import time
 import logging
 
-class P300BlinkManager:
+class P300Manager:
     """
     Manages the blinking of rectangles and checking the p300_queue from the P300 model process.
     It doesn't care about the rectangle positions, but the rectangle objects passed as rec_ids.
     """
+<<<<<<< Updated upstream
+    def __init__(self):
+        pass
+=======
+>>>>>>> Stashed changes
+
     def __init__(self):
         pass
 
-    def variables(self, parent):
-        """
-        All variables for blinking and canvas.
-        """
-        self.canvas_bg = "gray"
-        self.rec_basic_color = "white"
-        self.rec_stim_color = "blue"
-        self.rec_stim_duration = 5 # seconds
-        self.rec_stim_interval = 5 # seconds
-        self.rec_blink_speed = 0.05 # seconds
-        self.rec_width = parent.width // 5
-        self.rec_height = parent.height // 5
-        self.rec_gap = parent.width * 0.04
-
-    def start(self):
+    def start(self, canvas, rec_ids):
+        self.canvas = canvas
         rec_ids_num = len(rec_ids)
+        self.enable_blink = True
+
         if rec_ids_num < 1:
             logging.error("The number of rectangles are under 1; invalid")
             return
@@ -37,7 +32,7 @@ class P300BlinkManager:
             time.sleep(self.rec_stim_interval)
             count += 1
 
-    def _blink(self):
+    def _blink(self, rec_id):
         start = time.monotonic()
         while time.monotonic() - start < self.rec_stim_duration:
             self.canvas.itemconfig(rec_id, fill=self.rec_stim_color)
