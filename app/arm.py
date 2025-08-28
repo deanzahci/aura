@@ -59,6 +59,8 @@ class ArmController:
         self.reset_arm()
         start_time = time.time()
                 
+        foundmarkers = set()
+
         #Camera runs for 6 seconds and collect as much qr code data as possible
         while findObject and (time.time() - start_time) < CAMERA_RUNTIME:
             if self.cap.isOpened():
@@ -67,7 +69,6 @@ class ArmController:
                 #this is marked with #BLOCKING becuase this while loop will only end once the markers have been set, blocking the normal loop
                 if cv2.waitKey(1) & 0xFF == ord('q'):
                     findObject = False
-                foundmarkers = []
                 if ret:
                     markers = tags.getpos(frame) 
                     # markers now are object positions: [obj0, obj1, obj2, obj3]
@@ -75,19 +76,19 @@ class ArmController:
                         x, y = markers[idx][0], markers[idx][1]
                         if x > 0 and y > 0:
                             self.markerList[idx].updatePos([x, y])
-                            foundmarkers.append(idx)
+                            foundmarkers.add(idx)
                             
                     # capture deposit markers if present at indices 4 and 5
                     if len(markers) >= 5:
                         dx, dy = markers[4][0], markers[4][1]
                         if dx > 0 and dy > 0:
                             self.deposit[4] = [dx, dy]
-                            foundmarkers.append(4)
+                            foundmarkers.add(4)
                     if len(markers) >= 6:
                         ex, ey = markers[5][0], markers[5][1]
                         if ex > 0 and ey > 0:
                             self.deposit[11] = [ex, ey]
-                            foundmarkers.append(5)
+                            foundmarkers.add(5)
                     print("Found: ", foundmarkers, end="\r")
                 if self.master:
                     cv2.imshow('Aruco Pose Estimation', frame)
