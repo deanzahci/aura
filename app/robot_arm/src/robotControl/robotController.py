@@ -26,6 +26,7 @@ class robotController:
     #sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     ser = None
     init = False
+    IKinit = False
 
     arduino = True
 
@@ -44,12 +45,8 @@ class robotController:
             self.arduino = False
         #BLOCKING
         time.sleep(2) #Wait two seconds for Arduino to init - this can be removed (its just a good practice)
-        IK.init_plot()
         self.init = True
         
-    def initUnity(self, host, port):
-        #init Unity Python Stream over TCP
-        self.sock.connect((host, port))
 
     def closeClaw(self):
         self.claw = 0
@@ -62,7 +59,6 @@ class robotController:
         return self.claw
 
     def updateArm(self):
-        print("UPDATE")
         if not self.init:
             print("Controller not initialized")
             return
@@ -98,15 +94,18 @@ class robotController:
         return response # Returns the response from the Arduino
 
 
-    def goToPos(self,endPos, smoothing):
+    def goToPos(self,endPos, smoothing, master=False):
         #Given an end goal position, generate and follows a trapezoidal path from current position
         #note, this function runs in coordinate plane LOCAL to the robot base
+        if master and not self.IKinit:
+            print("Starting IK Plot")
+            IK.init_plot()
         print("Going To: ", endPos)
         if smoothing == True:
             motion = trap.trapXYZ(self.currPos, endPos.copy())
             if motion != 0:
                 for pointarr in motion:
-                    ik_vals = IK.getAngs([pointarr[0] / 1000, pointarr[1] / 1000, pointarr[2] / 1000])
+                    ik_vals = IK.getAngs([pointarr[0] / 1000, pointarr[1] / 1000, pointarr[2] / 1000], isMaster=master)
                     # Preserve 6th servo value, update first five from IK
                     self.values[:5] = ik_vals[:5]
                     self.updateArm()
@@ -114,7 +113,7 @@ class robotController:
                     #BLOCKING
                     time.sleep(dt)
         else:
-            ik_vals = IK.getAngs([(endPos[0]) / 1000, (endPos[1]) / 1000, (endPos[2])/1000])
+            ik_vals = IK.getAngs([(endPos[0]) / 1000, (endPos[1]) / 1000, (endPos[2])/1000], isMaster=master)
             self.values[:5] = ik_vals[:5]
         self.updateArm()
         self.currPos = endPos.copy()

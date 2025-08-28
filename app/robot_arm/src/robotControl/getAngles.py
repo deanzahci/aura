@@ -2,13 +2,12 @@ import ikpy.chain
 import ikpy.utils.plot as plot_utils
 from pathlib import Path
 
+
+import matplotlib.pyplot as plt
 import numpy as np
 import time
 import math 
 
-import matplotlib.pyplot as plt
-
-checkPlot = True
 
 _URDF_PATH = Path(__file__).resolve().with_name("robotArm.urdf")
 chain = ikpy.chain.Chain.from_urdf_file(
@@ -21,17 +20,15 @@ chain = ikpy.chain.Chain.from_urdf_file(
 fig, ax = None, None
 
 def init_plot(): #Initialize Matplotlib Visualization
-    pass
-    # global fig, ax
-    # if fig is None or ax is None:
-    #     fig, ax = plot_utils.init_3d_figure()
-    #     fig.set_figheight(9)
-    #     fig.set_figwidth(13)
-    #     # TEMP
-    #     # plt.ion()
-    #     # plt.show()
+    global fig, ax
+    if fig is None or ax is None:
+        fig, ax = plot_utils.init_3d_figure()
+        fig.set_figheight(9)
+        fig.set_figwidth(13)
+    plt.ion()
+    plt.show()
 
-def getAngs(target_position):
+def getAngs(target_position, isMaster=False):
     """
     Get inverse kinematics angles for target position.
     Properly handles negative X coordinates by using coordinate transformation.
@@ -65,9 +62,8 @@ def getAngs(target_position):
         angs = [int(angs[2]), int(angs[3]), int(angs[4]), int(angs[1]), 90]
         #print("Angles: ", angs)
     
-    if(checkPlot):
+    if(isMaster):
         forwardKinematics(original_position, ik)
-    
     return angs
 
 def forwardKinematics(target_position, ik):
@@ -82,14 +78,7 @@ def forwardKinematics(target_position, ik):
     ax.set_ylim(-0.5, 0.5)
     ax.set_zlim(0, 0.6)
 
-    # TEMP
-    # plt.draw()
-    # plt.pause(0.001)  # Allow GUI event loop to update
+    plt.draw()
+    plt.pause(0.001)  # Allow GUI event loop to update
 
 
-
-
-
-
-
-    
