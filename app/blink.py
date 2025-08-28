@@ -6,11 +6,8 @@ class P300Manager:
     Manages the blinking of rectangles and checking the p300_queue from the P300 model process.
     It doesn't care about the rectangle positions, but the rectangle objects passed as rec_ids.
     """
-<<<<<<< Updated upstream
     def __init__(self):
         pass
-=======
->>>>>>> Stashed changes
 
     def __init__(self):
         pass
