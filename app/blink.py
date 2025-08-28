@@ -6,9 +6,8 @@ class P300BlinkManager:
     Manages the blinking of rectangles and checking the p300_queue from the P300 model process.
     It doesn't care about the rectangle positions, but the rectangle objects passed as rec_ids.
     """
-    def __init__(self, parent, rec_ids):
-        self.rec_ids = rec_ids
-        self.parent = parent
+    def __init__(self):
+        pass
 
     def variables(self, parent):
         """

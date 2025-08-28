@@ -4,7 +4,12 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "ikpy>=3.4.2",
+    "matplotlib>=3.10.5",
+    "opencv-python>=4.12.0.88",
+    "pyserial>=3.5",
+]
 
 [tool.uv.workspace]
 members = [

@@ -4,19 +4,30 @@ from robot_arm.src.markerTracking import tagPositioner as tags
 from robot_arm.src.marker import Marker
 import time
 
-class ArmController:
-    '''
-    this class abstracts the control of the project's robot arm and computer vision pipeline
+'''
+    this class abstracts the control of the AURA project's robot arm and computer vision pipeline
     for in-depth information about the arm and its system please visit: https://github.com/ion206/RobotArm
-    '''
+'''
+
+
+# -- Constants -- 
+CAMERA_RUNTIME = 6.0 #(seconds) how long the camera runs and collects data for when update is called
+CAMERA_INPUT = 0 #Camera device to run for openCV
+
+class ArmController:
+
+    master = False #Tells the system to start GUI visulizations - running arm.py will set this to True
+    cap = cv2.VideoCapture(CAMERA_INPUT) #Change from 0->X to switch camera inputs
+    currPos = [192.5,150.3,100] #World coords , also starting pos
+
     RC = None
-    cap = cv2.VideoCapture(0)
-    currPos = [0,0,0]
-    deposit = {4: [-1,-1], 11: [-1,-1]}
+   
 
     #currently only has support for markers positioning not marker rotations
     # 4 Possible Markers available - ID indexed from 0 to 3
     markerList = [Marker(0, [0,0], [0,0,0]), Marker(1, [0,0], [0,0,0]), Marker(2, [0,0], [0,0,0]), Marker(3, [0,0], [0,0,0])]
+    #Support for 2 deposit Zones indexed by their IDs (4 & 11)
+    deposit = {4: [-1,-1], 11: [-1,-1]}
    
     def __init__(self):
         print("Initializing Robot Arm")
@@ -42,22 +53,21 @@ class ArmController:
 
     def _update_markers(self):
         '''
-        updates all marker positions based upon camera and homography input data
+        updates all marker and deposit positions based upon camera and homography input data
         '''
         findObject = True
         self.reset_arm()
         start_time = time.time()
                 
         #Camera runs for 6 seconds and collect as much qr code data as possible
-        while findObject and (time.time() - start_time) < 6.0:
+        while findObject and (time.time() - start_time) < CAMERA_RUNTIME:
             if self.cap.isOpened():
                 ret, frame = self.cap.read()
                 #BLOCKING
-                #Current setup relies on dev pressing q when all markers' positions have been set correctly
-                #the production version will automtically terminate the camera on its ownsearching when all markers have reasonable coordinates
                 #this is marked with #BLOCKING becuase this while loop will only end once the markers have been set, blocking the normal loop
                 if cv2.waitKey(1) & 0xFF == ord('q'):
                     findObject = False
+                foundmarkers = []
                 if ret:
                     markers = tags.getpos(frame) 
                     # markers now are object positions: [obj0, obj1, obj2, obj3]
@@ -65,17 +75,23 @@ class ArmController:
                         x, y = markers[idx][0], markers[idx][1]
                         if x > 0 and y > 0:
                             self.markerList[idx].updatePos([x, y])
-                            print("Found: ", self.markerList[idx])
+                            foundmarkers.append(idx)
+                            
                     # capture deposit markers if present at indices 4 and 5
                     if len(markers) >= 5:
                         dx, dy = markers[4][0], markers[4][1]
                         if dx > 0 and dy > 0:
                             self.deposit[4] = [dx, dy]
+                            foundmarkers.append(4)
                     if len(markers) >= 6:
                         ex, ey = markers[5][0], markers[5][1]
                         if ex > 0 and ey > 0:
                             self.deposit[11] = [ex, ey]
-                cv2.imshow('Aruco Pose Estimation', frame)
+                            foundmarkers.append(5)
+                    print("Found: ", foundmarkers, end="\r")
+                if self.master:
+                    cv2.imshow('Aruco Pose Estimation', frame)
+        print("\n")
         return True #Successfully Found the markers and updated their positions
 
     def _convert_to_arm_frame(self, coords):
@@ -88,8 +104,9 @@ class ArmController:
         #coords needs to be adjusted to reference the robot's local plane before calling goToPos
         currPos = self._get_position()
         currPos[2] += 100
-        self.RC.goToPos(self._convert_to_arm_frame(currPos), False)
-        data = self.RC.goToPos(self._convert_to_arm_frame(coords), True)
+        self.RC.goToPos(self._convert_to_arm_frame(currPos), False, master=self.master)
+        time.sleep(0.5)
+        data = self.RC.goToPos(self._convert_to_arm_frame(coords), True, master=self.master)
         self.currPos = coords.copy()
         strdata = (str(data[0]) + ", " + str(data[1]) + ", " + str(data[2]) + str(data[3]) + ", " + str(data[4]) + ", ")
 
@@ -111,26 +128,26 @@ class ArmController:
         #currPos = self._get_position()
         print( self.currPos)
         self.currPos[2] -= 50
-        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False)
+        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False, master=self.master)
         #BLOCKING
         time.sleep(1)
         self.RC.closeClaw()
         #BLOCKING
         time.sleep(1)
         self.currPos[2] += 50
-        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False)
+        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False, master=self.master)
 
    
     def drop(self):
         self.currPos[2] -= 50
-        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False)
+        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False, master=self.master)
         #BLOCKING
         time.sleep(1)
         self.RC.openClaw()
         #BLOCKING
         time.sleep(1)
         self.currPos[2] += 50
-        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False)
+        self.RC.goToPos(self._convert_to_arm_frame(self.currPos), False,  master=self.master)
 
     def reset_arm(self):
         self.RC.openClaw()
@@ -150,6 +167,7 @@ class ArmController:
 if __name__ == "__main__":
     #RUN THIS SCRIPT DIRECTLY TO OPEN A TESTBED FOR ALL THIS CLASS'S
     arm = ArmController()
+    arm.master = True
     print("=== Arm Controller Class Testbed ===")
     print("Available commands:")
     print("1. go <x> <y> <z> - Move to coordinates")
@@ -175,6 +193,8 @@ if __name__ == "__main__":
                 
             if command[0] == "quit" or command[0] == "exit":
                 print("Closing arm controller...")
+                arm.reset_arm()
+                time.sleep(1)
                 arm.close()
                 break
                 
