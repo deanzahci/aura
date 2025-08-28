@@ -1,14 +1,13 @@
-from robot_arm.src.robotControl.robotController import robotController
+from app.robot_arm.src.robotControl.robotController import robotController
 import cv2
-from robot_arm.src.markerTracking import tagPositioner as tags
-from robot_arm.src.marker import Marker
+from app.robot_arm.src.markerTracking import tagPositioner as tags
+from app.robot_arm.src.marker import Marker
 import time
 
 '''
     this class abstracts the control of the AURA project's robot arm and computer vision pipeline
     for in-depth information about the arm and its system please visit: https://github.com/ion206/RobotArm
 '''
-
 
 # -- Constants -- 
 CAMERA_RUNTIME = 6.0 #(seconds) how long the camera runs and collects data for when update is called
@@ -22,7 +21,6 @@ class ArmController:
 
     RC = None
    
-
     #currently only has support for markers positioning not marker rotations
     # 4 Possible Markers available - ID indexed from 0 to 3
     markerList = [Marker(0, [0,0], [0,0,0]), Marker(1, [0,0], [0,0,0]), Marker(2, [0,0], [0,0,0]), Marker(3, [0,0], [0,0,0])]
