@@ -20,11 +20,11 @@ class ArmController:
    
     def __init__(self):
         print("Initializing Robot Arm")
-        self.RC = robotController()
-        self.RC.reset()
-        self._update_markers()
-        self.drop()
-        self.currPos = self.RC.currPos
+        # self.RC = robotController()
+        # self.RC.reset()
+        # self._update_markers()
+        # self.drop()
+        # self.currPos = self.RC.currPos
 
     def _get_position(self):
         #Return the xyz coordinates the arm is pointed towards as array[]

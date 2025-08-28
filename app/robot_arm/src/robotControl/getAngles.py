@@ -26,8 +26,9 @@ def init_plot(): #Initialize Matplotlib Visualization
         fig, ax = plot_utils.init_3d_figure()
         fig.set_figheight(9)
         fig.set_figwidth(13)
-        plt.ion()
-        plt.show()
+        # TEMP
+        # plt.ion()
+        # plt.show()
 
 def getAngs(target_position):
     """
@@ -79,8 +80,10 @@ def forwardKinematics(target_position, ik):
     ax.set_xlim(-0.5, 0.5)
     ax.set_ylim(-0.5, 0.5)
     ax.set_zlim(0, 0.6)
-    plt.draw()
-    plt.pause(0.001)  # Allow GUI event loop to update
+
+    # TEMP
+    # plt.draw()
+    # plt.pause(0.001)  # Allow GUI event loop to update
 
 
 
