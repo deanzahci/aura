@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import ttk
 import time
 from multiprocessing import Process, Queue
+import threading
 
 from app.arm import ArmController
 from app.ml_manager import P300Manager, MIManager
@@ -56,7 +57,9 @@ class PageStart(ttk.Frame):
         text = ttk.Label(self, text="Focus on the object you want to choose", anchor="center")
         text.grid(row=1, column=0, padx=10, pady=10, sticky="ew")
         self.place_rectangles()
-        # TODO: start P300Manager
+        # Start P300Manager blinking
+        self.blink_thread = threading.Thread(target=self.p300.start, args=(self.canvas, self.rec_ids), daemon=True)
+        self.blink_thread.start()
         # parent.after(10, lambda: parent.update_page(PageSelect)) comment out for testing
         # After needs to be called on App (in this case, parent)
         # because widget (including Frames) will be destroyed in update_page function to free up the memory
@@ -147,10 +150,10 @@ class PageFinish(ttk.Frame):
         parent.after(10000, lambda: parent.update_page(PageStart)) # Auto return to init page after 10 seconds
 
 if __name__ == "__main__":
-    arm = ArmController()
-    p300 = P300Manager()
-    mi = MIManager()
     config = Config()
+    arm = ArmController()
+    p300 = P300Manager(config)
+    mi = MIManager()
 
     app = App(arm=arm, p300=p300, mi=mi, conf=config)
     app.mainloop()

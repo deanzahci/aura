@@ -6,8 +6,14 @@ class P300Manager:
     Manages the blinking of rectangles and checking the p300_queue from the P300 model process.
     It doesn't care about the rectangle positions, but the rectangle objects passed as rec_ids.
     """
-    def __init__(self):
-        pass
+    def __init__(self, config=None):
+        self.config = config
+        if config:
+            self.rec_stim_color = config.P300.rec_stim_color
+            self.rec_basic_color = config.P300.rec_basic_color
+            self.rec_stim_duration = config.P300.rec_stim_duration
+            self.rec_stim_interval = config.P300.rec_stim_interval
+            self.rec_blink_speed = config.P300.rec_blink_speed
 
     def start(self, canvas, rec_ids):
         self.canvas = canvas

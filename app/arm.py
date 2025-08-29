@@ -96,7 +96,7 @@ class ArmController:
     def _convert_to_arm_frame(self, coords):
         return [coords[0]-182.5, coords[1]-50.2, coords[2]-40]
 
-    def _go_to_position(self, coords: list = None, markerID: int = None):
+    def go_to_position(self, coords: list = None, markerID: int = None):
         if coords == None:
             coords = [self.markerList[markerID].x, self.markerList[markerID].y, 0]
         coords[2] += 60
@@ -117,7 +117,7 @@ class ArmController:
         if pos[0] <= 0 or pos[1] <= 0:
             print(f"Deposit {deposit_id} position not available yet.")
             return
-        self._go_to_position(coords=[pos[0], pos[1], 0])
+        self.go_to_position(coords=[pos[0], pos[1], 0])
 
     def pick(self):
         print("OPENING CLAW")
@@ -200,7 +200,7 @@ if __name__ == "__main__":
             elif command[0] == "go" and len(command) == 4:
                 try:
                     x, y, z = float(command[1]), float(command[2]), float(command[3])
-                    arm._go_to_position(coords=[x, y, z])
+                    arm.go_to_position(coords=[x, y, z])
                 except ValueError:
                     print("Error: x, y, z must be numbers")
                     
@@ -208,7 +208,7 @@ if __name__ == "__main__":
                 try:
                     marker_id = int(command[1])
                     if 0 <= marker_id <= 3:
-                        arm._go_to_position(markerID=marker_id)
+                        arm.go_to_position(markerID=marker_id)
                     else:
                         print("Error: marker ID must be 0, 1, 2, or 3")
                 except ValueError:
