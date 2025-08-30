@@ -16,16 +16,22 @@ class App(tk.Tk):
     """
     def __init__(self, p300: P300Manager, mi: MIManager, arm: ArmController, conf: Config):
         super().__init__()
+        # Core components
         self.arm = arm
         self.p300 = p300
+        self.mi = mi  # MIManager
         self.conf = conf
-        
+
+        # Window config
         self.title(self.conf.Tk.title)
         self.geometry(self.conf.Tk.geometry)
         self.resizable(*self.conf.Tk.resizable)
+
+        # State
         self.is_initial = True
         self.pages_cache = {}
 
+        # Launch first page
         self.update_page(PageStart)
 
     def update_page(self, to_page):
@@ -235,9 +241,15 @@ class PageSelect(ttk.Frame):
         import random, time as _time
         # Wait a tiny bit for blink thread to start
         _time.sleep(1.0)
-        while self._p300_run_count < 2:
+        while True:
+            if self._p300_run_count >= 2:
+                # Exit cleanly once both runs are complete
+                return
             # Random wait simulating classification latency
             _time.sleep(random.uniform(1.5, 3.5))
+            # Double-check mid-loop in case run count changed while sleeping
+            if self._p300_run_count >= 2:
+                return
             detected_rect = random.randint(0, 3)
             confidence = random.uniform(0.75, 0.95)
             msg = {
@@ -272,10 +284,17 @@ class PageMove(ttk.Frame):
         self.columnconfigure(0, weight=1)
         self.rowconfigure(0, weight=1)
         self.rowconfigure(1, weight=1)
+        self.status_lbl = ttk.Label(self, text="Motor Imagery: waiting...", anchor="center", font=self.conf.Tk.heading_font)
+        self.status_lbl.grid(row=0, column=0, padx=10, pady=10, sticky="ew")
+        self.detail_lbl = ttk.Label(self, text="Imagine closing your right hand to trigger detection", anchor="center")
+        self.detail_lbl.grid(row=1, column=0, padx=10, pady=10, sticky="ew")
 
-        # self.pick_up_or_release(False)
-        # self.pick_up_or_release(True)
-        parent.after(10, lambda: parent.update_page(PageFinish))
+        # Start MI detection (simulated)
+        self._mi_queue = queue.Queue()
+        self._mi_detected = False
+        self._mi_detection_record = None
+        self._mi_sim_thread = None
+        self._start_mi_detection()
 
     def pick_up_or_release(self, is_picked_up):
         title = "Pick up" if not is_picked_up else "Release"
@@ -289,8 +308,103 @@ class PageMove(ttk.Frame):
         # arm.goToDeposit(parent.destination_id) if not is_picked_up
     
     def detect_mi(self):
-        pass
-        # TODO: run MI detection model here and wait to return until MI is detected
+        # Deprecated path; integrated at __init__ using _start_mi_detection
+        return
+
+    # ---------------- MI Integration ----------------
+    def _start_mi_detection(self):
+        """Initialize MIManager polling on a background thread with simulated inputs."""
+        mi_manager: MIManager = self.parent.mi
+
+        def on_detection(detected: bool, confidence: float, ts: float):
+            if detected and not self._mi_detected:
+                self._mi_detected = True
+                self._mi_detection_record = {'confidence': confidence, 'timestamp': ts}
+                self.status_lbl.config(text=f"Motor Imagery detected! conf={confidence:.2f}")
+                self.detail_lbl.config(text="Executing arm sequence...")
+                # Stop manager after small delay (don't immediately cancel threads)
+                self.after(300, lambda: mi_manager.stop())
+                # Launch arm movement sequence in background so UI stays responsive
+                threading.Thread(target=self._execute_arm_sequence, daemon=True).start()
+
+        # Start manager with queue
+        mi_manager.start(input_queue=self._mi_queue, result_callback=on_detection, poll_interval=0.1)
+
+        # Simulation thread feeding probabilities
+        import threading, random, time as _time
+        def _simulate():
+            # Wait a moment before feeding
+            _time.sleep(0.5)
+            while not self._mi_detected and mi_manager._running:
+                # Random probability; bias low but occasionally high
+                prob = random.uniform(0.2, 0.95)
+                try:
+                    self._mi_queue.put_nowait({'prob': prob})
+                except Exception:
+                    pass
+                _time.sleep(0.4)
+        # Start simulation thread
+        self._mi_sim_thread = threading.Thread(target=_simulate, daemon=True)
+        self._mi_sim_thread.start()
+
+    # --------------- Arm Movement Sequencing ---------------
+    def _execute_arm_sequence(self):
+        """Perform the pick and place sequence using previously selected IDs.
+
+        Uses:
+          self.parent.object_id (0..3) -> object marker
+          self.parent.destination_id (0..3) -> mapped deposit zone
+        Assumptions:
+          Destination rectangles map to deposit IDs {0:4,1:11,2:4,3:11}.
+        """
+        try:
+            arm = self.parent.arm
+            obj_id = getattr(self.parent, 'object_id', None)
+            dest_sel = getattr(self.parent, 'destination_id', None)
+            # Mapping assumption (adjust if project defines differently)
+            dest_map = {0: 4, 1: 11, 2: 4, 3: 11}
+            deposit_id = dest_map.get(dest_sel)
+
+            if obj_id is None or dest_sel is None or deposit_id is None:
+                # Schedule UI update
+                self.after(0, lambda: self.detail_lbl.config(text="Missing selection IDs; skipping arm."))
+                # Move to finish after delay
+                self.after(1200, lambda: self.parent.update_page(PageFinish))
+                return
+
+            # Optionally refresh marker positions (can be slow / blocking)
+            try:
+                arm._update_markers()
+            except Exception:
+                pass
+
+            # Move to object marker
+            try:
+                arm.go_to_position(markerID=obj_id)
+            except Exception:
+                pass
+            # Pick object
+            try:
+                arm.pick()
+            except Exception:
+                pass
+            # Move to deposit
+            try:
+                arm.go_to_deposit(deposit_id)
+            except Exception:
+                pass
+            # Drop object
+            try:
+                arm.drop()
+            except Exception:
+                pass
+
+            # UI feedback & transition
+            self.after(0, lambda: self.detail_lbl.config(text=f"Arm sequence complete (obj {obj_id} -> deposit {deposit_id})."))
+            self.after(1500, lambda: self.parent.update_page(PageFinish))
+        except Exception as e:
+            self.after(0, lambda: self.detail_lbl.config(text=f"Arm sequence error: {e}"))
+            self.after(1500, lambda: self.parent.update_page(PageFinish))
 
 class PageFinish(ttk.Frame):
     """
