@@ -198,9 +198,11 @@ class PageSelect(ttk.Frame):
         def result_callback(detected_rect, confidence):
             if self._p300_run_count == 0:
                 self.parent.object_id = detected_rect
+                print('SELECTEDED ID ISSSSSSSSSS: ', detected_rect, " \n\n\n")
                 logging.info(f"PageSelect: Selected object_id={detected_rect} (conf={confidence:.3f})")
             else:
                 self.parent.destination_id = detected_rect
+                print("DESTINATTION ID ISSSSSSS: ", detected_rect, "\n\n\n")
                 logging.info(f"PageSelect: Selected destination_id={detected_rect} (conf={confidence:.3f})")
 
         # Start blinking in background thread and poll for completion
