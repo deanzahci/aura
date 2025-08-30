@@ -3,6 +3,8 @@ from tkinter import ttk
 import time
 from multiprocessing import Process, Queue
 import threading
+import queue
+import logging
 
 from app.arm import ArmController
 from app.ml_manager import P300Manager, MIManager
@@ -44,6 +46,7 @@ class PageStart(ttk.Frame):
     """
     def __init__(self, parent):
         super().__init__(parent)
+        self.parent = parent
         self.p300 = parent.p300
         self.conf = parent.conf
         self.columnconfigure(0, weight=1)
@@ -57,12 +60,84 @@ class PageStart(ttk.Frame):
         text = ttk.Label(self, text="Focus on the object you want to choose", anchor="center")
         text.grid(row=1, column=0, padx=10, pady=10, sticky="ew")
         self.place_rectangles()
-        # Start P300Manager blinking
-        self.blink_thread = threading.Thread(target=self.p300.start, args=(self.canvas, self.rec_ids), daemon=True)
+
+        # Create detection queue for P300 model predictions
+        self.detection_queue = queue.Queue()
+        
+        # Start P300 model bridge thread that feeds detections
+        self.model_bridge_thread = threading.Thread(target=self._p300_model_bridge, daemon=True)
+        self.model_bridge_thread.start()
+
+        # Start P300Manager blinking in a background thread with detection queue
+        self.blink_thread = threading.Thread(
+            target=self.p300.start, 
+            args=(self.canvas, self.rec_ids, self.detection_queue), 
+            kwargs={'latency_offset': 0.0, 'tolerance': 5.0, 'confidence_threshold': 0.70},
+            daemon=True
+        )
         self.blink_thread.start()
-        # parent.after(10, lambda: parent.update_page(PageSelect)) comment out for testing
-        # After needs to be called on App (in this case, parent)
-        # because widget (including Frames) will be destroyed in update_page function to free up the memory
+
+        # Start polling to detect when the blink thread finishes and then move to next page
+        # Use this Frame's after so callbacks run on the Tk mainloop
+        self.after(1000, self.check_blink_thread)
+
+    def check_blink_thread(self):
+        """Poll the blink thread; when it finishes, request the App to change page.
+
+        This method re-schedules itself until the background thread is no longer alive.
+        """
+        try:
+            if not self.blink_thread.is_alive():
+                print("🔄 PageStart: Blink thread finished! Transitioning to PageSelect...")
+                # Schedule the page update on the App instance (parent) shortly after
+                self.parent.after(10, lambda: self.parent.update_page(PageSelect))
+            else:
+                # Keep polling until the thread finishes
+                self.after(100, self.check_blink_thread)
+        except Exception:
+            # If anything goes wrong, try a safe reschedule rather than crashing the UI
+            try:
+                self.after(200, self.check_blink_thread)
+            except Exception:
+                pass
+
+    def _p300_model_bridge(self):
+        """Bridge thread that simulates P300 model predictions and feeds detection queue.
+        
+        In real implementation, this would connect to the actual P300 model process
+        and forward its predictions to the detection_queue.
+        """
+        import time
+        import random
+        
+        # Wait for blinking to start
+        time.sleep(1.0)
+        
+        # Simulate P300 detections (in real app, this reads from P300 model process queue)
+        while True:
+            try:
+                # Simulate detection timing - wait random interval
+                time.sleep(random.uniform(2.0, 4.0))
+                
+                # Simulate P300 model output: randomly detect rectangle 0 or 1
+                detected_rect = random.choice([0, 1])
+                confidence = random.uniform(0.7, 0.95)
+                
+                # For demo: always trigger on rectangle 0 to proceed
+                if detected_rect == 0:
+                    prediction_msg = {
+                        'timestamp': time.time(),
+                        'prediction': 1,  # 1 = target detected
+                        'confidence': confidence,
+                        'detected_rect': detected_rect
+                    }
+                    self.detection_queue.put(prediction_msg)
+                    print(f"🧠 P300 detected rectangle {detected_rect} (confidence: {confidence:.3f})")
+                    break  # Stop after first rectangle 0 detection
+                    
+            except Exception as e:
+                print(f"Model bridge error: {e}")
+                time.sleep(1.0)
     
     def place_rectangles(self):
         self.canvas = tk.Canvas(self, width=self.conf.P300.width, height=self.conf.P300.height, bg=self.conf.P300.canvas_bg)
@@ -77,6 +152,8 @@ class PageSelect(ttk.Frame):
     """
     def __init__(self, parent):
         super().__init__(parent)
+        self.parent = parent  # needed for after / navigation
+        print("✅ PageSelect: Successfully transitioned from PageStart!")
         self.p300 = parent.p300
         self.conf = parent.conf
         self.columnconfigure(0, weight=1)
@@ -89,8 +166,91 @@ class PageSelect(ttk.Frame):
         text = ttk.Label(self, text="Focus on the object you want to pick up", anchor="center")
         text.grid(row=1, column=0, padx=10, pady=10, sticky="ew")
         self.place_rectangles()
-        # TODO: start P300Manager
-        parent.after(10, lambda: parent.update_page(PageMove))
+        # Prepare two sequential P300 runs: first = object_id, second = destination_id
+        self._p300_run_count = 0  # 0 -> selecting object, 1 -> selecting destination
+        self.detection_queue = queue.Queue()
+        # Ensure parent has storage attributes
+        if not hasattr(self.parent, 'object_id'):
+            self.parent.object_id = None
+        if not hasattr(self.parent, 'destination_id'):
+            self.parent.destination_id = None
+        # Start internal simulated model bridge (placeholder until real model wired)
+        self._bridge_thread = threading.Thread(target=self._p300_model_bridge_multi, daemon=True)
+        self._bridge_thread.start()
+        self.after(50, self._start_next_p300_run)
+
+    def _start_next_p300_run(self):
+        # If we've completed two runs, proceed to PageMove
+        if self._p300_run_count >= 2:
+            print("🔜 PageSelect: Completed both P300 runs, moving to PageMove")
+            self.parent.after(10, lambda: self.parent.update_page(PageMove))
+            return
+
+        # Start a model bridge thread for this page if the main app doesn't provide one
+        # (PageStart had a simulated bridge; here we reuse the detection_queue)
+        # Attach a result callback to capture positive detections
+        def result_callback(detected_rect, confidence):
+            if self._p300_run_count == 0:
+                self.parent.object_id = detected_rect
+                logging.info(f"PageSelect: Selected object_id={detected_rect} (conf={confidence:.3f})")
+            else:
+                self.parent.destination_id = detected_rect
+                logging.info(f"PageSelect: Selected destination_id={detected_rect} (conf={confidence:.3f})")
+
+        # Start blinking in background thread and poll for completion
+        # Accept any rectangle as a stop condition for selection
+        self.parent.p300.attach_detection_queue(self.detection_queue, accept_any_target=True)
+        self.blink_thread = threading.Thread(
+            target=self.parent.p300.start,
+            args=(self.canvas, self.rec_ids, self.detection_queue),
+            kwargs={'latency_offset': 0.0, 'tolerance': 5.0, 'confidence_threshold': 0.70, 'result_callback': result_callback, 'accept_any_target': True},
+            daemon=True
+        )
+        self.blink_thread.start()
+        # Poll for blink thread completion; when done, increment counter and start next
+        self.after(100, self._check_p300_blink_thread)
+
+    def _check_p300_blink_thread(self):
+        try:
+            if not self.blink_thread.is_alive():
+                # Completed one run
+                self._p300_run_count += 1
+                print(f"🔁 PageSelect: Completed P300 run {self._p300_run_count}")
+                # Small delay before next run to allow UI to settle
+                self.after(500, self._start_next_p300_run)
+            else:
+                self.after(100, self._check_p300_blink_thread)
+        except Exception:
+            try:
+                self.after(200, self._check_p300_blink_thread)
+            except Exception:
+                pass
+
+    def _p300_model_bridge_multi(self):
+        """Simulated model bridge for PageSelect performing two selections.
+
+        This randomly emits detections for any of the 4 rectangles; real implementation
+        would forward actual model outputs into detection_queue.
+        """
+        import random, time as _time
+        # Wait a tiny bit for blink thread to start
+        _time.sleep(1.0)
+        while self._p300_run_count < 2:
+            # Random wait simulating classification latency
+            _time.sleep(random.uniform(1.5, 3.5))
+            detected_rect = random.randint(0, 3)
+            confidence = random.uniform(0.75, 0.95)
+            msg = {
+                'timestamp': time.time(),
+                'prediction': 1,
+                'confidence': confidence,
+                'detected_rect': detected_rect
+            }
+            try:
+                self.detection_queue.put_nowait(msg)
+                print(f"🧠 (Select) P300 detected rect {detected_rect} (run={self._p300_run_count} conf={confidence:.3f})")
+            except Exception:
+                pass
 
     def place_rectangles(self):
         self.canvas = tk.Canvas(self, width=self.conf.P300.width, height=self.conf.P300.height, bg=self.conf.P300.canvas_bg)
