@@ -1,5 +1,6 @@
 import time
 import logging
+import numpy as np
 from multiprocessing import Process, Queue
 from typing import Optional, Dict, Any
 from pathlib import Path
@@ -29,6 +30,13 @@ class EEGDataManager:
             'QUEUE_SIZE': 50,
             'USE_SYNTHETIC': True,
         }
+        
+        # Print data source intention
+        if self.eeg_config.get('USE_SYNTHETIC', False):
+            print("⚙️  CONFIG: EEG Manager configured for SYNTHETIC data")
+        else:
+            print("⚙️  CONFIG: EEG Manager configured to attempt OpenBCI connection")
+            
         self.eeg_process: Optional[Process] = None
         self.eeg_input_queue: Optional[Queue] = None
         self.eeg_output_queue: Optional[Queue] = None
@@ -40,6 +48,8 @@ class EEGDataManager:
     def start_eeg_acquisition(self):
         from ..eeg.eeg_process_wrapper import run_eeg_acquisition_process
         try:
+            print("🚀 STARTING: EEG Data Manager initialization...")
+            print(f"📊 CONFIG: {self.eeg_config}")
             self.eeg_input_queue = Queue()
             self.eeg_output_queue = Queue()
             self.eeg_process = Process(
@@ -48,9 +58,11 @@ class EEGDataManager:
             )
             self.eeg_process.start()
             self.is_running = True
+            print("✅ SUCCESS: EEG acquisition process started successfully")
             logging.info("EEG acquisition process started successfully")
             return True
         except Exception as e:
+            print(f"❌ ERROR: Failed to start EEG acquisition - {e}")
             logging.error(f"Failed to start EEG acquisition: {e}")
             return False
 
@@ -58,12 +70,26 @@ class EEGDataManager:
         if not self.eeg_output_queue:
             return None
         latest = None
+        epoch_count = 0
         try:
             while not self.eeg_output_queue.empty():
                 msg = self.eeg_output_queue.get_nowait()
                 if msg.get('type') == 'epoch':
                     latest = msg.get('epoch')
+                    epoch_count += 1
                     self.latest_epoch = {**latest, 'received_time': time.time()}
+                    
+            if epoch_count > 0:
+                # Add a counter to track epochs processed
+                if not hasattr(self, '_epoch_counter'):
+                    self._epoch_counter = 0
+                self._epoch_counter += epoch_count
+                
+                # Print every 10th epoch to show data flow
+                if self._epoch_counter % 10 == 0:
+                    data_shape = latest.get('data', np.array([])).shape if latest else "None"
+                    print(f"📈 PROCESSING: Epoch #{self._epoch_counter}, data shape: {data_shape}")
+                    
         except Exception:
             pass
         return latest

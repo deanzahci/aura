@@ -31,11 +31,14 @@ class BCIMultiprocessingManager:
 
 	def start(self) -> bool:
 		try:
+			print("🧠 STARTING: BCI Multiprocessing Manager...")
 			logging.info("Starting BCI multiprocessing manager...")
 
 			# Start EEG acquisition manager
+			print("📡 INIT: Starting EEG Data Manager...")
 			self.eeg_data_manager = EEGDataManager(self.eeg_config)
 			if not self.eeg_data_manager.start_eeg_acquisition():
+				print("❌ FAILED: Could not start EEG acquisition")
 				logging.error("Failed to start EEG acquisition")
 				return False
 
@@ -49,6 +52,7 @@ class BCIMultiprocessingManager:
 			from .model_process_wrappers import run_p300_model_process, run_mi_model_process
 
 			# Start model processes
+			print("🎯 STARTING: P300 and MI model processes...")
 			self.p300_process = Process(target=run_p300_model_process, args=(None, self.p300_input_queue, self.p300_output_queue))
 			self.mi_process = Process(target=run_mi_model_process, args=(None, self.mi_input_queue, self.mi_output_queue))
 			self.p300_process.start()
@@ -59,9 +63,12 @@ class BCIMultiprocessingManager:
 			self.monitoring_thread = threading.Thread(target=self._monitor_results, daemon=True)
 			self.monitoring_thread.start()
 
+			print("✅ SUCCESS: BCI manager fully operational")
+			print("=" * 60)
 			logging.info("BCI manager started")
 			return True
 		except Exception as e:
+			print(f"❌ CRITICAL ERROR: Failed to start BCI manager - {e}")
 			logging.error(f"Failed to start BCI manager: {e}")
 			self.stop()
 			return False
@@ -169,11 +176,13 @@ def example_result_callback(result: Dict[str, Any]):
 			prob = result.get('probability', 0)
 			pred = result.get('prediction', 0)
 			stimulus = result.get('stimulus_name', 'unknown')
-			print(f"🧠 P300: {stimulus} -> {prob:.3f} ({'TARGET' if pred else 'NON-TARGET'})")
+			data_source = "🔌 OpenBCI" if hasattr(result, '_from_openbci') else "🎲 SYNTHETIC"
+			print(f"🧠 P300 [{data_source}]: {stimulus} -> {prob:.3f} ({'TARGET' if pred else 'NON-TARGET'})")
 		else:
 			conf = result.get('confidence', 0)
 			class_name = result.get('class_name', 'unknown')
-			print(f"✋ MI: {class_name} (confidence: {conf:.3f})")
+			data_source = "🔌 OpenBCI" if hasattr(result, '_from_openbci') else "🎲 SYNTHETIC"
+			print(f"✋ MI [{data_source}]: {class_name} (confidence: {conf:.3f})")
 	else:
 		print(f"STATUS/OTHER: {result}")
 

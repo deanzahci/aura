@@ -130,6 +130,8 @@ class EEGDataAcquisition:
         
 		if self.board is not None:
 			# Real OpenBCI acquisition
+			print("\n\n\n\n🔌 EEG DATA SOURCE: Using REAL OpenBCI hardware")
+			print("\n📡 Connected to OpenBCI device - live EEG data stream active")
 			logging.info("Starting OpenBCI data acquisition thread")
 			self.acquisition_thread = threading.Thread(
 				target=self._openbci_acquisition_thread, 
@@ -137,6 +139,8 @@ class EEGDataAcquisition:
 			)
 		else:
 			# Synthetic data generation
+			print("🎲 EEG DATA SOURCE: Using SYNTHETIC/RANDOM data")
+			print("⚠️  No OpenBCI device connected - generating simulated EEG signals")
 			logging.info("Starting synthetic data generation thread")
 			self.acquisition_thread = threading.Thread(
 				target=self._synthetic_acquisition_thread, 
@@ -164,11 +168,15 @@ class EEGDataAcquisition:
 			OpenBCI board object or None if connection failed
 		"""
 		try:
+			print(f"🔍 SEARCHING: Attempting to connect to OpenBCI on port {self.port}")
 			logging.info(f"Attempting to connect to OpenBCI on port {self.port}")
 			board = OpenBCICyton(port=self.port, daisy=False)
+			print("✅ SUCCESS: OpenBCI Cyton connected successfully!")
 			logging.info("OpenBCI Cyton connected successfully!")
 			return board
 		except Exception as e:
+			print(f"❌ FAILED: Could not connect to OpenBCI - {e}")
+			print("🔄 FALLBACK: Will use synthetic data instead")
 			logging.warning(f"Failed to connect to OpenBCI: {e}")
 			return None
 
@@ -190,6 +198,15 @@ class EEGDataAcquisition:
 		scaled_data = np.array(sample.channels_data[:self.channel_count]) * SCALE_FACTOR
 		timestamp = time.time()
         
+		# Debug print every 250 samples (once per second at 250Hz)
+		if hasattr(self, '_openbci_sample_count'):
+			self._openbci_sample_count += 1
+		else:
+			self._openbci_sample_count = 1
+			
+		if self._openbci_sample_count % 250 == 0:
+			print(f"📡 LIVE OpenBCI data: sample #{self._openbci_sample_count}, channels: {len(scaled_data)}")
+        
 		# Add to buffer thread-safely
 		with self.buffer_lock:
 			self.buffer.append((timestamp, scaled_data))
@@ -200,6 +217,7 @@ class EEGDataAcquisition:
 
 	def _synthetic_acquisition_thread(self):
 		"""Thread function for synthetic EEG data generation."""
+		print("🎲 GENERATING: Starting synthetic EEG-like data generation...")
 		logging.info("Generating synthetic EEG-like data...")
         
 		start_time = time.time()
@@ -210,6 +228,10 @@ class EEGDataAcquisition:
 				# Generate realistic EEG-like data
 				synthetic_sample = self._generate_synthetic_sample(time.time())
 				timestamp = time.time()
+                
+				# Debug print every 250 samples (once per second at 250Hz)
+				if sample_count % 250 == 0 and sample_count > 0:
+					print(f"🎲 SYNTHETIC data: sample #{sample_count}, channels: {len(synthetic_sample)}")
                 
 				# Add to buffer thread-safely
 				with self.buffer_lock:
