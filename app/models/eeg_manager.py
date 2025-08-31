@@ -40,7 +40,7 @@ class EEGDataManager:
         self.eeg_process: Optional[Process] = None
         self.eeg_input_queue: Optional[Queue] = None
         self.eeg_output_queue: Optional[Queue] = None
-        self.latest_epoch = None
+        s   elf.latest_epoch = None
         self.is_running = False
         self.max_epoch_age = 5.0
         logging.info("EEGDataManager initialized")
@@ -78,18 +78,6 @@ class EEGDataManager:
                     latest = msg.get('epoch')
                     epoch_count += 1
                     self.latest_epoch = {**latest, 'received_time': time.time()}
-                    
-            if epoch_count > 0:
-                # Add a counter to track epochs processed
-                if not hasattr(self, '_epoch_counter'):
-                    self._epoch_counter = 0
-                self._epoch_counter += epoch_count
-                
-                # Print every 10th epoch to show data flow
-                if self._epoch_counter % 10 == 0:
-                    data_shape = latest.get('data', np.array([])).shape if latest else "None"
-                    print(f"📈 PROCESSING: Epoch #{self._epoch_counter}, data shape: {data_shape}")
-                    
         except Exception:
             pass
         return latest

@@ -24,6 +24,9 @@ current_dir = Path(__file__).parent
 parent_dir = current_dir.parent
 sys.path.append(str(parent_dir))
 
+# Lightweight import debug (can be removed later)
+print("[EEG DEBUG] Module app.eeg.acquire_eeg imported", flush=True)
+
 try:
 	from pyOpenBCI import OpenBCICyton
 	OPENBCI_AVAILABLE = True
@@ -93,6 +96,10 @@ class EEGDataAcquisition:
 		self.epoching_thread = None
         
 		logging.info(f"EEGDataAcquisition initialized with config: {self.config}")
+		# Debug counters
+		self._debug_sample_count = 0
+		self._debug_epoch_count = 0
+		print("[EEG DEBUG] EEGDataAcquisition __init__ called. Mode will be auto-detected (OpenBCI vs synthetic).")
     
 	def start(self, input_queue: Queue, output_queue: Queue):
 		"""
@@ -102,9 +109,15 @@ class EEGDataAcquisition:
 			input_queue: Queue for receiving commands
 			output_queue: Queue for sending status and epoched data
 		"""
+		print("[EEG DEBUG] start() called on EEGDataAcquisition", flush=True)
 		self.input_queue = input_queue
 		self.output_queue = output_queue
 		self.epoch_queue = queue.Queue(maxsize=self.config['QUEUE_SIZE'])
+		# Proactively notify parent via output queue (in case stdout suppressed)
+		try:
+			self.output_queue.put_nowait({'type':'status','status':'debug','timestamp':time.time(),'data':{'phase':'acquisition_start_method'}})
+		except Exception:
+			pass
         
 		logging.info("Starting EEG Data Acquisition process...")
         
@@ -130,18 +143,16 @@ class EEGDataAcquisition:
         
 		if self.board is not None:
 			# Real OpenBCI acquisition
-			print("\n\n\n\n🔌 EEG DATA SOURCE: Using REAL OpenBCI hardware")
-			print("\n📡 Connected to OpenBCI device - live EEG data stream active")
 			logging.info("Starting OpenBCI data acquisition thread")
+			print("[EEG DEBUG] Using OpenBCI hardware path (board connected). Starting acquisition thread.")
 			self.acquisition_thread = threading.Thread(
 				target=self._openbci_acquisition_thread, 
 				daemon=True
 			)
 		else:
 			# Synthetic data generation
-			print("🎲 EEG DATA SOURCE: Using SYNTHETIC/RANDOM data")
-			print("⚠️  No OpenBCI device connected - generating simulated EEG signals")
 			logging.info("Starting synthetic data generation thread")
+			print("[EEG DEBUG] Falling back to synthetic data generation (no board). Starting synthetic thread.")
 			self.acquisition_thread = threading.Thread(
 				target=self._synthetic_acquisition_thread, 
 				daemon=True
@@ -149,6 +160,7 @@ class EEGDataAcquisition:
         
 		self.acquisition_thread.start()
 		self._send_status("acquisition_started", {"mode": "openbci" if self.board else "synthetic"})
+		print("[EEG DEBUG] Acquisition thread launched.", flush=True)
 
 	def _start_epoching(self):
 		"""Start the epoching thread."""
@@ -159,6 +171,7 @@ class EEGDataAcquisition:
 		)
 		self.epoching_thread.start()
 		self._send_status("epoching_started", {})
+		print("[EEG DEBUG] Epoching thread launched.", flush=True)
 
 	def _try_connect_openbci(self) -> Optional[Any]:
 		"""
@@ -168,15 +181,11 @@ class EEGDataAcquisition:
 			OpenBCI board object or None if connection failed
 		"""
 		try:
-			print(f"🔍 SEARCHING: Attempting to connect to OpenBCI on port {self.port}")
 			logging.info(f"Attempting to connect to OpenBCI on port {self.port}")
 			board = OpenBCICyton(port=self.port, daisy=False)
-			print("✅ SUCCESS: OpenBCI Cyton connected successfully!")
 			logging.info("OpenBCI Cyton connected successfully!")
 			return board
 		except Exception as e:
-			print(f"❌ FAILED: Could not connect to OpenBCI - {e}")
-			print("🔄 FALLBACK: Will use synthetic data instead")
 			logging.warning(f"Failed to connect to OpenBCI: {e}")
 			return None
 
@@ -184,6 +193,7 @@ class EEGDataAcquisition:
 		"""Thread function for real OpenBCI data acquisition."""
 		try:
 			logging.info("Starting OpenBCI data stream...")
+			print("[EEG DEBUG] _openbci_acquisition_thread started: initiating board.start_stream().")
 			self.board.start_stream(self._openbci_callback)
 		except Exception as e:
 			logging.error(f"OpenBCI acquisition error: {e}")
@@ -198,27 +208,20 @@ class EEGDataAcquisition:
 		scaled_data = np.array(sample.channels_data[:self.channel_count]) * SCALE_FACTOR
 		timestamp = time.time()
         
-		# Debug print every 250 samples (once per second at 250Hz)
-		if hasattr(self, '_openbci_sample_count'):
-			self._openbci_sample_count += 1
-		else:
-			self._openbci_sample_count = 1
-			
-		if self._openbci_sample_count % 250 == 0:
-			print(f"📡 LIVE OpenBCI data: sample #{self._openbci_sample_count}, channels: {len(scaled_data)}")
-        
 		# Add to buffer thread-safely
 		with self.buffer_lock:
 			self.buffer.append((timestamp, scaled_data))
-            
 			# Maintain buffer size
 			if len(self.buffer) > self.buffer_size:
 				self.buffer.pop(0)
+		self._debug_sample_count += 1
+		if self._debug_sample_count <= 3 or self._debug_sample_count % 250 == 0:
+			print(f"[EEG DEBUG] OpenBCI sample #{self._debug_sample_count} ts={timestamp:.3f} first3={scaled_data[:3]} ...")
 
 	def _synthetic_acquisition_thread(self):
 		"""Thread function for synthetic EEG data generation."""
-		print("🎲 GENERATING: Starting synthetic EEG-like data generation...")
 		logging.info("Generating synthetic EEG-like data...")
+		print("[EEG DEBUG] _synthetic_acquisition_thread started.")
         
 		start_time = time.time()
 		sample_count = 0
@@ -229,17 +232,15 @@ class EEGDataAcquisition:
 				synthetic_sample = self._generate_synthetic_sample(time.time())
 				timestamp = time.time()
                 
-				# Debug print every 250 samples (once per second at 250Hz)
-				if sample_count % 250 == 0 and sample_count > 0:
-					print(f"🎲 SYNTHETIC data: sample #{sample_count}, channels: {len(synthetic_sample)}")
-                
 				# Add to buffer thread-safely
 				with self.buffer_lock:
 					self.buffer.append((timestamp, synthetic_sample))
-                    
 					# Maintain buffer size
 					if len(self.buffer) > self.buffer_size:
 						self.buffer.pop(0)
+				self._debug_sample_count += 1
+				if self._debug_sample_count <= 3 or self._debug_sample_count % 250 == 0:
+					print(f"[EEG DEBUG] Synthetic sample #{self._debug_sample_count} ts={timestamp:.3f} first3={synthetic_sample[:3]} ...")
                 
 				sample_count += 1
                 
@@ -285,6 +286,7 @@ class EEGDataAcquisition:
 
 	def _epoching_thread(self):
 		"""Thread function for creating epochs from buffered data."""
+		print("[EEG DEBUG] _epoching_thread started.")
 		while self.is_running:
 			try:
 				# Check if we have enough data for an epoch
@@ -302,6 +304,9 @@ class EEGDataAcquisition:
 					# Send epoch to internal queue
 					try:
 						self.epoch_queue.put_nowait(epoch_data)
+						self._debug_epoch_count += 1
+						if self._debug_epoch_count <= 2 or self._debug_epoch_count % 10 == 0:
+							print(f"[EEG DEBUG] Epoch #{self._debug_epoch_count} queued: id={epoch_data['epoch_id']} duration={epoch_data['duration']:.3f}s shape={epoch_data['data'].shape}")
 					except queue.Full:
 						logging.warning("Epoch queue full, dropping epoch")
                     

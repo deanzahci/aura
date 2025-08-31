@@ -116,8 +116,8 @@ class PageStart(ttk.Frame):
         import time
         import random
         
-        # Wait for blinking to start
-        time.sleep(1.0)
+            # Wait for blinking to start
+            time.sleep(1.0)
         
         # Simulate P300 detections (in real app, this reads from P300 model process queue)
         while True:
@@ -242,7 +242,7 @@ class PageSelect(ttk.Frame):
         """
         import random, time as _time
         # Wait a tiny bit for blink thread to start
-        _time.sleep(1.0)
+            time.sleep(1.0)
         while True:
             if self._p300_run_count >= 2:
                 # Exit cleanly once both runs are complete
