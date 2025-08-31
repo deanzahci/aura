@@ -40,7 +40,7 @@ class EEGDataManager:
         self.eeg_process: Optional[Process] = None
         self.eeg_input_queue: Optional[Queue] = None
         self.eeg_output_queue: Optional[Queue] = None
-        s   elf.latest_epoch = None
+        self.latest_epoch = None
         self.is_running = False
         self.max_epoch_age = 5.0
         logging.info("EEGDataManager initialized")

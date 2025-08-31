@@ -9,7 +9,17 @@ import joblib
 from .eeg_manager import EEGDataManager
 
 try:
-    from p300_v1.p300_model import P300Classifier  # type: ignore
+    # Try multiple import paths
+    try:
+        from p300_v1.p300_model import P300Classifier  # type: ignore
+    except ImportError:
+        try:
+            import sys
+            sys.path.append(str(Path(__file__).parent.parent.parent / "models"))
+            from p300_v1.p300_model import P300Classifier  # type: ignore
+        except ImportError:
+            P300Classifier = None  # noqa
+            logging.warning("Could not import P300Classifier from models/p300_v1")
 except Exception:
     P300Classifier = None  # noqa
     logging.warning("Could not import P300Classifier from models/p300_v1")

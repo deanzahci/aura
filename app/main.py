@@ -9,6 +9,8 @@ import logging
 from app.arm import ArmController
 from app.ml_manager import P300Manager, MIManager
 from app.config import Config
+# Add real BCI integration
+from app.models import BCIMultiprocessingManager
 
 class App(tk.Tk):
     """
@@ -21,6 +23,10 @@ class App(tk.Tk):
         self.p300 = p300
         self.mi = mi  # MIManager
         self.conf = conf
+        
+        # Add real BCI manager
+        self.bci_manager = None
+        self._setup_real_bci()
 
         # Window config
         self.title(self.conf.Tk.title)
@@ -46,6 +52,65 @@ class App(tk.Tk):
         page.grid(row=0, column=0, sticky="nsew")
         page.tkraise() # Raise the frame to the top
     
+    def _setup_real_bci(self):
+        """Setup real BCI system with OpenBCI connection."""
+        try:
+            # Configure for real OpenBCI connection
+            eeg_config = {
+                'CHANNEL_COUNT': 8,
+                'SAMPLE_RATE': 250,
+                'WINDOW_SIZE': 625,  # 2.5 seconds
+                'USE_SYNTHETIC': False,  # Use real OpenBCI
+                'OVERLAP': 0.5,
+                'BUFFER_SIZE': 1000,
+                'QUEUE_SIZE': 50,
+            }
+            
+            self.bci_manager = BCIMultiprocessingManager(eeg_config)
+            self.bci_manager.add_result_callback(self._handle_bci_result)
+            
+            if self.bci_manager.start():
+                print("✅ Real BCI system started successfully")
+                print("🔗 BCI → ARM: Connection established! Ready to send signals to arm.")
+            else:
+                print("❌ Failed to start real BCI system, falling back to synthetic")
+                # Fallback to synthetic if OpenBCI not available
+                eeg_config['USE_SYNTHETIC'] = True
+                self.bci_manager = BCIMultiprocessingManager(eeg_config)
+                self.bci_manager.add_result_callback(self._handle_bci_result)
+                self.bci_manager.start()
+                print("🔗 BCI → ARM: Synthetic connection established! Ready to send signals to arm.")
+                
+        except Exception as e:
+            print(f"❌ Error setting up BCI: {e}")
+            self.bci_manager = None
+    
+    def _handle_bci_result(self, result):
+        """Handle real BCI results and forward to appropriate managers."""
+        model = result.get('model', 'Unknown')
+        if model == 'P300':
+            # Forward P300 results to P300Manager
+            if hasattr(self, 'p300') and self.p300.detection_queue:
+                prob = result.get('probability', 0.0)
+                pred = result.get('prediction', 0)
+                stimulus = result.get('stimulus_name', 0)
+                print(f"🎯 BCI → ARM: P300 signal detected! Stimulus={stimulus}, Probability={prob:.3f}, Prediction={'TARGET' if pred else 'NON-TARGET'}")
+                self.p300.detection_queue.put({
+                    'timestamp': result.get('timestamp', time.time()),
+                    'prediction': result.get('prediction', 0),
+                    'confidence': result.get('probability', 0.0),
+                    'detected_rect': result.get('stimulus_name', 0)
+                })
+        elif model == 'MI':
+            # Forward MI results to MIManager
+            if hasattr(self, 'mi') and hasattr(self.mi, '_input_queue') and self.mi._input_queue:
+                conf = result.get('confidence', 0.0)
+                class_name = result.get('class_name', 'unknown')
+                print(f"🎯 BCI → ARM: MI signal detected! Class={class_name}, Confidence={conf:.3f}")
+                self.mi._input_queue.put({
+                    'prob': result.get('confidence', 0.0)
+                })
+
 class PageStart(ttk.Frame):
     """
     Initial page to select whether to start the application or not.
@@ -108,38 +173,28 @@ class PageStart(ttk.Frame):
                 pass
 
     def _p300_model_bridge(self):
-        """Bridge thread that simulates P300 model predictions and feeds detection queue.
+        """Bridge thread that waits for real P300 model predictions.
         
-        In real implementation, this would connect to the actual P300 model process
-        and forward its predictions to the detection_queue.
+        This now waits for real BCI data instead of generating fake data.
         """
         import time
-        import random
         
-            # Wait for blinking to start
-            time.sleep(1.0)
+        # Wait for blinking to start
+        time.sleep(1.0)
         
-        # Simulate P300 detections (in real app, this reads from P300 model process queue)
+        # Wait for real P300 detections from BCI system
+        # The real data will come through the BCI manager callback
         while True:
             try:
-                # Simulate detection timing - wait random interval
-                time.sleep(random.uniform(2.0, 4.0))
-                
-                # Simulate P300 model output: randomly detect rectangle 0 or 1
-                detected_rect = random.choice([0, 1])
-                confidence = random.uniform(0.7, 0.95)
-                
-                # For demo: always trigger on rectangle 0 to proceed
-                if detected_rect == 0:
-                    prediction_msg = {
-                        'timestamp': time.time(),
-                        'prediction': 1,  # 1 = target detected
-                        'confidence': confidence,
-                        'detected_rect': detected_rect
-                    }
-                    self.detection_queue.put(prediction_msg)
-                    print(f"🧠 P300 detected rectangle {detected_rect} (confidence: {confidence:.3f})")
-                    break  # Stop after first rectangle 0 detection
+                # Check if we have real detection data
+                if not self.detection_queue.empty():
+                    msg = self.detection_queue.get_nowait()
+                    if msg.get('prediction') == 1 and msg.get('confidence', 0) >= 0.7:
+                        detected_rect = msg.get('detected_rect', 0)
+                        confidence = msg.get('confidence', 0)
+                        print(f"🧠 Real P300 detected rectangle {detected_rect} (confidence: {confidence:.3f})")
+                        break
+                time.sleep(0.1)  # Small sleep to prevent busy waiting
                     
             except Exception as e:
                 print(f"Model bridge error: {e}")
@@ -235,36 +290,29 @@ class PageSelect(ttk.Frame):
                 pass
 
     def _p300_model_bridge_multi(self):
-        """Simulated model bridge for PageSelect performing two selections.
+        """Real model bridge for PageSelect performing two selections.
 
-        This randomly emits detections for any of the 4 rectangles; real implementation
-        would forward actual model outputs into detection_queue.
+        This waits for real P300 detections from the BCI system.
         """
-        import random, time as _time
+        import time as _time
         # Wait a tiny bit for blink thread to start
-            time.sleep(1.0)
+        _time.sleep(1.0)
         while True:
             if self._p300_run_count >= 2:
                 # Exit cleanly once both runs are complete
                 return
-            # Random wait simulating classification latency
-            _time.sleep(random.uniform(1.5, 3.5))
-            # Double-check mid-loop in case run count changed while sleeping
-            if self._p300_run_count >= 2:
-                return
-            detected_rect = random.randint(0, 3)
-            confidence = random.uniform(0.75, 0.95)
-            msg = {
-                'timestamp': time.time(),
-                'prediction': 1,
-                'confidence': confidence,
-                'detected_rect': detected_rect
-            }
+            # Check for real detection data
             try:
-                self.detection_queue.put_nowait(msg)
-                print(f"🧠 (Select) P300 detected rect {detected_rect} (run={self._p300_run_count} conf={confidence:.3f})")
+                if not self.detection_queue.empty():
+                    msg = self.detection_queue.get_nowait()
+                    if msg.get('prediction') == 1 and msg.get('confidence', 0) >= 0.7:
+                        detected_rect = msg.get('detected_rect', 0)
+                        confidence = msg.get('confidence', 0)
+                        print(f"🧠 (Select) Real P300 detected rect {detected_rect} (run={self._p300_run_count} conf={confidence:.3f})")
+                        return
             except Exception:
                 pass
+            _time.sleep(0.1)  # Small sleep to prevent busy waiting
 
     def place_rectangles(self):
         self.canvas = tk.Canvas(self, width=self.conf.P300.width, height=self.conf.P300.height, bg=self.conf.P300.canvas_bg)
@@ -304,10 +352,16 @@ class PageMove(ttk.Frame):
         ttk.Label(self, text="Imagine open and close your right hand", anchor="center").grid(row=1, column=0, padx=10, pady=10, sticky="ew")
         self.detect_mi()
         ttk.Label(self, text="Arm is moving", anchor="center").grid(row=0, column=0, padx=10, pady=10, sticky="ew")
-        # CommentOutArm
-        # arm.pick() if not is_picked_up else arm.drop()
-        # CommentOutArm
-        # arm.goToDeposit(parent.destination_id) if not is_picked_up
+        # Enable real arm control
+        if not is_picked_up:
+            print("🤖 ARM: Executing PICK command from BCI signal")
+            arm.pick()
+        else:
+            print("🤖 ARM: Executing DROP command from BCI signal")
+            arm.drop()
+        if not is_picked_up and hasattr(self.parent, 'destination_id'):
+            print(f"🤖 ARM: Moving to deposit {self.parent.destination_id} from BCI signal")
+            arm.go_to_deposit(self.parent.destination_id)
     
     def detect_mi(self):
         # Deprecated path; integrated at __init__ using _start_mi_detection
@@ -322,6 +376,7 @@ class PageMove(ttk.Frame):
             if detected and not self._mi_detected:
                 self._mi_detected = True
                 self._mi_detection_record = {'confidence': confidence, 'timestamp': ts}
+                print(f"🎯 BCI → ARM: MI detection triggered! Confidence={confidence:.3f}")
                 self.status_lbl.config(text=f"Motor Imagery detected! conf={confidence:.2f}")
                 self.detail_lbl.config(text="Executing arm sequence...")
                 # Stop manager after small delay (don't immediately cancel threads)
@@ -332,22 +387,9 @@ class PageMove(ttk.Frame):
         # Start manager with queue
         mi_manager.start(input_queue=self._mi_queue, result_callback=on_detection, poll_interval=0.1)
 
-        # Simulation thread feeding probabilities
-        import threading, random, time as _time
-        def _simulate():
-            # Wait a moment before feeding
-            _time.sleep(0.5)
-            while not self._mi_detected and mi_manager._running:
-                # Random probability; bias low but occasionally high
-                prob = random.uniform(0.2, 0.95)
-                try:
-                    self._mi_queue.put_nowait({'prob': prob})
-                except Exception:
-                    pass
-                _time.sleep(0.4)
-        # Start simulation thread
-        self._mi_sim_thread = threading.Thread(target=_simulate, daemon=True)
-        self._mi_sim_thread.start()
+        # Real MI data will come from BCI system through the callback
+        # No need for simulation thread - real data will be fed through _handle_bci_result
+        print("🔄 Waiting for real Motor Imagery data from BCI system...")
 
     # --------------- Arm Movement Sequencing ---------------
     def _execute_arm_sequence(self):
