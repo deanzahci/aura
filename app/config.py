@@ -1,4 +1,4 @@
-BASE = 750
+BASE = 900 
 
 class Config:
     class Tk:
@@ -11,8 +11,8 @@ class Config:
 
     class P300:
         width = height = BASE
-        rec_width = rec_height = width // 5
-        rec_gap = width * 0.04
+        rec_width = rec_height = width // 6
+        rec_gap = width * 0.06 
         canvas_bg = "gray"
         rec_basic_color = "white"
         rec_stim_color = "blue"

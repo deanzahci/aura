@@ -22,8 +22,8 @@ class EEGDataManager:
     """Manages EEG acquisition in its own process and provides latest epochs."""
     def __init__(self, eeg_config: Optional[Dict[str, Any]] = None):
         self.eeg_config = eeg_config or {
-            'CHANNEL_COUNT': 8,
-            'SAMPLE_RATE': 250,
+            'CHANNEL_COUNT': 16,  # Updated to 16 for full channel acquisition
+            'SAMPLE_RATE': 125,
             'WINDOW_SIZE': 625,
             'OVERLAP': 0.5,
             'BUFFER_SIZE': 1000,
@@ -40,7 +40,7 @@ class EEGDataManager:
         self.eeg_process: Optional[Process] = None
         self.eeg_input_queue: Optional[Queue] = None
         self.eeg_output_queue: Optional[Queue] = None
-        s   elf.latest_epoch = None
+        self.latest_epoch = None
         self.is_running = False
         self.max_epoch_age = 5.0
         logging.info("EEGDataManager initialized")
@@ -57,9 +57,64 @@ class EEGDataManager:
                 args=(self.eeg_config, self.eeg_input_queue, self.eeg_output_queue)
             )
             self.eeg_process.start()
+            # Do not accept synthetic data: require the child to report acquisition_started
+            # Wait for a short timeout for the acquisition to report success
+            wait_deadline = time.time() + 12.0
+            started = False
+            reason = None
+            while time.time() < wait_deadline:
+                try:
+                    if self.eeg_output_queue and not self.eeg_output_queue.empty():
+                        msg = self.eeg_output_queue.get_nowait()
+                        # Look for explicit acquisition_started or failed/status messages
+                        try:
+                            mtype = msg.get('type')
+                        except Exception:
+                            mtype = None
+                        if mtype == 'status':
+                            status = msg.get('status')
+                            # Some wrappers send 'acquisition_started' with data
+                            if status == 'acquisition_started' or status == 'initialized':
+                                # If 'initialized' we still need to wait for 'acquisition_started'
+                                if status == 'acquisition_started':
+                                    started = True
+                                    break
+                            if status == 'failed' or status == 'error':
+                                reason = msg.get('data') or msg.get('error') or status
+                                break
+                        # Some debug messages may include phase info
+                        data = msg.get('data') if isinstance(msg, dict) else None
+                        if data and isinstance(data, dict):
+                            phase = data.get('phase')
+                            if phase == 'acquisition_start_method':
+                                # keep waiting for acquisition_started
+                                pass
+                except Exception:
+                    pass
+                time.sleep(0.1)
+
+            if not started:
+                logging.error(f"EEG acquisition did not report started (reason={reason}); terminating EEG process")
+                # Stop child process if still alive
+                try:
+                    if self.eeg_input_queue:
+                        self.eeg_input_queue.put({'command': 'stop'})
+                except Exception:
+                    pass
+                try:
+                    if self.eeg_process and self.eeg_process.is_alive():
+                        self.eeg_process.join(timeout=1.0)
+                        if self.eeg_process.is_alive():
+                            self.eeg_process.terminate()
+                except Exception:
+                    pass
+                self.is_running = False
+                return False
+
+            # If we reach here, acquisition started successfully (real hardware)
             self.is_running = True
-            print("✅ SUCCESS: EEG acquisition process started successfully")
-            logging.info("EEG acquisition process started successfully")
+            print("✅ SUCCESS: EEG acquisition process started and reported acquisition_started")
+            logging.info("EEG acquisition process started successfully (hardware confirmed)")
             return True
         except Exception as e:
             print(f"❌ ERROR: Failed to start EEG acquisition - {e}")
@@ -96,22 +151,14 @@ class EEGDataManager:
         data = self.latest_epoch.get('data')
         if data is None:
             return None
+        # Original data shape: (samples, channels); transpose to (channels, samples)
         eeg = data.T
-        if eeg.shape[0] >= 7:
-            eeg = eeg[:7, :]
-        else:
-            pad = np.zeros((7, eeg.shape[1]))
-            pad[:eeg.shape[0], :] = eeg
-            eeg = pad
-        target_samples = 100
-        if eeg.shape[1] != target_samples:
-            if eeg.shape[1] > target_samples:
-                step = eeg.shape[1] // target_samples
-                eeg = eeg[:, ::step][:, :target_samples]
-            else:
-                import numpy as np
-                padding = np.zeros((eeg.shape[0], target_samples - eeg.shape[1]))
-                eeg = np.concatenate([eeg, padding], axis=1)
+        # Do not truncate channels here; let the P300 runtime select the manifest channels.
+        # Light temporal downsample only if extremely long (keep last ~0.8s window at current sample_rate).
+        sample_rate = self.latest_epoch.get('sample_rate', 250)
+        desired_samples = int(0.8 * sample_rate)
+        if eeg.shape[1] > desired_samples and desired_samples > 0:
+            eeg = eeg[:, -desired_samples:]
         return eeg
 
     def get_latest_epoch_for_mi(self):

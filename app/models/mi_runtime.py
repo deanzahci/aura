@@ -8,8 +8,20 @@ import numpy as np
 from .eeg_manager import EEGDataManager
 
 try:
-    from mi_v3.infer import FBcspDeployer  # type: ignore
-    from mi_v3.features import extract_features_per_channel  # type: ignore
+    # Try multiple import paths
+    try:
+        from mi_v3.infer import FBcspDeployer  # type: ignore
+        from mi_v3.features import extract_features_per_channel  # type: ignore
+    except ImportError:
+        try:
+            import sys
+            sys.path.append(str(Path(__file__).parent.parent.parent / "models"))
+            from mi_v3.infer import FBcspDeployer  # type: ignore
+            from mi_v3.features import extract_features_per_channel  # type: ignore
+        except ImportError:
+            FBcspDeployer = None  # type: ignore
+            extract_features_per_channel = None  # type: ignore
+            logging.warning("Could not import MI components from models/mi_v3")
 except Exception:
     FBcspDeployer = None  # type: ignore
     extract_features_per_channel = None  # type: ignore

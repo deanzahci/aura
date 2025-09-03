@@ -35,10 +35,14 @@ except ImportError:
 	OPENBCI_AVAILABLE = False
 
 # Configuration constants
+
 DEFAULT_CONFIG = {
-	'PORT': '/dev/ttyUSB0',  # Default OpenBCI port
-	'CHANNEL_COUNT': 8,      # Number of EEG channels
-	'SAMPLE_RATE': 250,      # Hz - OpenBCI Cyton default
+	# NOTE: do not hardcode a single device path. Prefer auto-detection or
+	# environment override (OPENBCI_PORT). If left as None the code will
+	# attempt to auto-detect a suitable /dev/cu.* or /dev/tty.* device.
+	'PORT': None,
+	'CHANNEL_COUNT': 16,      # Number of EEG channels
+	'SAMPLE_RATE': 125,      # Hz - OpenBCI Cyton default
 	'WINDOW_SIZE': 625,      # Samples per epoch (2.5 seconds at 250 Hz)
 	'OVERLAP': 0.5,          # 50% overlap between windows
 	'BUFFER_SIZE': 1000,     # Maximum buffer size
@@ -47,6 +51,78 @@ DEFAULT_CONFIG = {
 
 # Scale factor for OpenBCI Cyton (µV/count)
 SCALE_FACTOR = (4500000) / 24 / (2 ** 23 - 1)
+
+
+def auto_detect_openbci_port(prefer_cu: bool = True) -> Optional[str]:
+	"""Try to auto-detect an OpenBCI / serial port.
+
+	Strategy:
+	- honor the OPENBCI_PORT environment variable if set
+	- use pyserial (serial.tools.list_ports) if available to enumerate ports
+	- prefer /dev/cu.* on macOS where applicable
+	- heuristics: match 'usbserial' in device name, 'OpenBCI'/'USB Serial' in description,
+	  or common USB-serial chip identifiers in hwid (FTDI, CP210, CH340)
+
+	Returns a device path string or None if detection failed.
+	"""
+	# 1) explicit environment override
+	env_port = os.getenv('OPENBCI_PORT')
+	if env_port:
+		logging.info(f"OPENBCI_PORT env var set, using {env_port}")
+		return env_port
+
+	# 2) try to enumerate with pyserial
+	try:
+		from serial.tools import list_ports
+	except Exception:
+		logging.debug("pyserial not available for port auto-detection")
+		return None
+
+	ports = list(list_ports.comports())
+	if not ports:
+		logging.debug("No serial ports found during auto-detection")
+		return None
+
+	candidates = []
+	excluded_ports = ['/dev/cu.debug-console', '/dev/cu.Bluetooth-Incoming-Port']  # Exclude known non-OpenBCI ports
+	
+	for p in ports:
+		device = p.device
+		desc = (p.description or "")
+		hwid = (p.hwid or "")
+
+		# Skip obviously non-OpenBCI ports
+		if device in excluded_ports:
+			logging.debug(f"Skipping excluded port: {device}")
+			continue
+
+		# prefer cu.* devices on macOS (less likely to be claimed by modem layer)
+		if prefer_cu and device.startswith('/dev/tty.'):
+			device_cu = device.replace('/dev/tty.', '/dev/cu.')
+		else:
+			device_cu = device
+
+		# heuristics for likely OpenBCI / USB-serial devices
+		if ('usbserial' in device.lower()) or ('openbci' in desc.lower()) or ('usb serial' in desc.lower()) or \
+			('ftdi' in hwid.lower()) or ('cp210' in hwid.lower()) or ('ch340' in hwid.lower()):
+			candidates.append(device_cu)
+
+	# If we found heuristic matches, return the first
+	if candidates:
+		logging.info(f"Auto-detected OpenBCI candidate ports: {candidates}")
+		return candidates[0]
+
+	# More restrictive fallback: only use ports that look like real USB serial devices
+	for p in ports:
+		if (p.device.startswith('/dev/cu.') and 
+		    p.device not in excluded_ports and
+		    ('usbserial' in p.device.lower() or 'usbmodem' in p.device.lower())):
+			logging.info(f"Falling back to USB serial port: {p.device}")
+			return p.device
+
+	# If no USB serial devices found, return None instead of debug-console
+	logging.warning("No suitable OpenBCI ports found. Please connect OpenBCI device.")
+	return None
 
 
 class EEGDataAcquisition:
@@ -73,7 +149,19 @@ class EEGDataAcquisition:
 			self.config.update(config)
         
 		# Extract frequently used config values
-		self.port = self.config['PORT']
+		# If PORT is None, attempt automatic detection or environment override
+		configured_port = self.config.get('PORT')
+		if not configured_port:
+			auto_port = auto_detect_openbci_port()
+			if auto_port:
+				self.port = auto_port
+				self.config['PORT'] = auto_port
+				logging.info(f"Auto-detected OpenBCI port: {self.port}")
+			else:
+				self.port = None
+				logging.error("No real OpenBCI device found. Please connect OpenBCI hardware and try again.")
+		else:
+			self.port = configured_port
 		self.channel_count = self.config['CHANNEL_COUNT']
 		self.sample_rate = self.config['SAMPLE_RATE']
 		self.window_size = self.config['WINDOW_SIZE']
@@ -124,42 +212,59 @@ class EEGDataAcquisition:
 		# Send initial status
 		self._send_status("initialized", {"config": self.config})
         
-		# Start data acquisition
+		# Start data acquisition (this will attempt to connect to OpenBCI)
 		self._start_acquisition()
-        
-		# Start epoching thread
+
+		# If acquisition failed (no board / pyOpenBCI unavailable), do not start synthetic
+		if not self.is_running or self.board is None:
+			# _start_acquisition has already sent a 'failed' status when appropriate
+			print("[EEG DEBUG] Acquisition not started (OpenBCI unavailable or connection failed). Exiting start().", flush=True)
+			return
+
+		# Start epoching thread only when OpenBCI is connected
 		self._start_epoching()
-        
+
 		# Main process loop
 		self._process_loop()
 
 	def _start_acquisition(self):
 		"""Start the data acquisition thread."""
-		self.is_running = True
-        
-		# Try to connect to OpenBCI first
-		if OPENBCI_AVAILABLE:
+		# We require the OpenBCI SDK to be present. If it's not available, report failure and stop.
+		self.is_running = False
+
+		if not OPENBCI_AVAILABLE:
+			logging.error("pyOpenBCI SDK not available; cannot start OpenBCI acquisition")
+			self._send_status("failed", {"reason": "pyOpenBCI_not_available"})
+			print("[EEG DEBUG] pyOpenBCI not available; acquisition failed.", flush=True)
+			return
+
+		# Attempt to connect to OpenBCI for up to N seconds before giving up
+		connect_timeout = 10.0
+		deadline = time.time() + connect_timeout
+		while time.time() < deadline:
 			self.board = self._try_connect_openbci()
-        
-		if self.board is not None:
-			# Real OpenBCI acquisition
-			logging.info("Starting OpenBCI data acquisition thread")
-			print("[EEG DEBUG] Using OpenBCI hardware path (board connected). Starting acquisition thread.")
-			self.acquisition_thread = threading.Thread(
-				target=self._openbci_acquisition_thread, 
-				daemon=True
-			)
-		else:
-			# Synthetic data generation
-			logging.info("Starting synthetic data generation thread")
-			print("[EEG DEBUG] Falling back to synthetic data generation (no board). Starting synthetic thread.")
-			self.acquisition_thread = threading.Thread(
-				target=self._synthetic_acquisition_thread, 
-				daemon=True
-			)
-        
+			if self.board is not None:
+				break
+			# Sleep briefly before retrying
+			time.sleep(0.5)
+
+		if self.board is None:
+			logging.error(f"Failed to connect to OpenBCI within {connect_timeout} seconds")
+			self._send_status("failed", {"reason": "openbci_connect_timeout"})
+			print(f"[EEG DEBUG] Failed to connect to OpenBCI within {connect_timeout}s. No synthetic fallback.", flush=True)
+			self.is_running = False
+			return
+
+		# Real OpenBCI acquisition
+		self.is_running = True
+		logging.info("Starting OpenBCI data acquisition thread")
+		print("[EEG DEBUG] Using OpenBCI hardware path (board connected). Starting acquisition thread.", flush=True)
+		self.acquisition_thread = threading.Thread(
+			target=self._openbci_acquisition_thread,
+			daemon=True
+		)
 		self.acquisition_thread.start()
-		self._send_status("acquisition_started", {"mode": "openbci" if self.board else "synthetic"})
+		self._send_status("acquisition_started", {"mode": "openbci"})
 		print("[EEG DEBUG] Acquisition thread launched.", flush=True)
 
 	def _start_epoching(self):
@@ -181,9 +286,11 @@ class EEGDataAcquisition:
 			OpenBCI board object or None if connection failed
 		"""
 		try:
-			logging.info(f"Attempting to connect to OpenBCI on port {self.port}")
-			board = OpenBCICyton(port=self.port, daisy=False)
-			logging.info("OpenBCI Cyton connected successfully!")
+			# Enable Daisy module if more than 8 channels requested
+			use_daisy = self.channel_count > 8
+			logging.info(f"Attempting to connect to OpenBCI on port {self.port} (daisy={use_daisy}, channels={self.channel_count})")
+			board = OpenBCICyton(port=self.port, daisy=use_daisy)
+			logging.info(f"OpenBCI Cyton connected successfully! (16-channel mode: {use_daisy})")
 			return board
 		except Exception as e:
 			logging.warning(f"Failed to connect to OpenBCI: {e}")

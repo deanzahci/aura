@@ -22,7 +22,7 @@ class EEGDataManager:
     def __init__(self, eeg_config: Optional[Dict[str, Any]] = None):
         self.eeg_config = eeg_config or {
             'CHANNEL_COUNT': 8,
-            'SAMPLE_RATE': 250,
+            'SAMPLE_RATE': 125,
             'WINDOW_SIZE': 625,
             'OVERLAP': 0.5,
             'BUFFER_SIZE': 1000,

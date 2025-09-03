@@ -34,6 +34,11 @@ def run_p300_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, 
         
 		# Create model instance without eeg_data_manager to avoid pickling
 		model = P300V1RandomForestModel(eeg_data_manager=None)
+		
+		# Load the model
+		logging.info("P300 process: About to load model")
+		model_loaded = model.load_model()
+		logging.info(f"P300 process: Model loaded = {model_loaded}, model object = {model.model is not None}")
         
 		# Send ready signal
 		output_queue.put({
@@ -53,50 +58,48 @@ def run_p300_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, 
 					# Get EEG data from command
 					eeg_data = command.get('eeg_data')
 					timestamp = command.get('timestamp', time.time())
+					stimulus_rect = command.get('stimulus_rect', 0)  # Default to 0 if not provided
                     
 					if eeg_data is not None:
-						# Make prediction using the EEG data
-						prediction, confidence = model.predict(eeg_data)
-                        
-						# Send result
+						# Model returns (probability, pred_class)
+						probability, pred_class = model.predict(eeg_data)
+						# Use environment threshold instead of fixed 0.5
+						import os
+						threshold = float(os.environ.get('P300_CONF_THRESHOLD', '0.7'))
+						pred_bit = 1 if float(probability) >= threshold else 0
 						result = {
 							'type': 'prediction',
-							'prediction': prediction,
-							'confidence': confidence,
-							'timestamp': timestamp
+							'probability': float(probability),
+							'prediction': int(pred_bit),
+							'confidence': float(probability),
+							'timestamp': timestamp,
+							'detected_rect': stimulus_rect,  # Include which stimulus was displayed
+							'stimulus_name': stimulus_rect   # For compatibility with existing logs
 						}
 						output_queue.put(result)
-						logging.debug(f"P300 prediction: {prediction}, confidence: {confidence}")
+						logging.debug(f"P300 prediction: prob={probability:.3f}, class={pred_class}, stimulus={stimulus_rect}")
 					else:
 						logging.warning("P300 received predict command but no EEG data")
                 
 				elif command['command'] == 'stop':
 					logging.info("P300 model stopping")
 					break
-                    
 			except Exception as queue_error:
 				if "Empty" in str(type(queue_error)):
 					# Timeout waiting for command - continue running
 					continue
 				else:
-					logging.error(f"P300 process error: {queue_error}")
-					output_queue.put({
-						'type': 'error',
-						'message': str(queue_error),
-						'timestamp': time.time()
-					})
-        
+					logging.error(f"P300 command processing error: {queue_error}")
+					break
 	except Exception as e:
-		logging.error(f"Failed to start P300 model process: {e}")
-		# Send error status
-		try:
-			output_queue.put({
-				'type': 'error',
-				'error': str(e),
-				'timestamp': time.time()
-			})
-		except:
-			pass
+		logging.error(f"P300 model process error: {e}")
+		import traceback
+		logging.error(f"P300 model process traceback: {traceback.format_exc()}")
+		output_queue.put({
+			'type': 'error',
+			'message': f'P300 model error: {e}',
+			'timestamp': time.time()
+		})
 
 
 def run_mi_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, output_queue: Queue):
