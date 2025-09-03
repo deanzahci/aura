@@ -52,21 +52,34 @@ def run_p300_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, 
 				if command['command'] == 'predict':
 					# Get EEG data from command
 					eeg_data = command.get('eeg_data')
-					timestamp = command.get('timestamp', time.time())
+					data_timestamp = command.get('data_timestamp', time.time())  # Original EEG data timestamp
+					request_timestamp = command.get('timestamp', time.time())    # Request timestamp
+					stimulus_rect = command.get('stimulus_rect')  # Current stimulus when prediction was requested
                     
 					if eeg_data is not None:
-						# Make prediction using the EEG data
-						prediction, confidence = model.predict(eeg_data)
-                        
-						# Send result
+						# Make prediction using the EEG data.
+						# Model returns (probability, pred_class)
+						probability, pred_class = model.predict(eeg_data)
+						# Standardize schema using probability threshold (>=0.5 counts as target)
+						pred_bit = 1 if float(probability) >= 0.5 else 0
+						
+						# P300 has ~300ms delay, so adjust the data timestamp
+						# The brain response we're detecting happened ~300ms before the EEG data was recorded
+						p300_response_timestamp = data_timestamp - 0.3  # 300ms delay
+						
 						result = {
 							'type': 'prediction',
-							'prediction': prediction,
-							'confidence': confidence,
-							'timestamp': timestamp
+							'probability': float(probability),
+							'prediction': int(pred_bit),
+							'confidence': float(probability),
+							'data_timestamp': data_timestamp,        # When EEG data was recorded
+							'request_timestamp': request_timestamp,  # When prediction was requested
+							'p300_timestamp': p300_response_timestamp,  # Estimated P300 response time
+							'stimulus_rect': stimulus_rect,          # Stimulus during request
+							'timestamp': p300_response_timestamp     # For backward compatibility
 						}
 						output_queue.put(result)
-						logging.debug(f"P300 prediction: {prediction}, confidence: {confidence}")
+						logging.debug(f"P300 prediction: prob={probability:.3f}, class={pred_class}, p300_ts={p300_response_timestamp:.3f}")
 					else:
 						logging.warning("P300 received predict command but no EEG data")
                 
