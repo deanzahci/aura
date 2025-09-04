@@ -61,7 +61,7 @@ clf = MIClassifier('artifacts/mi_v2_svm.joblib')
 # Provide a single trial as (samples x channels), fs in Hz
 trial = np.random.randn(3584, 68)
 label, conf = clf.predict(trial, fs=512)
-print(label, conf)
+# print(label, conf)
 ```
 
 This performs the same preprocessing and feature extraction as training and returns a class label and confidence.

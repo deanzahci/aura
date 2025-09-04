@@ -25,13 +25,13 @@ parent_dir = current_dir.parent
 sys.path.append(str(parent_dir))
 
 # Lightweight import debug (can be removed later)
-print("[EEG DEBUG] Module app.eeg.acquire_eeg imported", flush=True)
+# print("[EEG DEBUG] Module app.eeg.acquire_eeg imported", flush=True)
 
 try:
 	from pyOpenBCI import OpenBCICyton
 	OPENBCI_AVAILABLE = True
 except ImportError:
-	logging.warning("pyOpenBCI not available, will use synthetic data generation")
+	# logging.warning("pyOpenBCI not available, will use synthetic data generation")
 	OPENBCI_AVAILABLE = False
 
 # Configuration constants
@@ -68,19 +68,19 @@ def auto_detect_openbci_port(prefer_cu: bool = True) -> Optional[str]:
 	# 1) explicit environment override
 	env_port = os.getenv('OPENBCI_PORT')
 	if env_port:
-		logging.info(f"OPENBCI_PORT env var set, using {env_port}")
+		# logging.info(f"OPENBCI_PORT env var set, using {env_port}")
 		return env_port
 
 	# 2) try to enumerate with pyserial
 	try:
 		from serial.tools import list_ports
 	except Exception:
-		logging.debug("pyserial not available for port auto-detection")
+		# logging.debug("pyserial not available for port auto-detection")
 		return None
 
 	ports = list(list_ports.comports())
 	if not ports:
-		logging.debug("No serial ports found during auto-detection")
+		# logging.debug("No serial ports found during auto-detection")
 		return None
 
 	candidates = []
@@ -93,7 +93,7 @@ def auto_detect_openbci_port(prefer_cu: bool = True) -> Optional[str]:
 
 		# Skip obviously non-OpenBCI ports
 		if device in excluded_ports:
-			logging.debug(f"Skipping excluded port: {device}")
+			# logging.debug(f"Skipping excluded port: {device}")
 			continue
 
 		# prefer cu.* devices on macOS (less likely to be claimed by modem layer)
@@ -109,7 +109,7 @@ def auto_detect_openbci_port(prefer_cu: bool = True) -> Optional[str]:
 
 	# If we found heuristic matches, return the first
 	if candidates:
-		logging.info(f"Auto-detected OpenBCI candidate ports: {candidates}")
+		# logging.info(f"Auto-detected OpenBCI candidate ports: {candidates}")
 		return candidates[0]
 
 	# More restrictive fallback: only use ports that look like real USB serial devices
@@ -117,11 +117,11 @@ def auto_detect_openbci_port(prefer_cu: bool = True) -> Optional[str]:
 		if (p.device.startswith('/dev/cu.') and 
 		    p.device not in excluded_ports and
 		    ('usbserial' in p.device.lower() or 'usbmodem' in p.device.lower())):
-			logging.info(f"Falling back to USB serial port: {p.device}")
+			# logging.info(f"Falling back to USB serial port: {p.device}")
 			return p.device
 
 	# If no USB serial devices found, return None instead of debug-console
-	logging.warning("No suitable OpenBCI ports found. Please connect OpenBCI device.")
+	# logging.warning("No suitable OpenBCI ports found. Please connect OpenBCI device.")
 	return None
 
 
@@ -156,10 +156,10 @@ class EEGDataAcquisition:
 			if auto_port:
 				self.port = auto_port
 				self.config['PORT'] = auto_port
-				logging.info(f"Auto-detected OpenBCI port: {self.port}")
+				# logging.info(f"Auto-detected OpenBCI port: {self.port}")
 			else:
 				self.port = None
-				logging.error("No real OpenBCI device found. Please connect OpenBCI hardware and try again.")
+				# logging.error("No real OpenBCI device found. Please connect OpenBCI hardware and try again.")
 		else:
 			self.port = configured_port
 		self.channel_count = self.config['CHANNEL_COUNT']
@@ -183,11 +183,11 @@ class EEGDataAcquisition:
 		self.acquisition_thread = None
 		self.epoching_thread = None
         
-		logging.info(f"EEGDataAcquisition initialized with config: {self.config}")
+		# logging.info(f"EEGDataAcquisition initialized with config: {self.config}")
 		# Debug counters
 		self._debug_sample_count = 0
 		self._debug_epoch_count = 0
-		print("[EEG DEBUG] EEGDataAcquisition __init__ called. Mode will be auto-detected (OpenBCI vs synthetic).")
+		# print("[EEG DEBUG] EEGDataAcquisition __init__ called. Mode will be auto-detected (OpenBCI vs synthetic).")
     
 	def start(self, input_queue: Queue, output_queue: Queue):
 		"""
@@ -197,7 +197,7 @@ class EEGDataAcquisition:
 			input_queue: Queue for receiving commands
 			output_queue: Queue for sending status and epoched data
 		"""
-		print("[EEG DEBUG] start() called on EEGDataAcquisition", flush=True)
+		# print("[EEG DEBUG] start() called on EEGDataAcquisition", flush=True)
 		self.input_queue = input_queue
 		self.output_queue = output_queue
 		self.epoch_queue = queue.Queue(maxsize=self.config['QUEUE_SIZE'])
@@ -207,7 +207,7 @@ class EEGDataAcquisition:
 		except Exception:
 			pass
         
-		logging.info("Starting EEG Data Acquisition process...")
+		# logging.info("Starting EEG Data Acquisition process...")
         
 		# Send initial status
 		self._send_status("initialized", {"config": self.config})
@@ -218,7 +218,7 @@ class EEGDataAcquisition:
 		# If acquisition failed (no board / pyOpenBCI unavailable), do not start synthetic
 		if not self.is_running or self.board is None:
 			# _start_acquisition has already sent a 'failed' status when appropriate
-			print("[EEG DEBUG] Acquisition not started (OpenBCI unavailable or connection failed). Exiting start().", flush=True)
+			# print("[EEG DEBUG] Acquisition not started (OpenBCI unavailable or connection failed). Exiting start().", flush=True)
 			return
 
 		# Start epoching thread only when OpenBCI is connected
@@ -233,9 +233,9 @@ class EEGDataAcquisition:
 		self.is_running = False
 
 		if not OPENBCI_AVAILABLE:
-			logging.error("pyOpenBCI SDK not available; cannot start OpenBCI acquisition")
+			# logging.error("pyOpenBCI SDK not available; cannot start OpenBCI acquisition")
 			self._send_status("failed", {"reason": "pyOpenBCI_not_available"})
-			print("[EEG DEBUG] pyOpenBCI not available; acquisition failed.", flush=True)
+			# print("[EEG DEBUG] pyOpenBCI not available; acquisition failed.", flush=True)
 			return
 
 		# Attempt to connect to OpenBCI for up to N seconds before giving up
@@ -249,34 +249,34 @@ class EEGDataAcquisition:
 			time.sleep(0.5)
 
 		if self.board is None:
-			logging.error(f"Failed to connect to OpenBCI within {connect_timeout} seconds")
+			# logging.error(f"Failed to connect to OpenBCI within {connect_timeout} seconds")
 			self._send_status("failed", {"reason": "openbci_connect_timeout"})
-			print(f"[EEG DEBUG] Failed to connect to OpenBCI within {connect_timeout}s. No synthetic fallback.", flush=True)
+			# print(f"[EEG DEBUG] Failed to connect to OpenBCI within {connect_timeout}s. No synthetic fallback.", flush=True)
 			self.is_running = False
 			return
 
 		# Real OpenBCI acquisition
 		self.is_running = True
-		logging.info("Starting OpenBCI data acquisition thread")
-		print("[EEG DEBUG] Using OpenBCI hardware path (board connected). Starting acquisition thread.", flush=True)
+		# logging.info("Starting OpenBCI data acquisition thread")
+		# print("[EEG DEBUG] Using OpenBCI hardware path (board connected). Starting acquisition thread.", flush=True)
 		self.acquisition_thread = threading.Thread(
 			target=self._openbci_acquisition_thread,
 			daemon=True
 		)
 		self.acquisition_thread.start()
 		self._send_status("acquisition_started", {"mode": "openbci"})
-		print("[EEG DEBUG] Acquisition thread launched.", flush=True)
+		# print("[EEG DEBUG] Acquisition thread launched.", flush=True)
 
 	def _start_epoching(self):
 		"""Start the epoching thread."""
-		logging.info("Starting epoching thread")
+		# logging.info("Starting epoching thread")
 		self.epoching_thread = threading.Thread(
 			target=self._epoching_thread, 
 			daemon=True
 		)
 		self.epoching_thread.start()
 		self._send_status("epoching_started", {})
-		print("[EEG DEBUG] Epoching thread launched.", flush=True)
+		# print("[EEG DEBUG] Epoching thread launched.", flush=True)
 
 	def _try_connect_openbci(self) -> Optional[Any]:
 		"""
@@ -288,22 +288,22 @@ class EEGDataAcquisition:
 		try:
 			# Enable Daisy module if more than 8 channels requested
 			use_daisy = self.channel_count > 8
-			logging.info(f"Attempting to connect to OpenBCI on port {self.port} (daisy={use_daisy}, channels={self.channel_count})")
+			# logging.info(f"Attempting to connect to OpenBCI on port {self.port} (daisy={use_daisy}, channels={self.channel_count})")
 			board = OpenBCICyton(port=self.port, daisy=use_daisy)
-			logging.info(f"OpenBCI Cyton connected successfully! (16-channel mode: {use_daisy})")
+			# logging.info(f"OpenBCI Cyton connected successfully! (16-channel mode: {use_daisy})")
 			return board
 		except Exception as e:
-			logging.warning(f"Failed to connect to OpenBCI: {e}")
+			# logging.warning(f"Failed to connect to OpenBCI: {e}")
 			return None
 
 	def _openbci_acquisition_thread(self):
 		"""Thread function for real OpenBCI data acquisition."""
 		try:
-			logging.info("Starting OpenBCI data stream...")
-			print("[EEG DEBUG] _openbci_acquisition_thread started: initiating board.start_stream().")
+			# logging.info("Starting OpenBCI data stream...")
+			# print("[EEG DEBUG] _openbci_acquisition_thread started: initiating board.start_stream().")
 			self.board.start_stream(self._openbci_callback)
 		except Exception as e:
-			logging.error(f"OpenBCI acquisition error: {e}")
+			# logging.error(f"OpenBCI acquisition error: {e}")
 			self._send_status("error", {"message": str(e)})
 
 	def _openbci_callback(self, sample):
@@ -323,12 +323,12 @@ class EEGDataAcquisition:
 				self.buffer.pop(0)
 		self._debug_sample_count += 1
 		if self._debug_sample_count <= 3 or self._debug_sample_count % 250 == 0:
-			print(f"[EEG DEBUG] OpenBCI sample #{self._debug_sample_count} ts={timestamp:.3f} first3={scaled_data[:3]} ...")
+			# print(f"[EEG DEBUG] OpenBCI sample #{self._debug_sample_count} ts={timestamp:.3f} first3={scaled_data[:3]} ...")
 
 	def _synthetic_acquisition_thread(self):
 		"""Thread function for synthetic EEG data generation."""
-		logging.info("Generating synthetic EEG-like data...")
-		print("[EEG DEBUG] _synthetic_acquisition_thread started.")
+		# logging.info("Generating synthetic EEG-like data...")
+		# print("[EEG DEBUG] _synthetic_acquisition_thread started.")
         
 		start_time = time.time()
 		sample_count = 0
@@ -347,7 +347,7 @@ class EEGDataAcquisition:
 						self.buffer.pop(0)
 				self._debug_sample_count += 1
 				if self._debug_sample_count <= 3 or self._debug_sample_count % 250 == 0:
-					print(f"[EEG DEBUG] Synthetic sample #{self._debug_sample_count} ts={timestamp:.3f} first3={synthetic_sample[:3]} ...")
+					# print(f"[EEG DEBUG] Synthetic sample #{self._debug_sample_count} ts={timestamp:.3f} first3={synthetic_sample[:3]} ...")
                 
 				sample_count += 1
                 
@@ -358,7 +358,7 @@ class EEGDataAcquisition:
 					time.sleep(sleep_time)
                     
 			except Exception as e:
-				logging.error(f"Synthetic data generation error: {e}")
+				# logging.error(f"Synthetic data generation error: {e}")
 				break
 
 	def _generate_synthetic_sample(self, current_time: float) -> np.ndarray:
@@ -393,7 +393,7 @@ class EEGDataAcquisition:
 
 	def _epoching_thread(self):
 		"""Thread function for creating epochs from buffered data."""
-		print("[EEG DEBUG] _epoching_thread started.")
+		# print("[EEG DEBUG] _epoching_thread started.")
 		while self.is_running:
 			try:
 				# Check if we have enough data for an epoch
@@ -413,9 +413,9 @@ class EEGDataAcquisition:
 						self.epoch_queue.put_nowait(epoch_data)
 						self._debug_epoch_count += 1
 						if self._debug_epoch_count <= 2 or self._debug_epoch_count % 10 == 0:
-							print(f"[EEG DEBUG] Epoch #{self._debug_epoch_count} queued: id={epoch_data['epoch_id']} duration={epoch_data['duration']:.3f}s shape={epoch_data['data'].shape}")
+							# print(f"[EEG DEBUG] Epoch #{self._debug_epoch_count} queued: id={epoch_data['epoch_id']} duration={epoch_data['duration']:.3f}s shape={epoch_data['data'].shape}")
 					except queue.Full:
-						logging.warning("Epoch queue full, dropping epoch")
+						# logging.warning("Epoch queue full, dropping epoch")
                     
 					# Remove overlapping samples from buffer
 					keep_samples = int(self.window_size * self.overlap)
@@ -425,7 +425,7 @@ class EEGDataAcquisition:
 				time.sleep(0.001)  # Small sleep to prevent busy waiting
                 
 			except Exception as e:
-				logging.error(f"Epoching thread error: {e}")
+				# logging.error(f"Epoching thread error: {e}")
 
 	def _create_epoch(self, window_buffer: list) -> Dict[str, Any]:
 		"""
@@ -456,7 +456,7 @@ class EEGDataAcquisition:
 
 	def _process_loop(self):
 		"""Main process loop for handling commands and sending data."""
-		logging.info("EEG acquisition process loop started")
+		# logging.info("EEG acquisition process loop started")
         
 		while self.is_running:
 			try:
@@ -483,7 +483,7 @@ class EEGDataAcquisition:
 				time.sleep(0.01)  # 10ms sleep to prevent busy waiting
                 
 			except Exception as e:
-				logging.error(f"Process loop error: {e}")
+				# logging.error(f"Process loop error: {e}")
 				self._send_status("error", {"message": str(e)})
 
 	def _handle_command(self, command: Dict[str, Any]):
@@ -491,27 +491,27 @@ class EEGDataAcquisition:
 		cmd_type = command.get('command', '')
         
 		if cmd_type == 'stop':
-			logging.info("Received stop command")
+			# logging.info("Received stop command")
 			self._stop_acquisition()
 		elif cmd_type == 'status':
 			self._send_current_status()
 		elif cmd_type == 'get_buffer_info':
 			self._send_buffer_info()
 		else:
-			logging.warning(f"Unknown command: {cmd_type}")
+			# logging.warning(f"Unknown command: {cmd_type}")
 
 	def _stop_acquisition(self):
 		"""Stop the data acquisition process."""
-		logging.info("Stopping EEG data acquisition...")
+		# logging.info("Stopping EEG data acquisition...")
 		self.is_running = False
         
 		if self.board is not None:
 			try:
 				self.board.stop_stream()
 				self.board.disconnect()
-				logging.info("OpenBCI disconnected")
+				# logging.info("OpenBCI disconnected")
 			except Exception as e:
-				logging.error(f"Error disconnecting OpenBCI: {e}")
+				# logging.error(f"Error disconnecting OpenBCI: {e}")
         
 		self._send_status("stopped", {})
 
@@ -527,7 +527,7 @@ class EEGDataAcquisition:
 			try:
 				self.output_queue.put_nowait(message)
 			except queue.Full:
-				logging.warning("Output queue full, dropping status message")
+				# logging.warning("Output queue full, dropping status message")
 
 	def _send_epoch_data(self, epoch_data: Dict[str, Any]):
 		"""Send epoch data to output queue."""
@@ -540,7 +540,7 @@ class EEGDataAcquisition:
 			try:
 				self.output_queue.put_nowait(message)
 			except queue.Full:
-				logging.warning("Output queue full, dropping epoch data")
+				# logging.warning("Output queue full, dropping epoch data")
 
 	def _send_periodic_status(self):
 		"""Send periodic status update."""
@@ -620,7 +620,7 @@ def start_eeg_acquisition_process(config: Optional[Dict[str, Any]] = None) -> Tu
 
 if __name__ == "__main__":
 	# Test the acquisition system
-	logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+	# logging.basicConfig(level=# logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
     
 	# Example usage
 	config = {
@@ -642,14 +642,14 @@ if __name__ == "__main__":
 				if message['type'] == 'epoch':
 					epoch_count += 1
 					epoch = message['epoch']
-					print(f"Received epoch {epoch_count}: shape={epoch['data'].shape}, duration={epoch['duration']:.3f}s")
+					# print(f"Received epoch {epoch_count}: shape={epoch['data'].shape}, duration={epoch['duration']:.3f}s")
 				elif message['type'] == 'status':
-					print(f"Status: {message['status']} - {message['data']}")
+					# print(f"Status: {message['status']} - {message['data']}")
             
 			time.sleep(0.1)
     
 	except KeyboardInterrupt:
-		print("Test interrupted by user")
+		# print("Test interrupted by user")
     
 	finally:
 		# Stop the process
@@ -659,4 +659,4 @@ if __name__ == "__main__":
 			process.terminate()
 			process.join()
         
-		print(f"Test completed. Received {epoch_count} epochs.")
+		# print(f"Test completed. Received {epoch_count} epochs.")

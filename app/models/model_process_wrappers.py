@@ -36,9 +36,9 @@ def run_p300_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, 
 		model = P300V1RandomForestModel(eeg_data_manager=None)
 		
 		# Load the model
-		logging.info("P300 process: About to load model")
+		# logging.info("P300 process: About to load model")
 		model_loaded = model.load_model()
-		logging.info(f"P300 process: Model loaded = {model_loaded}, model object = {model.model is not None}")
+		# logging.info(f"P300 process: Model loaded = {model_loaded}, model object = {model.model is not None}")
         
 		# Send ready signal
 		output_queue.put({
@@ -47,7 +47,7 @@ def run_p300_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, 
 			'timestamp': time.time()
 		})
         
-		logging.info("P300 model process started and ready")
+		# logging.info("P300 model process started and ready")
         
 		# Process commands loop
 		while True:
@@ -77,24 +77,24 @@ def run_p300_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, 
 							'stimulus_name': stimulus_rect   # For compatibility with existing logs
 						}
 						output_queue.put(result)
-						logging.debug(f"P300 prediction: prob={probability:.3f}, class={pred_class}, stimulus={stimulus_rect}")
+						# logging.debug(f"P300 prediction: prob={probability:.3f}, class={pred_class}, stimulus={stimulus_rect}")
 					else:
-						logging.warning("P300 received predict command but no EEG data")
+						# logging.warning("P300 received predict command but no EEG data")
                 
 				elif command['command'] == 'stop':
-					logging.info("P300 model stopping")
+					# logging.info("P300 model stopping")
 					break
 			except Exception as queue_error:
 				if "Empty" in str(type(queue_error)):
 					# Timeout waiting for command - continue running
 					continue
 				else:
-					logging.error(f"P300 command processing error: {queue_error}")
+					# logging.error(f"P300 command processing error: {queue_error}")
 					break
 	except Exception as e:
-		logging.error(f"P300 model process error: {e}")
+		# logging.error(f"P300 model process error: {e}")
 		import traceback
-		logging.error(f"P300 model process traceback: {traceback.format_exc()}")
+		# logging.error(f"P300 model process traceback: {traceback.format_exc()}")
 		output_queue.put({
 			'type': 'error',
 			'message': f'P300 model error: {e}',
@@ -133,7 +133,7 @@ def run_mi_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, ou
 			'timestamp': time.time()
 		})
         
-		logging.info("MI model process started and ready")
+		# logging.info("MI model process started and ready")
         
 		# Process commands loop
 		while True:
@@ -157,12 +157,12 @@ def run_mi_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, ou
 							'timestamp': timestamp
 						}
 						output_queue.put(result)
-						logging.debug(f"MI prediction: {prediction}, confidence: {confidence}")
+						# logging.debug(f"MI prediction: {prediction}, confidence: {confidence}")
 					else:
-						logging.warning("MI received predict command but no EEG data")
+						# logging.warning("MI received predict command but no EEG data")
                 
 				elif command['command'] == 'stop':
-					logging.info("MI model stopping")
+					# logging.info("MI model stopping")
 					break
                     
 			except Exception as queue_error:
@@ -170,7 +170,7 @@ def run_mi_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, ou
 					# Timeout waiting for command - continue running
 					continue
 				else:
-					logging.error(f"MI process error: {queue_error}")
+					# logging.error(f"MI process error: {queue_error}")
 					output_queue.put({
 						'type': 'error',
 						'message': str(queue_error),
@@ -178,7 +178,7 @@ def run_mi_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, ou
 					})
         
 	except Exception as e:
-		logging.error(f"Failed to start MI model process: {e}")
+		# logging.error(f"Failed to start MI model process: {e}")
 		# Send error status
 		try:
 			output_queue.put({

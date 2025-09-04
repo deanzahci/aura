@@ -18,10 +18,10 @@ try:
         sys.path.insert(0, str(models_dir))
     
     from p300_v1.p300_model import P300Classifier  # type: ignore
-    logging.info("Successfully imported P300Classifier")
+    # logging.info("Successfully imported P300Classifier")
 except Exception as e:
     P300Classifier = None  # noqa
-    logging.warning(f"Could not import P300Classifier from models/p300_v1: {e}")
+    # logging.warning(f"Could not import P300Classifier from models/p300_v1: {e}")
 
 class P300V1RandomForestModel:
     def __init__(self, model_path: Optional[str] = None, eeg_data_manager: Optional[EEGDataManager] = None):
@@ -39,7 +39,7 @@ class P300V1RandomForestModel:
         self._manifest_loaded = False
         self.eeg_data_manager = eeg_data_manager
         self.prediction_counter = 0
-        logging.info(f"P300 model initialized with path: {self.model_path}")
+        # logging.info(f"P300 model initialized with path: {self.model_path}")
 
     def _get_default_model_path(self) -> str:
         current_dir = Path(__file__).parent.parent
@@ -71,42 +71,42 @@ class P300V1RandomForestModel:
                     self.epoch_tmax = manifest['epoch_tmax']
                 self.epoch_samples = int((self.epoch_tmax - self.epoch_tmin) * self.fs)
                 self._manifest_loaded = True
-                logging.info(f"P300 manifest loaded: fs={self.fs}, channels={self.p300_channels}, epoch_samples={self.epoch_samples}")
+                # logging.info(f"P300 manifest loaded: fs={self.fs}, channels={self.p300_channels}, epoch_samples={self.epoch_samples}")
             else:
-                logging.warning(f"P300 manifest.json not found at {manifest_path}; using defaults")
+                # logging.warning(f"P300 manifest.json not found at {manifest_path}; using defaults")
         except Exception as e:
-            logging.warning(f"Failed to load P300 manifest: {e}")
+            # logging.warning(f"Failed to load P300 manifest: {e}")
 
     def load_model(self) -> bool:
         try:
-            logging.info(f"P300 load_model: Attempting to load from {self.model_path}")
+            # logging.info(f"P300 load_model: Attempting to load from {self.model_path}")
             if os.path.exists(self.model_path):
-                logging.info(f"P300 load_model: File exists, loading with joblib...")
+                # logging.info(f"P300 load_model: File exists, loading with joblib...")
                 self.model = joblib.load(self.model_path)
-                logging.info(f"P300 load_model: Successfully loaded model type {type(self.model)}")
+                # logging.info(f"P300 load_model: Successfully loaded model type {type(self.model)}")
                 if hasattr(self.model, 'predict'):
-                    logging.info("P300 load_model: Model has predict method")
+                    # logging.info("P300 load_model: Model has predict method")
                 if hasattr(self.model, 'predict_proba'):
-                    logging.info("P300 load_model: Model has predict_proba method")
+                    # logging.info("P300 load_model: Model has predict_proba method")
                 # Load manifest metadata (channels, fs, epoch length)
                 self._load_manifest()
                 return True
             else:
-                logging.warning(f"P300 model file not found: {self.model_path}")
+                # logging.warning(f"P300 model file not found: {self.model_path}")
                 return False
         except Exception as e:
-            logging.error(f"Failed to load P300 model: {e}")
+            # logging.error(f"Failed to load P300 model: {e}")
             import traceback
-            logging.error(f"P300 load_model traceback: {traceback.format_exc()}")
+            # logging.error(f"P300 load_model traceback: {traceback.format_exc()}")
             return False
 
     def get_eeg_data(self):
         if self.eeg_data_manager:
             eeg = self.eeg_data_manager.get_latest_epoch_for_p300()
             if eeg is None:
-                logging.warning("No fresh EEG data for P300")
+                # logging.warning("No fresh EEG data for P300")
             return eeg
-        logging.error("No EEG data manager for P300 model")
+        # logging.error("No EEG data manager for P300 model")
         return None
 
     def extract_features_from_epoch(self, epoch: np.ndarray) -> np.ndarray:
@@ -124,7 +124,7 @@ class P300V1RandomForestModel:
         available_indices = [i for i in zero_indices if i < total_channels]
         if len(available_indices) != len(zero_indices):
             missing = set(zero_indices) - set(available_indices)
-            logging.warning(f"P300 missing channels (zero-based indices) {missing}; padding with zeros")
+            # logging.warning(f"P300 missing channels (zero-based indices) {missing}; padding with zeros")
         # Build selected_epoch with required order
         selected_epoch = np.zeros((len(zero_indices), total_samples))
         for out_i, ch_idx in enumerate(zero_indices):
@@ -135,7 +135,7 @@ class P300V1RandomForestModel:
         # Enforce epoch length (expected samples from manifest)
         expected_samples = self.epoch_samples
         if total_samples < expected_samples:
-            logging.warning(f"P300 epoch too short ({total_samples} < {expected_samples}); padding")
+            # logging.warning(f"P300 epoch too short ({total_samples} < {expected_samples}); padding")
             padded = np.zeros((epoch.shape[0], expected_samples))
             padded[:, :total_samples] = epoch
             epoch = padded
@@ -165,7 +165,7 @@ class P300V1RandomForestModel:
         mean_amp = np.mean(epoch_win, axis=1)
         auc = np.sum(epoch_win, axis=1)
         features = np.concatenate([peak_amp, p2p, lat, mean_amp, auc])
-        logging.info(f"P300 Extracted {len(features)} features from {len(self.p300_channels)} channels (raw_channels={total_channels}, raw_samples={total_samples}, used_samples={epoch.shape[1]})")
+        # logging.info(f"P300 Extracted {len(features)} features from {len(self.p300_channels)} channels (raw_channels={total_channels}, raw_samples={total_samples}, used_samples={epoch.shape[1]})")
         return features
 
     def predict(self, eeg_data: np.ndarray = None) -> Tuple[float, float]:
@@ -173,37 +173,37 @@ class P300V1RandomForestModel:
         if eeg_data is None:
             eeg_data = self.get_eeg_data()
         if eeg_data is None:
-            logging.warning("P300 predict: No EEG data available")
+            # logging.warning("P300 predict: No EEG data available")
             return 0.0, 0.0
         try:
             if self.model is not None:
-                logging.info(f"P300 predict: Input EEG shape {eeg_data.shape}")
+                # logging.info(f"P300 predict: Input EEG shape {eeg_data.shape}")
                 feats = self.extract_features_from_epoch(eeg_data).reshape(1, -1)
-                logging.info(f"P300 predict: Feature vector shape {feats.shape}")
+                # logging.info(f"P300 predict: Feature vector shape {feats.shape}")
                 if hasattr(self.model, 'predict_proba'):
                     proba = self.model.predict_proba(feats)[0]
                     p300_prob = proba[1] if len(proba) > 1 else proba[0]
-                    logging.info(f"P300 predict: Model probability {p300_prob:.3f} (proba={proba})")
+                    # logging.info(f"P300 predict: Model probability {p300_prob:.3f} (proba={proba})")
                 else:
                     pred = self.model.predict(feats)[0]
                     p300_prob = float(pred)
-                    logging.info(f"P300 predict: Model prediction {p300_prob}")
+                    # logging.info(f"P300 predict: Model prediction {p300_prob}")
                 pred_class = 1.0 if p300_prob > 0.5 else 0.0
                 return p300_prob, pred_class
             else:
-                logging.warning("P300 predict: Model is None, returning fallback 0.5")
+                # logging.warning("P300 predict: Model is None, returning fallback 0.5")
                 return 0.5, 0.0
         except Exception as e:
-            logging.error(f"P300 prediction error: {e}")
+            # logging.error(f"P300 prediction error: {e}")
             return 0.0, 0.0
 
     def process_loop(self, input_queue: Queue, output_queue: Queue):
         self.input_queue = input_queue
         self.output_queue = output_queue
         self.is_running = True
-        logging.info("P300 process_loop: About to call load_model()")
+        # logging.info("P300 process_loop: About to call load_model()")
         model_loaded = self.load_model()
-        logging.info(f"P300 process_loop: load_model() returned {model_loaded}, self.model={self.model is not None}")
+        # logging.info(f"P300 process_loop: load_model() returned {model_loaded}, self.model={self.model is not None}")
         output_queue.put({'type': 'initial_status', 'is_running': True, 'model_loaded': model_loaded, 'model_path': self.model_path})
         continuous_mode = self.eeg_data_manager is not None
         last_pred = time.time()

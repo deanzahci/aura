@@ -19,4 +19,4 @@ for m in modules:
         results[m] = f'ERROR: {type(e).__name__}: {e}'
 
 for k, v in results.items():
-    print(f"{k}: {v}")
+    # print(f"{k}: {v}")

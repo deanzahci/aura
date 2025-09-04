@@ -17,13 +17,13 @@ def test_bci_system():
     """Test the BCI system for a short duration."""
     
     # Configure logging
-    logging.basicConfig(
-        level=logging.INFO,
+    # logging.basicConfig(
+        level=# logging.INFO,
         format='%(asctime)s - %(levelname)s - %(message)s'
     )
     
-    print("🧪 Testing BCI System (No Dummy Data)")
-    print("=" * 50)
+    # print("🧪 Testing BCI System (No Dummy Data)")
+    # print("=" * 50)
     
     # Create configuration that forces synthetic data from acquire_eeg.py
     eeg_config = {
@@ -36,46 +36,46 @@ def test_bci_system():
         'QUEUE_SIZE': 50,
     }
     
-    print(f"📋 Configuration: {eeg_config}")
+    # print(f"📋 Configuration: {eeg_config}")
     
     # Create BCI manager
     try:
         bci_manager = BCIMultiprocessingManager(eeg_config)
         bci_manager.add_result_callback(example_result_callback)
-        print("✅ BCI Manager created successfully")
+        # print("✅ BCI Manager created successfully")
     except Exception as e:
-        print(f"❌ Failed to create BCI Manager: {e}")
+        # print(f"❌ Failed to create BCI Manager: {e}")
         return False
     
     # Test system start
     try:
-        print("\n📊 Starting BCI system...")
+        # print("\n📊 Starting BCI system...")
         if bci_manager.start():
-            print("✅ BCI system started successfully")
+            # print("✅ BCI system started successfully")
             
             # Run for a short duration
-            print("⏱️ Running for 5 seconds...")
+            # print("⏱️ Running for 5 seconds...")
             start_time = time.time()
             
             while (time.time() - start_time) < 5:
                 # Check system status occasionally
                 if int(time.time() - start_time) % 2 == 0:
                     status = bci_manager.get_system_status()
-                    print(f"🔍 System Status: processes alive = {status.get('p300_process_alive', False)}, {status.get('mi_process_alive', False)}")
+                    # print(f"🔍 System Status: processes alive = {status.get('p300_process_alive', False)}, {status.get('mi_process_alive', False)}")
                 
                 time.sleep(0.5)
             
-            print("🛑 Stopping BCI system...")
+            # print("🛑 Stopping BCI system...")
             bci_manager.stop()
-            print("✅ BCI system stopped successfully")
+            # print("✅ BCI system stopped successfully")
             return True
             
         else:
-            print("❌ Failed to start BCI system")
+            # print("❌ Failed to start BCI system")
             return False
             
     except Exception as e:
-        print(f"❌ Error during BCI operation: {e}")
+        # print(f"❌ Error during BCI operation: {e}")
         try:
             bci_manager.stop()
         except:
@@ -84,4 +84,4 @@ def test_bci_system():
 
 if __name__ == "__main__":
     success = test_bci_system()
-    print(f"\n{'✅ Test PASSED' if success else '❌ Test FAILED'}")
+    # print(f"\n{'✅ Test PASSED' if success else '❌ Test FAILED'}")

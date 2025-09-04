@@ -58,7 +58,7 @@ def run_test():
         time.sleep(0.05)
 
     result = not t.is_alive()
-    print("RESULT:", "PASS" if result else "FAIL (thread still alive)")
+    # print("RESULT:", "PASS" if result else "FAIL (thread still alive)")
     if t.is_alive():
         p300.stop()
     root.destroy()

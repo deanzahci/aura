@@ -15,7 +15,7 @@ import numpy as np
 try:
     from app.models_runtime.model_process_wrappers import run_mi_model_process
 except Exception as e:
-    print('FAILED importing run_mi_model_process:', e)
+    # print('FAILED importing run_mi_model_process:', e)
     raise
 
 
@@ -33,7 +33,7 @@ def main():
         try:
             if not out_q.empty():
                 msg = out_q.get()
-                print('OUT:', msg)
+                # print('OUT:', msg)
                 # support either 'status' message from wrapper or 'initial_status' from runtime
                 if msg.get('type') == 'status' and 'MI model ready' in str(msg.get('message', '')):
                     ready = True
@@ -46,7 +46,7 @@ def main():
         time.sleep(0.1)
 
     if not ready:
-        print('MI model did not report ready within timeout')
+        # print('MI model did not report ready within timeout')
         p.terminate()
         p.join()
         raise SystemExit(2)
@@ -63,9 +63,9 @@ def main():
         try:
             if not out_q.empty():
                 msg = out_q.get()
-                print('OUT:', msg)
+                # print('OUT:', msg)
                 if msg.get('type') == 'prediction':
-                    print('MI smoke test: prediction received ->', msg)
+                    # print('MI smoke test: prediction received ->', msg)
                     got_pred = True
                     break
         except Exception:
@@ -81,10 +81,10 @@ def main():
     p.join(timeout=2)
 
     if not got_pred:
-        print('MI smoke test FAILED: no prediction')
+        # print('MI smoke test FAILED: no prediction')
         raise SystemExit(3)
 
-    print('MI smoke test OK')
+    # print('MI smoke test OK')
 
 
 if __name__ == '__main__':

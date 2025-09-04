@@ -18,7 +18,7 @@ from app.ml_manager import MIManager
 from app.config import Config
 
 # Set up logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+# logging.basicConfig(level=# logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 class TestEndToEndMIFlow:
     """Test the complete MI flow end-to-end."""
@@ -32,7 +32,7 @@ class TestEndToEndMIFlow:
         result = f"{status}: {test_name}"
         if message:
             result += f" - {message}"
-        print(result)
+        # print(result)
         self.test_results.append((test_name, success, message))
 
     def test_pageMove_mi_integration(self):
@@ -63,7 +63,7 @@ class TestEndToEndMIFlow:
                         'class_name': class_name,
                         'timestamp': time.time()
                     }
-                    print(f"🎯 MockApp: MI detected={detected}, conf={confidence:.3f}")
+                    # print(f"🎯 MockApp: MI detected={detected}, conf={confidence:.3f}")
                 
                 def _handle_bci_result(self, result):
                     """Simulate the actual _handle_bci_result method."""
@@ -117,7 +117,7 @@ class TestEndToEndMIFlow:
                         if detected and not self._mi_detected:
                             self._mi_detected = True
                             self._mi_detection_record = {'confidence': confidence, 'timestamp': ts}
-                            print(f"🎯 MockPageMove: MI detection triggered! Confidence={confidence:.3f}")
+                            # print(f"🎯 MockPageMove: MI detection triggered! Confidence={confidence:.3f}")
                             self.status_lbl.config(text=f"Motor Imagery detected! conf={confidence:.2f}")
                             self.detail_lbl.config(text="Executing arm sequence...")
                             # Execute arm sequence directly in test
@@ -125,7 +125,7 @@ class TestEndToEndMIFlow:
 
                     # Restart the App-level MIManager if needed and set callback
                     if not self.parent.mi._running:
-                        print("🔄 MockPageMove: Restarting App-level MIManager")
+                        # print("🔄 MockPageMove: Restarting App-level MIManager")
                         self.parent.mi.start(
                             input_queue=self.parent._mi_detection_queue,
                             result_callback=on_detection,
@@ -133,7 +133,7 @@ class TestEndToEndMIFlow:
                         )
                     else:
                         self.parent.mi._result_callback = on_detection
-                        print("🔄 MockPageMove: Updated callback for running MIManager")
+                        # print("🔄 MockPageMove: Updated callback for running MIManager")
                 
                 def _execute_arm_sequence(self):
                     """Mock arm sequence execution."""
@@ -144,7 +144,7 @@ class TestEndToEndMIFlow:
                         dest_map = {0: 4, 1: 11, 2: 4, 3: 11}
                         deposit_id = dest_map.get(dest_sel)
 
-                        print(f"🤖 MockArm: Starting sequence - obj_id={obj_id}, deposit_id={deposit_id}")
+                        # print(f"🤖 MockArm: Starting sequence - obj_id={obj_id}, deposit_id={deposit_id}")
 
                         # Execute mock arm sequence
                         arm._update_markers()
@@ -154,10 +154,10 @@ class TestEndToEndMIFlow:
                         arm.drop()
                         
                         self._arm_sequence_executed = True
-                        print(f"🤖 MockArm: Sequence completed successfully")
+                        # print(f"🤖 MockArm: Sequence completed successfully")
                         
                     except Exception as e:
-                        print(f"🤖 MockArm: Sequence error: {e}")
+                        # print(f"🤖 MockArm: Sequence error: {e}")
 
             # Run the test
             mock_app = MockApp()
@@ -212,7 +212,7 @@ class TestEndToEndMIFlow:
             
             def callback(detected, confidence, timestamp):
                 results.append((detected, confidence))
-                print(f"🎯 Threshold test: detected={detected}, conf={confidence:.3f}")
+                # print(f"🎯 Threshold test: detected={detected}, conf={confidence:.3f}")
             
             # Test with threshold 0.7
             mi_manager = MIManager(threshold=0.7)
@@ -356,8 +356,8 @@ class TestEndToEndMIFlow:
 
     def run_all_tests(self):
         """Run all end-to-end tests."""
-        print("🔄 Starting End-to-End MI Flow Tests...")
-        print("=" * 60)
+        # print("🔄 Starting End-to-End MI Flow Tests...")
+        # print("=" * 60)
         
         tests = [
             self.test_pageMove_mi_integration,
@@ -373,15 +373,15 @@ class TestEndToEndMIFlow:
                 if test():
                     passed += 1
             except Exception as e:
-                print(f"❌ Test {test.__name__} crashed: {e}")
+                # print(f"❌ Test {test.__name__} crashed: {e}")
         
-        print("=" * 60)
-        print(f"🏁 End-to-End Test Summary: {passed}/{total} tests passed")
+        # print("=" * 60)
+        # print(f"🏁 End-to-End Test Summary: {passed}/{total} tests passed")
         
         if passed == total:
-            print("✅ All end-to-end tests passed! Complete MI flow is working correctly.")
+            # print("✅ All end-to-end tests passed! Complete MI flow is working correctly.")
         else:
-            print("⚠️  Some tests failed. Please review the results above.")
+            # print("⚠️  Some tests failed. Please review the results above.")
         
         return passed == total
 

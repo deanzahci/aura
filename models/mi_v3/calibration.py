@@ -81,7 +81,7 @@ def run_calibration_experiment(
 
         n_test = len(y_test_full)
         if n_test < 4:
-            print(f"Skipping test run {test_run}: too few trials ({n_test})")
+            # print(f"Skipping test run {test_run}: too few trials ({n_test})")
             continue
 
         # Precompute base features for train epochs
@@ -236,12 +236,12 @@ def main():
         debug_max_trials=args.debug_max_trials,
     )
 
-    print("\nCalibration summary (per calib size):")
+    # print("\nCalibration summary (per calib size):")
     for s, v in summary.items():
         if v is None:
-            print(f"  {s}: insufficient data / no results")
+            # print(f"  {s}: insufficient data / no results")
         else:
-            print(f"  {s}: f1={v['f1_mean']:.3f} +/- {v['f1_std']:.3f} (n={v['n']})")
+            # print(f"  {s}: f1={v['f1_mean']:.3f} +/- {v['f1_std']:.3f} (n={v['n']})")
 
 
 if __name__ == '__main__':

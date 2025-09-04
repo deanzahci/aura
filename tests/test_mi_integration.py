@@ -19,7 +19,7 @@ from app.config import Config
 from app.arm import ArmController
 
 # Set up logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+# logging.basicConfig(level=# logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 class TestMIIntegration:
     """Test suite for MI integration without affecting main app."""
@@ -34,7 +34,7 @@ class TestMIIntegration:
         result = f"{status}: {test_name}"
         if message:
             result += f" - {message}"
-        print(result)
+        # print(result)
         self.test_results.append((test_name, success, message))
         
     def test_mi_manager_initialization(self):
@@ -85,7 +85,7 @@ class TestMIIntegration:
             
             def test_callback(detected, confidence, timestamp):
                 detection_results.append((detected, confidence, timestamp))
-                print(f"🎯 Test Callback: detected={detected}, conf={confidence:.3f}")
+                # print(f"🎯 Test Callback: detected={detected}, conf={confidence:.3f}")
             
             mi_manager = MIManager(threshold=0.7)  # High threshold for testing
             mi_manager.start(input_queue=test_queue, result_callback=test_callback, poll_interval=0.1)
@@ -140,7 +140,7 @@ class TestMIIntegration:
                         'class_name': class_name,
                         'timestamp': time.time()
                     }
-                    print(f"🎯 Mock App: MI detected={detected}, conf={confidence:.3f}")
+                    # print(f"🎯 Mock App: MI detected={detected}, conf={confidence:.3f}")
                 
                 def _handle_bci_result(self, result):
                     """Simulate the actual _handle_bci_result method."""
@@ -283,8 +283,8 @@ class TestMIIntegration:
     
     def run_all_tests(self):
         """Run all tests and report results."""
-        print("🧪 Starting MI Integration Tests...")
-        print("=" * 60)
+        # print("🧪 Starting MI Integration Tests...")
+        # print("=" * 60)
         
         tests = [
             self.test_mi_manager_initialization,
@@ -303,15 +303,15 @@ class TestMIIntegration:
                 if test():
                     passed += 1
             except Exception as e:
-                print(f"❌ Test {test.__name__} crashed: {e}")
+                # print(f"❌ Test {test.__name__} crashed: {e}")
         
-        print("=" * 60)
-        print(f"🏁 Test Summary: {passed}/{total} tests passed")
+        # print("=" * 60)
+        # print(f"🏁 Test Summary: {passed}/{total} tests passed")
         
         if passed == total:
-            print("✅ All tests passed! MI integration is working correctly.")
+            # print("✅ All tests passed! MI integration is working correctly.")
         else:
-            print("⚠️  Some tests failed. Please review the results above.")
+            # print("⚠️  Some tests failed. Please review the results above.")
         
         return passed == total
 

@@ -20,7 +20,7 @@ def load_all_data(data_root, runs, channels, use_cue=False):
     """Load data from all runs."""
     all_data = []
     for run in runs:
-        print(f"Loading run {run}...")
+        # print(f"Loading run {run}...")
         epochs, labels = build_epochs(
             data_root=data_root,
             runs=[run],
@@ -91,7 +91,7 @@ def optimize_fbcsp(data_root, runs, fixed_len=2.5, channels=None):
         [(7, 13), (13, 20), (20, 30)],  # Extended range
     ]
     
-    print("Loading data...")
+    # print("Loading data...")
     all_data = load_all_data(data_root, runs, channels, use_cue=False)
     
     best_score = 0
@@ -103,7 +103,7 @@ def optimize_fbcsp(data_root, runs, fixed_len=2.5, channels=None):
     
     for csp_comp, top_k, bands in itertools.product(csp_components, top_k_values, freq_bands):
         current += 1
-        print(f"\n[{current}/{total_combinations}] Testing CSP={csp_comp}, top_k={top_k}, bands={bands}")
+        # print(f"\n[{current}/{total_combinations}] Testing CSP={csp_comp}, top_k={top_k}, bands={bands}")
         
         try:
             # Extract features for all runs
@@ -111,7 +111,7 @@ def optimize_fbcsp(data_root, runs, fixed_len=2.5, channels=None):
             all_labels = []
             
             for run_idx, (epochs, labels) in enumerate(all_data):
-                print(f"  Extracting features for run {runs[run_idx]}...")
+                # print(f"  Extracting features for run {runs[run_idx]}...")
                 features = extract_features_simple(
                     epochs, fixed_len=fixed_len, use_csp=True,
                     csp_components=csp_comp, freq_bands=bands,
@@ -135,7 +135,7 @@ def optimize_fbcsp(data_root, runs, fixed_len=2.5, channels=None):
             }
             results.append(result)
             
-            print(f"  F1: {f1_score:.3f}, Acc: {results_dict['accuracy']:.3f}")
+            # print(f"  F1: {f1_score:.3f}, Acc: {results_dict['accuracy']:.3f}")
             
             if f1_score > best_score:
                 best_score = f1_score
@@ -144,10 +144,10 @@ def optimize_fbcsp(data_root, runs, fixed_len=2.5, channels=None):
                     'top_k': top_k,
                     'freq_bands': bands
                 }
-                print(f"  NEW BEST: F1={f1_score:.3f}")
+                # print(f"  NEW BEST: F1={f1_score:.3f}")
                 
         except Exception as e:
-            print(f"  Error: {e}")
+            # print(f"  Error: {e}")
             continue
     
     # Save results
@@ -162,21 +162,21 @@ def optimize_fbcsp(data_root, runs, fixed_len=2.5, channels=None):
             'all_results': results
         }, f, indent=2)
     
-    print(f"\n{'='*60}")
-    print(f"FBCSP OPTIMIZATION COMPLETE")
-    print(f"{'='*60}")
-    print(f"Best F1 Score: {best_score:.3f}")
-    print(f"Best Parameters:")
-    print(f"  CSP Components: {best_params['csp_components']}")
-    print(f"  Top K Features: {best_params['top_k']}")
-    print(f"  Frequency Bands: {best_params['freq_bands']}")
-    print(f"Results saved to: {results_file}")
+    # print(f"\n{'='*60}")
+    # print(f"FBCSP OPTIMIZATION COMPLETE")
+    # print(f"{'='*60}")
+    # print(f"Best F1 Score: {best_score:.3f}")
+    # print(f"Best Parameters:")
+    # print(f"  CSP Components: {best_params['csp_components']}")
+    # print(f"  Top K Features: {best_params['top_k']}")
+    # print(f"  Frequency Bands: {best_params['freq_bands']}")
+    # print(f"Results saved to: {results_file}")
     
     # Show top 5 results
-    print(f"\nTop 5 Results:")
+    # print(f"\nTop 5 Results:")
     sorted_results = sorted(results, key=lambda x: x['f1'], reverse=True)
     for i, result in enumerate(sorted_results[:5]):
-        print(f"{i+1}. F1={result['f1']:.3f} | CSP={result['csp_components']} | "
+        # print(f"{i+1}. F1={result['f1']:.3f} | CSP={result['csp_components']} | "
               f"top_k={result['top_k']} | bands={result['freq_bands']}")
 
 if __name__ == "__main__":

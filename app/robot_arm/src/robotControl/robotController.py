@@ -36,12 +36,12 @@ class robotController:
     values = [0,0,0,0,0,90]
 
     def __init__(self): 
-        print("Initilizing Serial with Arduino...")
+        # print("Initilizing Serial with Arduino...")
         try:
             self.ser = serial.Serial(port, baud_rate, timeout=1)
         except:
-            print("Error initilizing Arduino .. is it plugged in?")
-            print("Running Detached Arduino State")
+            # print("Error initilizing Arduino .. is it plugged in?")
+            # print("Running Detached Arduino State")
             self.arduino = False
         #BLOCKING
         time.sleep(2) #Wait two seconds for Arduino to init - this can be removed (its just a good practice)
@@ -60,7 +60,7 @@ class robotController:
 
     def updateArm(self):
         if not self.init:
-            print("Controller not initialized")
+            # print("Controller not initialized")
             return
         angle = [0,0,0,0,0,0]
         angle2 = [0,0,0,0,0,0]
@@ -81,10 +81,10 @@ class robotController:
         #try:
         #    self.sock.sendall(encoded2)
             #sockresponse = self.sock.recv(1024).decode("utf-8")
-            #print(sockresponse)
+            ## print(sockresponse)
         #except:
         #    self.initUnity("127.0.0.1", 25001)
-        #print("Sent:", data.strip())
+        ## print("Sent:", data.strip())
         # Read the response from Arduino
         if(self.arduino):
             response = self.ser.readline().decode().strip()
@@ -98,9 +98,9 @@ class robotController:
         #Given an end goal position, generate and follows a trapezoidal path from current position
         #note, this function runs in coordinate plane LOCAL to the robot base
         if master and not self.IKinit:
-            print("Starting IK Plot")
+            # print("Starting IK Plot")
             IK.init_plot()
-        print("Going To: ", endPos)
+        # print("Going To: ", endPos)
         if smoothing == True:
             motion = trap.trapXYZ(self.currPos, endPos.copy())
             if motion != 0:
@@ -117,7 +117,7 @@ class robotController:
             self.values[:5] = ik_vals[:5]
         self.updateArm()
         self.currPos = endPos.copy()
-        #print(self.currPos)
+        ## print(self.currPos)
         return self.values
 
     def reset(self):
@@ -132,17 +132,17 @@ class robotController:
         if(self.arduino):
             self.ser.write(data.encode())
             response = self.ser.readline().decode().strip()
-            #print(response)
+            ## print(response)
         else:
-            print("Arduino not connected!")
-            print(data)
+            # print("Arduino not connected!")
+            # print(data)
 
     def close(self):
-        print("Closing Serial")
+        # print("Closing Serial")
         if(self.arduino):
             self.ser.close()
         else:
-            print("Serial Detached - simulating closing")
+            # print("Serial Detached - simulating closing")
         
         
 

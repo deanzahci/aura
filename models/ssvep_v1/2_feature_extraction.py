@@ -202,13 +202,13 @@ def feature_extraction_pipeline(processed_epochs, stimulus_freqs, filename_prefi
         stimulus_freqs: List of stimulus frequencies
         filename_prefix: Prefix for saved files
     """
-    print("=== SSVEP FEATURE EXTRACTION PIPELINE ===")
+    # print("=== SSVEP FEATURE EXTRACTION PIPELINE ===")
     
     all_features = []
     all_labels = []
     
     for cond_idx, epochs in enumerate(processed_epochs):
-        print(f"\nProcessing Condition {cond_idx + 1}: {len(epochs)} epochs")
+        # print(f"\nProcessing Condition {cond_idx + 1}: {len(epochs)} epochs")
         
         condition_features = []
         
@@ -218,7 +218,7 @@ def feature_extraction_pipeline(processed_epochs, stimulus_freqs, filename_prefi
             condition_features.append(features)
             
             if (epoch_idx + 1) % 10 == 0:
-                print(f"  Processed {epoch_idx + 1}/{len(epochs)} epochs")
+                # print(f"  Processed {epoch_idx + 1}/{len(epochs)} epochs")
         
         # Convert to numpy array
         condition_features = np.array(condition_features)
@@ -233,8 +233,8 @@ def feature_extraction_pipeline(processed_epochs, stimulus_freqs, filename_prefi
         all_features.append(condition_features)
         all_labels.extend([cond_idx] * len(epochs))
         
-        print(f"Condition {cond_idx + 1}: Extracted {len(condition_features)} feature vectors")
-        print(f"Feature shape: {condition_features.shape}")
+        # print(f"Condition {cond_idx + 1}: Extracted {len(condition_features)} feature vectors")
+        # print(f"Feature shape: {condition_features.shape}")
     
     # Combine all conditions
     all_features = np.vstack(all_features)
@@ -244,11 +244,11 @@ def feature_extraction_pipeline(processed_epochs, stimulus_freqs, filename_prefi
     np.save(f'{filename_prefix}_all_features.npy', all_features)
     np.save(f'{filename_prefix}_all_labels.npy', all_labels)
     
-    print(f"\n=== FEATURE EXTRACTION SUMMARY ===")
-    print(f"Total feature matrix shape: {all_features.shape}")
-    print(f"Features per epoch: {all_features.shape[1]}")
-    print(f"Total epochs: {all_features.shape[0]}")
-    print(f"Stimulus frequencies: {stimulus_freqs} Hz")
+    # print(f"\n=== FEATURE EXTRACTION SUMMARY ===")
+    # print(f"Total feature matrix shape: {all_features.shape}")
+    # print(f"Features per epoch: {all_features.shape[1]}")
+    # print(f"Total epochs: {all_features.shape[0]}")
+    # print(f"Stimulus frequencies: {stimulus_freqs} Hz")
     
     return all_features, all_labels
 
@@ -256,12 +256,12 @@ def main():
     """Main feature extraction pipeline for S5.mat."""
     
     # Load processed epochs
-    print("Loading processed epochs...")
+    # print("Loading processed epochs...")
     processed_epochs = []
     for cond_idx in range(4):
         epochs = np.load(f'S5_cond{cond_idx+1}_processed.npy')
         processed_epochs.append(epochs)
-        print(f"Condition {cond_idx + 1}: {len(epochs)} epochs")
+        # print(f"Condition {cond_idx + 1}: {len(epochs)} epochs")
     
     # Define stimulus frequencies (based on S5.mat analysis)
     stimulus_freqs = [12.0, 12.0, 11.7, 12.0]  # Hz - 4 conditions
@@ -269,7 +269,7 @@ def main():
     # Run feature extraction pipeline
     features, labels = feature_extraction_pipeline(processed_epochs, stimulus_freqs, 'S5')
     
-    print("Feature extraction complete!")
+    # print("Feature extraction complete!")
 
 if __name__ == "__main__":
     main() 

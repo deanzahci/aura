@@ -28,7 +28,7 @@ def main():
     evt = Event()
 
     def cb(result):
-        print('CALLBACK RECEIVED:', result)
+        # print('CALLBACK RECEIVED:', result)
         got['events'].append(result)
         # signal when a prediction arrives
         if result.get('type') == 'prediction' or result.get('type') == 'initial_status':
@@ -36,7 +36,7 @@ def main():
 
     mgr.add_result_callback(cb)
     started = mgr.start()
-    print('manager started ->', started)
+    # print('manager started ->', started)
 
     # Wait up to 10s for p300 process to be alive
     deadline = time.time() + 10.0
@@ -46,11 +46,11 @@ def main():
         time.sleep(0.1)
 
     if not mgr.p300_process or not mgr.p300_process.is_alive():
-        print('P300 process not alive; abort')
+        # print('P300 process not alive; abort')
         mgr.stop()
         sys.exit(2)
 
-    print('P300 process alive; injecting predict command')
+    # print('P300 process alive; injecting predict command')
 
     # Create synthetic epoch matching p300 expected shape (channels x samples)
     channels = 7
@@ -61,15 +61,15 @@ def main():
     try:
         mgr.p300_input_queue.put({'command': 'predict', 'eeg_data': synthetic_epoch, 'timestamp': time.time()})
     except Exception as e:
-        print('Failed to put predict command:', e)
+        # print('Failed to put predict command:', e)
 
     # Wait up to 5s for callback
     if not evt.wait(5.0):
-        print('No callback received within timeout')
+        # print('No callback received within timeout')
         mgr.stop()
         sys.exit(2)
 
-    print('Callback events:', got['events'])
+    # print('Callback events:', got['events'])
     mgr.stop()
     sys.exit(0)
 

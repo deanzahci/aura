@@ -75,7 +75,7 @@ class EnhancedMITrainer:
                 feature_names_list.extend(adv_names)
                 
             except Exception as e:
-                print(f"Warning: Advanced features failed: {e}")
+                # print(f"Warning: Advanced features failed: {e}")
                 include_advanced = False
         
         # Combine all features
@@ -92,7 +92,7 @@ class EnhancedMITrainer:
         fold_results = []
         
         for test_run in unique_runs:
-            print(f"\nLOSO Fold: Test run {test_run}")
+            # print(f"\nLOSO Fold: Test run {test_run}")
             
             # Split data
             train_mask = run_ids != test_run
@@ -168,7 +168,7 @@ class EnhancedMITrainer:
                         best_model = model
                         
                 except Exception as e:
-                    print(f"Model {name} failed: {e}")
+                    # print(f"Model {name} failed: {e}")
                     continue
             
             # Final training on all training data
@@ -188,7 +188,7 @@ class EnhancedMITrainer:
                 
                 fold_results.append(fold_metrics)
                 
-                print(f"Test run {test_run}: F1={fold_metrics['f1']:.3f}, "
+                # print(f"Test run {test_run}: F1={fold_metrics['f1']:.3f}, "
                       f"Acc={fold_metrics['accuracy']:.3f}")
         
         # Compute mean metrics
@@ -198,9 +198,9 @@ class EnhancedMITrainer:
                 values = [fold[metric] for fold in fold_results]
                 mean_metrics[metric] = np.mean(values)
             
-            print(f"\nLOSO Results:")
-            print(f"Mean F1: {mean_metrics['f1']:.3f}")
-            print(f"Mean Accuracy: {mean_metrics['accuracy']:.3f}")
+            # print(f"\nLOSO Results:")
+            # print(f"Mean F1: {mean_metrics['f1']:.3f}")
+            # print(f"Mean Accuracy: {mean_metrics['accuracy']:.3f}")
             
             return fold_results, mean_metrics
         else:
@@ -208,10 +208,10 @@ class EnhancedMITrainer:
     
     def train_enhanced_pipeline(self, X_epochs, y, run_ids=None):
         """Train with enhanced pipeline including all improvements."""
-        print("Training Enhanced MI Pipeline...")
+        # print("Training Enhanced MI Pipeline...")
         
         # Method 1: Standard train/test split with comprehensive features
-        print("\n=== Method 1: Comprehensive Features ===")
+        # print("\n=== Method 1: Comprehensive Features ===")
         features, feature_names_list = self.extract_all_features(X_epochs, self.config.fs)
         
         X_train, X_test, y_train, y_test = train_test_split(
@@ -234,10 +234,10 @@ class EnhancedMITrainer:
         
         y_pred = ensemble.predict(X_test_scaled)
         method1_f1 = f1_score(y_test, y_pred)
-        print(f"Method 1 F1: {method1_f1:.3f}")
+        # print(f"Method 1 F1: {method1_f1:.3f}")
         
         # Method 2: FBCSP features
-        print("\n=== Method 2: FBCSP Features ===")
+        # print("\n=== Method 2: FBCSP Features ===")
         fbcsp_features, _ = extract_fbcsp_features(X_epochs, y, n_components=4)
         
         X_train_fb, X_test_fb, y_train_fb, y_test_fb = train_test_split(
@@ -253,16 +253,16 @@ class EnhancedMITrainer:
         
         y_pred_fb = ensemble_fb.predict(X_test_fb_scaled)
         method2_f1 = f1_score(y_test_fb, y_pred_fb)
-        print(f"Method 2 F1: {method2_f1:.3f}")
+        # print(f"Method 2 F1: {method2_f1:.3f}")
         
         # Method 3: LOSO with best approach
         if run_ids is not None:
-            print("\n=== Method 3: LOSO Validation ===")
+            # print("\n=== Method 3: LOSO Validation ===")
             loso_results, loso_mean = self.train_with_loso(
                 X_epochs, y, run_ids, use_fbcsp=(method2_f1 > method1_f1)
             )
             
-            print(f"LOSO Mean F1: {loso_mean.get('f1', 0):.3f}")
+            # print(f"LOSO Mean F1: {loso_mean.get('f1', 0):.3f}")
             
             return {
                 'method1_f1': method1_f1,
@@ -306,7 +306,7 @@ def main():
     config.cache_dir = args.cache_dir
     
     # Build epochs
-    print("Building epochs...")
+    # print("Building epochs...")
     X_epochs, y, run_ids = build_epochs(
         config.data_root, config.runs, config.channels,
         config.fs, config.use_cue_window, fixed_len=2.5,
@@ -315,7 +315,7 @@ def main():
         bp_low=config.bp_low, bp_high=config.bp_high, bp_order=config.bp_order
     )
     
-    print(f"Built {len(X_epochs)} epochs from runs {config.runs}")
+    # print(f"Built {len(X_epochs)} epochs from runs {config.runs}")
     
     # Initialize trainer
     trainer = EnhancedMITrainer(config)
@@ -328,11 +328,11 @@ def main():
         os.makedirs(config.cache_dir, exist_ok=True)
         joblib.dump(results, os.path.join(config.cache_dir, "enhanced_results.joblib"))
         
-        print(f"\nFinal Results:")
-        print(f"Comprehensive Features F1: {results['method1_f1']:.3f}")
-        print(f"FBCSP Features F1: {results['method2_f1']:.3f}")
+        # print(f"\nFinal Results:")
+        # print(f"Comprehensive Features F1: {results['method1_f1']:.3f}")
+        # print(f"FBCSP Features F1: {results['method2_f1']:.3f}")
         if 'loso_mean_f1' in results:
-            print(f"LOSO Mean F1: {results['loso_mean_f1']:.3f}")
+            # print(f"LOSO Mean F1: {results['loso_mean_f1']:.3f}")
             
     elif args.fbcsp_only:
         # FBCSP only
@@ -350,16 +350,16 @@ def main():
         
         y_pred = ensemble.predict(X_test_scaled)
         f1 = f1_score(y_test, y_pred)
-        print(f"FBCSP F1: {f1:.3f}")
+        # print(f"FBCSP F1: {f1:.3f}")
         
     elif args.loso:
         # LOSO only
         loso_results, loso_mean = trainer.train_with_loso(X_epochs, y, run_ids)
-        print(f"LOSO Mean F1: {loso_mean.get('f1', 0):.3f}")
+        # print(f"LOSO Mean F1: {loso_mean.get('f1', 0):.3f}")
         
     else:
         # Standard pipeline
-        print("Use --enhanced, --fbcsp-only, or --loso for specific training modes")
+        # print("Use --enhanced, --fbcsp-only, or --loso for specific training modes")
 
 
 if __name__ == "__main__":

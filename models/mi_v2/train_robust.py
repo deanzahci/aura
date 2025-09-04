@@ -42,7 +42,7 @@ def simple_cross_validate(X_list, y_list, groups_list, fs_list, model_type='lda'
     fold_num = 0
     for train_idx, test_idx in splitter.split(X_list, y_list, groups_list):
         fold_num += 1
-        print(f"Processing fold {fold_num}/{len(set(groups_list))}")
+        # print(f"Processing fold {fold_num}/{len(set(groups_list))}")
         
         # Split data
         X_train = [X_list[i] for i in train_idx]
@@ -54,9 +54,9 @@ def simple_cross_validate(X_list, y_list, groups_list, fs_list, model_type='lda'
         fs_test = [fs_list[i] for i in test_idx]
         
         # Extract features
-        print("  Extracting training features...")
+        # print("  Extracting training features...")
         X_train_feats = extract_features_simple(X_train, fs_train)
-        print("  Extracting test features...")
+        # print("  Extracting test features...")
         X_test_feats = extract_features_simple(X_test, fs_test)
         
         # Create and train model
@@ -187,10 +187,10 @@ def simple_cross_validate(X_list, y_list, groups_list, fs_list, model_type='lda'
                 ('clf', SVC(C=1.0, kernel='rbf', gamma='scale'))
             ])
         
-        print("  Training model...")
+        # print("  Training model...")
         model.fit(X_train_feats, y_train)
         
-        print("  Making predictions...")
+        # print("  Making predictions...")
         y_pred = model.predict(X_test_feats)
         
         y_true_all.extend(y_test)
@@ -205,7 +205,7 @@ def simple_cross_validate(X_list, y_list, groups_list, fs_list, model_type='lda'
             'confusion': confusion_matrix(y_test, y_pred).tolist(),
         }
         per_fold.append(fold_metrics)
-        print(f"  Fold {fold_num} accuracy: {fold_metrics['acc']:.3f}")
+        # print(f"  Fold {fold_num} accuracy: {fold_metrics['acc']:.3f}")
         
         # Clean up memory
         del X_train_feats, X_test_feats, model
@@ -237,35 +237,35 @@ def main():
     parser.add_argument('--out', type=str, default='mi_v2_results_simple.json')
     args = parser.parse_args()
 
-    print(f"Loading subjects from {args.data_dir}...")
+    # print(f"Loading subjects from {args.data_dir}...")
     subjects = load_mat_subjects(args.data_dir)
     
     # Limit to max_subjects for testing
     if args.max_subjects > 0:
         subject_keys = list(subjects.keys())[:args.max_subjects]
         subjects = {k: subjects[k] for k in subject_keys}
-        print(f"Limited to {len(subjects)} subjects for testing")
+        # print(f"Limited to {len(subjects)} subjects for testing")
     
-    print("Splitting trials...")
+    # print("Splitting trials...")
     X, y, groups, fs_list = split_trials(subjects)
     
-    print(f"Total trials: {len(X)}, unique subjects: {len(set(groups))}")
+    # print(f"Total trials: {len(X)}, unique subjects: {len(set(groups))}")
     
-    print(f"Starting cross-validation with {args.model}...")
+    # print(f"Starting cross-validation with {args.model}...")
     results = simple_cross_validate(X, y, groups, fs_list, args.model)
 
     os.makedirs(os.path.dirname(args.out) or '.', exist_ok=True)
     with open(args.out, 'w') as f:
         json.dump(results, f, indent=2)
-    print(f"Saved metrics to {args.out}")
+    # print(f"Saved metrics to {args.out}")
     
     # Print summary
     overall = results['overall']
-    print(f"\nResults Summary:")
-    print(f"Overall Accuracy: {overall['acc']:.3f}")
-    print(f"Overall F1-Score: {overall['f1']:.3f}")
-    print(f"Overall Precision: {overall['precision']:.3f}")
-    print(f"Overall Recall: {overall['recall']:.3f}")
+    # print(f"\nResults Summary:")
+    # print(f"Overall Accuracy: {overall['acc']:.3f}")
+    # print(f"Overall F1-Score: {overall['f1']:.3f}")
+    # print(f"Overall Precision: {overall['precision']:.3f}")
+    # print(f"Overall Recall: {overall['recall']:.3f}")
 
 
 if __name__ == '__main__':

@@ -106,10 +106,10 @@ def load_subject_data_cached(file_path, cache_dir="cache", overwrite=False):
     cache_path = os.path.join(cache_dir, f"{subject_id}_features.joblib")
 
     if os.path.exists(cache_path) and not overwrite:
-        print(f"[Cache HIT] Loaded cached features for {subject_id}")
+        # print(f"[Cache HIT] Loaded cached features for {subject_id}")
         return joblib.load(cache_path)
 
-    print(f"[Cache MISS] Computing features for {subject_id} ...")
+    # print(f"[Cache MISS] Computing features for {subject_id} ...")
     data = loadmat(file_path)
     eeg = data['eeg'][0][0]
     fs = eeg['srate'][0][0]
@@ -128,7 +128,7 @@ def load_subject_data_cached(file_path, cache_dir="cache", overwrite=False):
 
     X, y = np.array(features), np.array(labels)
     joblib.dump((X, y), cache_path)
-    print(f"[Cache SAVE] Features cached for {subject_id}")
+    # print(f"[Cache SAVE] Features cached for {subject_id}")
     return X, y
 
 # === Cache trained models and scaler ===
@@ -145,13 +145,13 @@ def cache_trained_model(model, metrics, scaler, model_name, selected_names, cach
 
     if not os.path.exists(model_path):
         joblib.dump(model, model_path)
-        print(f"[Cache SAVE] Model {model_name} saved.")
+        # print(f"[Cache SAVE] Model {model_name} saved.")
     if not os.path.exists(metrics_path):
         joblib.dump(data, metrics_path)
-        print(f"[Cache SAVE] Metrics for {model_name} saved.")
+        # print(f"[Cache SAVE] Metrics for {model_name} saved.")
     if not os.path.exists(scaler_path): # Save the scaler
         joblib.dump(scaler, scaler_path)
-        print(f"[Cache SAVE] Scaler for {model_name} saved.")
+        # print(f"[Cache SAVE] Scaler for {model_name} saved.")
 
     return model_path, metrics_path, scaler_path
 
@@ -203,13 +203,13 @@ if __name__ == "__main__":
     for subj in range(1, 53):
         subj_id = f"s{subj:02d}"
         path = f"data/EEG Raw Data/{subj_id}.mat"
-        print(f">> Loading {subj_id}")
+        # print(f">> Loading {subj_id}")
         try:
             X, y = load_subject_data_cached(path)
             all_X.append(X)
             all_y.append(y)
         except Exception as e:
-            print(f"[ERROR] Failed to process {subj_id}: {e}")
+            # print(f"[ERROR] Failed to process {subj_id}: {e}")
             failed_subjects.append(subj_id)
 
     if not all_X:
@@ -240,7 +240,7 @@ if __name__ == "__main__":
 
     # Train classifiers
     for name, clf in classifiers.items():
-        print(f"Training {name}...")
+        # print(f"Training {name}...")
         if name in param_grids:
             clf = GridSearchCV(clf, param_grids[name], cv=3, n_jobs=-1)
             clf.fit(X_train, y_train)
@@ -275,8 +275,8 @@ if __name__ == "__main__":
             best_acc, best_model_name, best_model_obj = soft_acc, "VotingSoft", soft_vote
             best_metrics = evaluate_metrics(y_test, y_pred)
 
-    print(f"\n✅ Best Model: {best_model_name} with accuracy {best_acc:.2f}%")
-    print(f"Metrics: {best_metrics}")
+    # print(f"\n✅ Best Model: {best_model_name} with accuracy {best_acc:.2f}%")
+    # print(f"Metrics: {best_metrics}")
 
     # Save final model
     cache_trained_model(
@@ -301,7 +301,7 @@ if __name__ == "__main__":
         f_summary.write("\nSelected Features:\n")
         f_summary.write(", ".join(selected_names) + "\n")
 
-    print(f"[LOG] Summary saved to logs/summary.txt")
+    # print(f"[LOG] Summary saved to logs/summary.txt")
 
     # Write details.txt (detailed metrics for all models)
     with open("logs/details.txt", "w") as f_details:
@@ -321,4 +321,4 @@ if __name__ == "__main__":
         if soft_models:
             f_details.write(f"Soft Voting Accuracy: {soft_acc:.2f}%\n")
 
-    print(f"[LOG] Detailed results saved to logs/details.txt")
+    # print(f"[LOG] Detailed results saved to logs/details.txt")

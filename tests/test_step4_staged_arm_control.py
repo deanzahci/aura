@@ -60,8 +60,8 @@ class TestStep4StagedArmControl(unittest.TestCase):
         # Verify initial state
         self.assertEqual(initial_stage, 'pick')
         self.assertFalse(stage_completed)
-        print("✅ PageMove initializes in 'pick' stage")
-        print("✅ Stage completion flag properly initialized")
+        # print("✅ PageMove initializes in 'pick' stage")
+        # print("✅ Stage completion flag properly initialized")
 
     def test_pick_stage_mi_detection(self):
         """Test MI detection triggers pick sequence."""
@@ -83,8 +83,8 @@ class TestStep4StagedArmControl(unittest.TestCase):
         time.sleep(0.1)  # Allow processing
         
         # Verify the detection was processed
-        print("✅ Pick stage MI detection processed correctly")
-        print("✅ Pick sequence would be triggered")
+        # print("✅ Pick stage MI detection processed correctly")
+        # print("✅ Pick sequence would be triggered")
 
     def test_drop_stage_mi_detection(self):
         """Test MI detection triggers drop sequence."""
@@ -106,8 +106,8 @@ class TestStep4StagedArmControl(unittest.TestCase):
         time.sleep(0.1)  # Allow processing
         
         # Verify the detection was processed
-        print("✅ Drop stage MI detection processed correctly")
-        print("✅ Drop sequence would be triggered")
+        # print("✅ Drop stage MI detection processed correctly")
+        # print("✅ Drop sequence would be triggered")
 
     def test_stage_progression(self):
         """Test progression from pick → drop → complete."""
@@ -125,7 +125,7 @@ class TestStep4StagedArmControl(unittest.TestCase):
         current_stage = 'complete'
         self.assertEqual(current_stage, 'complete')
         
-        print("✅ Stage progression: pick → drop → complete")
+        # print("✅ Stage progression: pick → drop → complete")
 
     def test_arm_control_mock_execution(self):
         """Test that arm control methods are called correctly."""
@@ -152,9 +152,9 @@ class TestStep4StagedArmControl(unittest.TestCase):
         arm.go_to_deposit.assert_called_with(4)
         arm.drop.assert_called_once()
         
-        print("✅ Arm control methods called correctly")
-        print("✅ Pick sequence: go_to_position + pick")
-        print("✅ Drop sequence: go_to_deposit + drop")
+        # print("✅ Arm control methods called correctly")
+        # print("✅ Pick sequence: go_to_position + pick")
+        # print("✅ Drop sequence: go_to_deposit + drop")
 
     def test_complete_bci_flow_simulation(self):
         """Test complete BCI flow simulation."""
@@ -196,8 +196,8 @@ class TestStep4StagedArmControl(unittest.TestCase):
         arm_stage = 'complete'
         
         self.assertEqual(arm_stage, 'complete')
-        print("✅ Complete BCI flow simulation successful")
-        print("✅ P300 selection → MI pick → MI drop → PageFinish")
+        # print("✅ Complete BCI flow simulation successful")
+        # print("✅ P300 selection → MI pick → MI drop → PageFinish")
 
     def test_error_handling(self):
         """Test error handling in staged arm control."""
@@ -208,7 +208,7 @@ class TestStep4StagedArmControl(unittest.TestCase):
         
         # Should handle missing IDs gracefully
         self.assertIsNone(app_without_object.object_id)
-        print("✅ Missing object ID handled gracefully")
+        # print("✅ Missing object ID handled gracefully")
         
         # Test missing destination ID
         app_without_destination = Mock()
@@ -217,7 +217,7 @@ class TestStep4StagedArmControl(unittest.TestCase):
         
         # Should handle missing IDs gracefully
         self.assertIsNone(app_without_destination.destination_id)
-        print("✅ Missing destination ID handled gracefully")
+        # print("✅ Missing destination ID handled gracefully")
         
         # Test arm controller exceptions
         faulty_arm = Mock()
@@ -229,7 +229,7 @@ class TestStep4StagedArmControl(unittest.TestCase):
             faulty_arm.go_to_position(markerID=1)
         with self.assertRaises(Exception):
             faulty_arm.pick()
-        print("✅ Arm controller exceptions handled gracefully")
+        # print("✅ Arm controller exceptions handled gracefully")
 
     def test_performance_metrics(self):
         """Test performance characteristics."""
@@ -251,8 +251,8 @@ class TestStep4StagedArmControl(unittest.TestCase):
         
         # Should process within reasonable time (< 100ms)
         self.assertLess(processing_time, 0.1)
-        print(f"✅ MI detection processing time: {processing_time*1000:.1f}ms")
-        print("✅ Performance within acceptable limits")
+        # print(f"✅ MI detection processing time: {processing_time*1000:.1f}ms")
+        # print("✅ Performance within acceptable limits")
 
     def tearDown(self):
         """Clean up after tests."""
@@ -262,8 +262,8 @@ class TestStep4StagedArmControl(unittest.TestCase):
 
 def run_step4_tests():
     """Run all Step 4 integration tests."""
-    print("🧪 Starting Step 4: Staged Arm Control & Complete Integration Tests")
-    print("=" * 70)
+    # print("🧪 Starting Step 4: Staged Arm Control & Complete Integration Tests")
+    # print("=" * 70)
     
     # Create test suite
     loader = unittest.TestLoader()
@@ -275,24 +275,24 @@ def run_step4_tests():
     
     # Summary
     if result.wasSuccessful():
-        print("\n" + "=" * 70)
-        print("🎉 Step 4 COMPLETE: All staged arm control tests passed!")
-        print("✅ Staged arm control: pick → MI detection → drop")
-        print("✅ Complete BCI flow: P300 selection → MI staged control")
-        print("✅ Error handling and performance validated")
-        print("✅ End-to-end MI integration project COMPLETE!")
-        print("\n" + "🏁" * 20)
-        print("🎯 FINAL ACHIEVEMENT: MI integration matches P300 robustness")
-        print("🎯 BCI flow: EEG → BCIManager → App → MIManager → PageMove")
-        print("🎯 Staged control: 2 MI detections for complete arm sequence")
-        print("🎯 No more duplicate processing or polling conflicts")
-        print("🏁" * 20)
+        # print("\n" + "=" * 70)
+        # print("🎉 Step 4 COMPLETE: All staged arm control tests passed!")
+        # print("✅ Staged arm control: pick → MI detection → drop")
+        # print("✅ Complete BCI flow: P300 selection → MI staged control")
+        # print("✅ Error handling and performance validated")
+        # print("✅ End-to-end MI integration project COMPLETE!")
+        # print("\n" + "🏁" * 20)
+        # print("🎯 FINAL ACHIEVEMENT: MI integration matches P300 robustness")
+        # print("🎯 BCI flow: EEG → BCIManager → App → MIManager → PageMove")
+        # print("🎯 Staged control: 2 MI detections for complete arm sequence")
+        # print("🎯 No more duplicate processing or polling conflicts")
+        # print("🏁" * 20)
         return True
     else:
-        print("\n" + "=" * 70)
-        print("❌ Step 4 FAILED: Some tests failed")
-        print(f"Failures: {len(result.failures)}")
-        print(f"Errors: {len(result.errors)}")
+        # print("\n" + "=" * 70)
+        # print("❌ Step 4 FAILED: Some tests failed")
+        # print(f"Failures: {len(result.failures)}")
+        # print(f"Errors: {len(result.errors)}")
         return False
 
 if __name__ == '__main__':

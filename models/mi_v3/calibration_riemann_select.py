@@ -168,7 +168,7 @@ def run_calib_selection(args):
 
         n_test = len(y_test_full)
         if n_test < 4:
-            print(f"Skipping test run {test_run}: too few trials ({n_test})")
+            # print(f"Skipping test run {test_run}: too few trials ({n_test})")
             continue
 
         for s in args.calib_sizes:
@@ -230,14 +230,14 @@ def run_calib_selection(args):
     with open(out_file, 'w') as f:
         json.dump({'summary': summary, 'raw': results}, f, indent=2)
 
-    print('\nCalibration selection summary:')
+    # print('\nCalibration selection summary:')
     for s, v in summary.items():
         if v is None:
-            print(f'  {s}: no results')
+            # print(f'  {s}: no results')
         else:
-            print(f"  {s}: f1={v['f1_mean']:.3f} ± {v['f1_std']:.3f} (n={v['n']})")
+            # print(f"  {s}: f1={v['f1_mean']:.3f} ± {v['f1_std']:.3f} (n={v['n']})")
 
-    print(f"Results saved to: {out_file}")
+    # print(f"Results saved to: {out_file}")
 
 
 if __name__ == '__main__':

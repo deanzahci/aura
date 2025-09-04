@@ -48,18 +48,18 @@ class TestStep2AppIntegration(unittest.TestCase):
         """Test that MIManager is in detection_queue mode after App integration."""
         # Should be in detection_queue mode (not polling)
         self.assertEqual(self.mock_app.mi.get_mode(), 'queue')
-        print("✅ App.mi.get_mode() == 'queue' (detection_queue mode)")
+        # print("✅ App.mi.get_mode() == 'queue' (detection_queue mode)")
         
         # Should have a detection_queue
         self.assertIsNotNone(self.mock_app.mi.detection_queue)
-        print("✅ App.mi.detection_queue is not None")
+        # print("✅ App.mi.detection_queue is not None")
         
         # Should not be in polling mode (if attribute exists)
         if hasattr(self.mock_app.mi, 'is_running'):
             self.assertFalse(self.mock_app.mi.is_running)
-            print("✅ App.mi.is_running == False (not polling)")
+            # print("✅ App.mi.is_running == False (not polling)")
         else:
-            print("✅ App.mi.is_running attribute not found (queue mode only)")
+            # print("✅ App.mi.is_running attribute not found (queue mode only)")
 
     def test_handle_bci_result_mi_integration(self):
         """Test that _handle_bci_result properly forwards MI results to detection_queue."""
@@ -92,8 +92,8 @@ class TestStep2AppIntegration(unittest.TestCase):
         self.assertIn('timestamp', queued_msg)
         self.assertEqual(queued_msg['type'], 'prediction')
         
-        print("✅ MI BCI result properly forwarded to MIManager.detection_queue")
-        print(f"✅ Queued message: {queued_msg}")
+        # print("✅ MI BCI result properly forwarded to MIManager.detection_queue")
+        # print(f"✅ Queued message: {queued_msg}")
 
     def test_handle_bci_result_p300_passthrough(self):
         """Test that P300 results are still handled correctly (passthrough test)."""
@@ -116,7 +116,7 @@ class TestStep2AppIntegration(unittest.TestCase):
         
         # P300 results should go to P300Manager, not MIManager
         self.assertTrue(self.mi_detection_queue.empty(), "MI queue should remain empty for P300 results")
-        print("✅ P300 BCI result correctly bypassed MIManager.detection_queue")
+        # print("✅ P300 BCI result correctly bypassed MIManager.detection_queue")
 
     def test_handle_bci_result_status_messages(self):
         """Test that status messages are properly ignored."""
@@ -132,7 +132,7 @@ class TestStep2AppIntegration(unittest.TestCase):
         
         # Status messages should not affect the detection queue
         self.assertTrue(self.mi_detection_queue.empty(), "Status messages should not be queued")
-        print("✅ Status messages properly ignored by BCI result handler")
+        # print("✅ Status messages properly ignored by BCI result handler")
 
     def test_missing_detection_queue_error_handling(self):
         """Test error handling when detection_queue is not available."""
@@ -152,7 +152,7 @@ class TestStep2AppIntegration(unittest.TestCase):
         # This should not raise an exception, but should log an error
         try:
             self.mock_app._handle_bci_result(mi_result)
-            print("✅ Missing detection_queue handled gracefully without exception")
+            # print("✅ Missing detection_queue handled gracefully without exception")
         except Exception as e:
             self.fail(f"_handle_bci_result should handle missing detection_queue gracefully, but raised: {e}")
 
@@ -173,15 +173,15 @@ class TestStep2AppIntegration(unittest.TestCase):
         # Check is_running if attribute exists
         if hasattr(mi, 'is_running'):
             self.assertFalse(mi.is_running)
-            print("✅ Main script properly initializes MIManager with queue mode (detection_queue), not running")
+            # print("✅ Main script properly initializes MIManager with queue mode (detection_queue), not running")
         else:
-            print("✅ Main script properly initializes MIManager with queue mode (detection_queue)")
+            # print("✅ Main script properly initializes MIManager with queue mode (detection_queue)")
 
 
 def run_step2_tests():
     """Run all Step 2 integration tests."""
-    print("🧪 Starting Step 2: App Integration Tests")
-    print("=" * 60)
+    # print("🧪 Starting Step 2: App Integration Tests")
+    # print("=" * 60)
     
     # Create test suite
     loader = unittest.TestLoader()
@@ -193,17 +193,17 @@ def run_step2_tests():
     
     # Summary
     if result.wasSuccessful():
-        print("\n" + "=" * 60)
-        print("🎉 Step 2 COMPLETE: All App integration tests passed!")
-        print("✅ MIManager properly integrated with App-level BCI result handling")
-        print("✅ MI BCI results flow correctly: BCIManager → App → MIManager.detection_queue")
-        print("✅ Ready for Step 3: PageMove simplification")
+        # print("\n" + "=" * 60)
+        # print("🎉 Step 2 COMPLETE: All App integration tests passed!")
+        # print("✅ MIManager properly integrated with App-level BCI result handling")
+        # print("✅ MI BCI results flow correctly: BCIManager → App → MIManager.detection_queue")
+        # print("✅ Ready for Step 3: PageMove simplification")
         return True
     else:
-        print("\n" + "=" * 60)
-        print("❌ Step 2 FAILED: Some tests failed")
-        print(f"Failures: {len(result.failures)}")
-        print(f"Errors: {len(result.errors)}")
+        # print("\n" + "=" * 60)
+        # print("❌ Step 2 FAILED: Some tests failed")
+        # print(f"Failures: {len(result.failures)}")
+        # print(f"Errors: {len(result.errors)}")
         return False
 
 if __name__ == '__main__':

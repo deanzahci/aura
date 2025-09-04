@@ -15,7 +15,7 @@ from app.ml_manager import MIManager
 
 def test_mi_threshold_with_real_data():
     """Test MI detection with real log data."""
-    print("=== Testing MI Threshold with Real Log Data ===")
+    # print("=== Testing MI Threshold with Real Log Data ===")
     
     # Test data from actual logs
     real_log_data = [
@@ -29,7 +29,7 @@ def test_mi_threshold_with_real_data():
     thresholds = [0.01, 0.05, 0.1, 0.2]
     
     for threshold in thresholds:
-        print(f"\n--- Testing with threshold = {threshold} ---")
+        # print(f"\n--- Testing with threshold = {threshold} ---")
         
         # Create MI manager
         mi_manager = MIManager(threshold=threshold)
@@ -43,7 +43,7 @@ def test_mi_threshold_with_real_data():
         
         # Test each data point
         for i, data in enumerate(real_log_data):
-            print(f"\nTest {i+1}: {data}")
+            # print(f"\nTest {i+1}: {data}")
             
             # Put data in queue
             detection_queue.put(data)
@@ -54,22 +54,22 @@ def test_mi_threshold_with_real_data():
             # Check result
             result = mi_manager.pop()
             if result:
-                print(f"  Result: detected={result['detected']}, confidence={result['confidence']}")
+                # print(f"  Result: detected={result['detected']}, confidence={result['confidence']}")
             else:
-                print(f"  Result: No detection recorded")
+                # print(f"  Result: No detection recorded")
         
         # Stop manager
         mi_manager.stop(wait=True)
-        print(f"Threshold {threshold} test completed")
+        # print(f"Threshold {threshold} test completed")
 
 def test_mi_callback_detection():
     """Test MI detection with callback."""
-    print("\n=== Testing MI Detection with Callback ===")
+    # print("\n=== Testing MI Detection with Callback ===")
     
     detections = []
     
     def on_detection(detected, confidence, timestamp):
-        print(f"  🎯 CALLBACK: MI detected={detected}, confidence={confidence:.3f}")
+        # print(f"  🎯 CALLBACK: MI detected={detected}, confidence={confidence:.3f}")
         detections.append((detected, confidence, timestamp))
     
     # Create MI manager with very low threshold
@@ -88,18 +88,18 @@ def test_mi_callback_detection():
     ]
     
     for i, case in enumerate(test_cases):
-        print(f"\nCallback Test {i+1}: {case}")
+        # print(f"\nCallback Test {i+1}: {case}")
         detection_queue.put(case)
         time.sleep(0.2)  # Give time for processing
     
-    print(f"\nTotal callbacks received: {len(detections)}")
+    # print(f"\nTotal callbacks received: {len(detections)}")
     for i, (detected, conf, ts) in enumerate(detections):
-        print(f"  Detection {i+1}: detected={detected}, confidence={conf:.3f}")
+        # print(f"  Detection {i+1}: detected={detected}, confidence={conf:.3f}")
     
     mi_manager.stop(wait=True)
-    print("Callback test completed")
+    # print("Callback test completed")
 
 if __name__ == "__main__":
     test_mi_threshold_with_real_data()
     test_mi_callback_detection()
-    print("\n✅ All MI threshold tests completed")
+    # print("\n✅ All MI threshold tests completed")

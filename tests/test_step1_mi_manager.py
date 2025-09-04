@@ -16,7 +16,7 @@ sys.path.append('/Users/koichi/Projects/aura')
 from app.ml_manager import MIManager
 
 # Set up logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+# logging.basicConfig(level=# logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 class TestMIManagerDetectionQueue:
     """Test suite for MIManager detection_queue functionality."""
@@ -30,7 +30,7 @@ class TestMIManagerDetectionQueue:
         result = f"{status}: {test_name}"
         if message:
             result += f" - {message}"
-        print(result)
+        # print(result)
         self.test_results.append((test_name, success, message))
     
     def test_mode_switching(self):
@@ -67,7 +67,7 @@ class TestMIManagerDetectionQueue:
             
             def detection_callback(detected, confidence, timestamp):
                 detections.append((detected, confidence, timestamp))
-                print(f"🎯 Test Detection Callback: detected={detected}, conf={confidence:.3f}")
+                # print(f"🎯 Test Detection Callback: detected={detected}, conf={confidence:.3f}")
             
             mi_manager = MIManager(threshold=0.7)
             mi_manager.attach_detection_queue(test_queue, result_callback=detection_callback)
@@ -228,8 +228,8 @@ class TestMIManagerDetectionQueue:
     
     def run_all_tests(self):
         """Run all Step 1 tests."""
-        print("🧪 Starting Step 1 Tests: MIManager Detection Queue Functionality...")
-        print("=" * 70)
+        # print("🧪 Starting Step 1 Tests: MIManager Detection Queue Functionality...")
+        # print("=" * 70)
         
         tests = [
             self.test_mode_switching,
@@ -247,16 +247,16 @@ class TestMIManagerDetectionQueue:
                 if test():
                     passed += 1
             except Exception as e:
-                print(f"❌ Test {test.__name__} crashed: {e}")
+                # print(f"❌ Test {test.__name__} crashed: {e}")
         
-        print("=" * 70)
-        print(f"🏁 Step 1 Test Summary: {passed}/{total} tests passed")
+        # print("=" * 70)
+        # print(f"🏁 Step 1 Test Summary: {passed}/{total} tests passed")
         
         if passed == total:
-            print("✅ Step 1 Complete! MIManager detection_queue functionality working correctly.")
+            # print("✅ Step 1 Complete! MIManager detection_queue functionality working correctly.")
             return True
         else:
-            print("⚠️  Step 1 has issues. Please review the results above.")
+            # print("⚠️  Step 1 has issues. Please review the results above.")
             return False
 
 if __name__ == "__main__":

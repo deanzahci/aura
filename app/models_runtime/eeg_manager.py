@@ -14,7 +14,7 @@ except Exception:
         EEGDataAcquisition = acquire_eeg.EEGDataAcquisition  # type: ignore
         EEG_ACQUISITION_AVAILABLE = True
     except Exception:
-        logging.warning("Could not import EEGDataAcquisition")
+        # logging.warning("Could not import EEGDataAcquisition")
         EEG_ACQUISITION_AVAILABLE = False
 
 class EEGDataManager:
@@ -35,7 +35,7 @@ class EEGDataManager:
         self.latest_epoch = None
         self.is_running = False
         self.max_epoch_age = 5.0
-        logging.info("EEGDataManager initialized")
+        # logging.info("EEGDataManager initialized")
 
     def start_eeg_acquisition(self):
         from ..eeg_process_wrapper import run_eeg_acquisition_process
@@ -48,10 +48,10 @@ class EEGDataManager:
             )
             self.eeg_process.start()
             self.is_running = True
-            logging.info("EEG acquisition process started successfully")
+            # logging.info("EEG acquisition process started successfully")
             return True
         except Exception as e:
-            logging.error(f"Failed to start EEG acquisition: {e}")
+            # logging.error(f"Failed to start EEG acquisition: {e}")
             return False
 
     def get_latest_data(self):
@@ -125,7 +125,7 @@ class EEGDataManager:
         return eeg
 
     def stop_eeg_acquisition(self):
-        logging.info("Stopping EEG data acquisition...")
+        # logging.info("Stopping EEG data acquisition...")
         self.is_running = False
         if self.eeg_input_queue:
             try:
@@ -137,7 +137,7 @@ class EEGDataManager:
             if self.eeg_process.is_alive():
                 self.eeg_process.terminate()
                 self.eeg_process.join()
-        logging.info("EEG data acquisition stopped")
+        # logging.info("EEG data acquisition stopped")
 
     def get_status(self):
         age = None

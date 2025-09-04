@@ -52,15 +52,15 @@ def getAngs(target_position, isMaster=False):
         # Ensure angles are within valid ranges
         angs = [int(angs[2]), int(angs[3]), int(angs[4]), int(angs[1]), 90]
         
-        #print(f"Negative X detected. Original: {original_position}, Transformed: {target_position}")
-        #print(f"Transformed Angles: {angs}")
+        ## print(f"Negative X detected. Original: {original_position}, Transformed: {target_position}")
+        ## print(f"Transformed Angles: {angs}")
         
     else:
         # Normal case - positive X
         ik = chain.inverse_kinematics(target_position, target_orientation = [0, 0, 1], orientation_mode="Z")
         angs = list(map(lambda r:math.degrees(r),ik.tolist()))
         angs = [int(angs[2]), int(angs[3]), int(angs[4]), int(angs[1]), 90]
-        #print("Angles: ", angs)
+        ## print("Angles: ", angs)
     
     if(isMaster):
         forwardKinematics(original_position, ik)
@@ -70,8 +70,8 @@ def forwardKinematics(target_position, ik):
     #Allows for double checking of Arm Values and matplot visualization
     global ax
     computed_position = chain.forward_kinematics(ik)
-    #print("Computed position: %s, original position : %s" % (computed_position[:3, 3], target_position))
-    #print("Joint angles (deg):", [round(math.degrees(a), 2) for a in ik])
+    ## print("Computed position: %s, original position : %s" % (computed_position[:3, 3], target_position))
+    ## print("Joint angles (deg):", [round(math.degrees(a), 2) for a in ik])
     ax.clear()  # Clear previous frame
     chain.plot(ik, ax, target=target_position)
     ax.set_xlim(-0.5, 0.5)

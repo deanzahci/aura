@@ -153,7 +153,7 @@ def cli():
             preds = deploy.predict_from_features(fullX)
         else:
             raise
-    print("preds:\n", preds[:20])
+    # print("preds:\n", preds[:20])
 
 
 if __name__ == '__main__':

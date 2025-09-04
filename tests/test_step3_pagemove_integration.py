@@ -46,13 +46,13 @@ class TestStep3PageMoveIntegration(unittest.TestCase):
         """Test that MIManager has the new set_detection_callback method."""
         # Should have the method
         self.assertTrue(hasattr(self.mi, 'set_detection_callback'))
-        print("✅ MIManager.set_detection_callback() method exists")
+        # print("✅ MIManager.set_detection_callback() method exists")
         
         # Should work when in queue mode
         callback = Mock()
         self.mi.set_detection_callback(callback)
         self.assertEqual(self.mi._detection_callback, callback)
-        print("✅ set_detection_callback() works in queue mode")
+        # print("✅ set_detection_callback() works in queue mode")
 
     def test_mi_manager_callback_rejected_in_polling_mode(self):
         """Test that set_detection_callback is rejected in polling mode."""
@@ -65,7 +65,7 @@ class TestStep3PageMoveIntegration(unittest.TestCase):
         
         # Callback should not be set
         self.assertNotEqual(self.mi._detection_callback, callback)
-        print("✅ set_detection_callback() rejected in polling mode")
+        # print("✅ set_detection_callback() rejected in polling mode")
 
     def test_page_move_setup_detection_callback(self):
         """Test PageMove _setup_mi_detection_callback method functionality."""
@@ -84,8 +84,8 @@ class TestStep3PageMoveIntegration(unittest.TestCase):
         # Should have set detection callback on MIManager
         self.assertIsNotNone(self.mi._detection_callback)
         self.assertEqual(self.mi._detection_callback, mock_callback)
-        print("✅ MIManager.set_detection_callback() works correctly")
-        print("✅ PageMove integration pattern validated")
+        # print("✅ MIManager.set_detection_callback() works correctly")
+        # print("✅ PageMove integration pattern validated")
 
     def test_detection_queue_flow_integration(self):
         """Test complete detection queue flow from BCI result to MIManager."""
@@ -106,7 +106,7 @@ class TestStep3PageMoveIntegration(unittest.TestCase):
         
         # Verify the detection was processed
         # (Detection callback should have been called, but we can't easily test that without more complex mocking)
-        print("✅ MI detection queue flow integration test completed")
+        # print("✅ MI detection queue flow integration test completed")
 
     def test_page_move_no_longer_uses_polling(self):
         """Test that MIManager stays in queue mode and doesn't switch to polling."""
@@ -121,8 +121,8 @@ class TestStep3PageMoveIntegration(unittest.TestCase):
         
         # Should still be in queue mode
         self.assertEqual(self.mi.get_mode(), 'queue')
-        print("✅ MIManager stays in queue mode when setting detection callback")
-        print("✅ No accidental switch to polling mode")
+        # print("✅ MIManager stays in queue mode when setting detection callback")
+        # print("✅ No accidental switch to polling mode")
 
     def test_app_mi_manager_initialization(self):
         """Test that App properly initializes MIManager with queue processing."""
@@ -138,7 +138,7 @@ class TestStep3PageMoveIntegration(unittest.TestCase):
         # Should have detection_queue
         self.assertIsNotNone(self.mi.detection_queue)
         
-        print("✅ App properly initializes MIManager with active queue processing")
+        # print("✅ App properly initializes MIManager with active queue processing")
 
     def tearDown(self):
         """Clean up after tests."""
@@ -148,8 +148,8 @@ class TestStep3PageMoveIntegration(unittest.TestCase):
 
 def run_step3_tests():
     """Run all Step 3 integration tests."""
-    print("🧪 Starting Step 3: PageMove Integration Tests")
-    print("=" * 60)
+    # print("🧪 Starting Step 3: PageMove Integration Tests")
+    # print("=" * 60)
     
     # Create test suite
     loader = unittest.TestLoader()
@@ -161,19 +161,19 @@ def run_step3_tests():
     
     # Summary
     if result.wasSuccessful():
-        print("\n" + "=" * 60)
-        print("🎉 Step 3 COMPLETE: All PageMove integration tests passed!")
-        print("✅ PageMove no longer uses polling mode")
-        print("✅ PageMove properly integrates with App-level MIManager detection_queue")
-        print("✅ Complete BCI flow: EEG → BCIManager → App → MIManager.detection_queue → PageMove")
-        print("✅ MI processing duplication eliminated")
-        print("🏁 MI integration project COMPLETE!")
+        # print("\n" + "=" * 60)
+        # print("🎉 Step 3 COMPLETE: All PageMove integration tests passed!")
+        # print("✅ PageMove no longer uses polling mode")
+        # print("✅ PageMove properly integrates with App-level MIManager detection_queue")
+        # print("✅ Complete BCI flow: EEG → BCIManager → App → MIManager.detection_queue → PageMove")
+        # print("✅ MI processing duplication eliminated")
+        # print("🏁 MI integration project COMPLETE!")
         return True
     else:
-        print("\n" + "=" * 60)
-        print("❌ Step 3 FAILED: Some tests failed")
-        print(f"Failures: {len(result.failures)}")
-        print(f"Errors: {len(result.errors)}")
+        # print("\n" + "=" * 60)
+        # print("❌ Step 3 FAILED: Some tests failed")
+        # print(f"Failures: {len(result.failures)}")
+        # print(f"Errors: {len(result.errors)}")
         return False
 
 if __name__ == '__main__':

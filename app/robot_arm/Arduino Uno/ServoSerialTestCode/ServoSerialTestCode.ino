@@ -77,9 +77,9 @@ void loop() {
 
     // Echo the received integers back over serial (space-separated)
     for (int i = 0; i < 6; i++) {
-      Serial.print(values[i]);
+      Serial.# print(values[i]);
       if (i < 5) {
-        Serial.print(" ");
+        Serial.# print(" ");
       }
     }
     Serial.println(); // End the message with a newline
@@ -102,13 +102,13 @@ void loop() {
       servo5.write(values[4]);
       servo6.write(values[5]);
       /*
-      Serial.print("Servo 1 set to: ");
+      Serial.# print("Servo 1 set to: ");
       Serial.println(values[0]);
-      Serial.print("Servo 2 set to: ");
+      Serial.# print("Servo 2 set to: ");
       Serial.println(values[1]);
-      Serial.print("Servo 3 set to: ");
+      Serial.# print("Servo 3 set to: ");
       Serial.println(values[2]);
-      Serial.print("Servo 4 set to: ");
+      Serial.# print("Servo 4 set to: ");
       Serial.println(values[3]);
       */
     }

@@ -89,7 +89,7 @@ def main():
     if os.path.exists(fX) and os.path.exists(fy):
         X = joblib.load(fX)
         y = joblib.load(fy)
-        print("[Cache HIT] features & labels loaded.")
+        # print("[Cache HIT] features & labels loaded.")
     else:
         # Build epochs from raw
         X_epochs, y, run_ids = build_epochs(
@@ -117,7 +117,7 @@ def main():
         v_th = np.percentile(vars_, 95.0)
         keep = (amps <= a_th) & (vars_ <= v_th)
         kept = int(keep.sum())
-        print(f"[Artifacts] kept {kept}/{len(X_epochs)} epochs (amp<= {a_th:.2f}, var<= {v_th:.2f})")
+        # print(f"[Artifacts] kept {kept}/{len(X_epochs)} epochs (amp<= {a_th:.2f}, var<= {v_th:.2f})")
         X_epochs = X_epochs[keep]
         y = y[keep]
         # Extract features
@@ -126,7 +126,7 @@ def main():
         joblib.dump(X, fX)
         joblib.dump(y, fy)
         joblib.dump(run_ids, os.path.join(effective_cache_dir, "run_ids.joblib"))
-        print("[Cache SAVE] features & labels saved.")
+        # print("[Cache SAVE] features & labels saved.")
 
     if args.cv == "loso":
         # Perform leave-one-run-out CV using run_ids
@@ -188,7 +188,7 @@ def main():
                 te_mask = run_ids_all == test_run
                 if te_mask.sum() == 0 or tr_mask.sum() == 0:
                     continue
-                print(f"[LOSO] Test run {int(test_run)}: te={int(te_mask.sum())}, tr={int(tr_mask.sum())}")
+                # print(f"[LOSO] Test run {int(test_run)}: te={int(te_mask.sum())}, tr={int(tr_mask.sum())}")
 
                 if args.use_csp:
                     W, _ = compute_csp_filters(X_epochs_all[tr_mask], y_all[tr_mask], n_components=args.csp_components)
@@ -259,14 +259,14 @@ def main():
                 })
 
             mean_metrics = {k: float(np.mean([fm[k] for fm in fold_metrics])) for k in ["accuracy", "precision", "recall", "f1"]}
-            print(f"\nLOSO (fixed_len={flen}) per-run metrics:")
+            # print(f"\nLOSO (fixed_len={flen}) per-run metrics:")
             for fm in fold_metrics:
-                print(f"  run {fm['run']}: acc={fm['accuracy']:.3f} f1={fm['f1']:.3f}")
-            print("Mean:", mean_metrics)
+                # print(f"  run {fm['run']}: acc={fm['accuracy']:.3f} f1={fm['f1']:.3f}")
+            # print("Mean:", mean_metrics)
             if best_overall is None or mean_metrics["f1"] > best_overall["mean"]["f1"]:
                 best_overall = {"fixed_len": flen, "folds": fold_metrics, "mean": mean_metrics}
 
-        print("\nBest over sweep:", best_overall)
+        # print("\nBest over sweep:", best_overall)
         joblib.dump(best_overall, os.path.join(effective_cache_dir, "loso_metrics.joblib"))
         return
     else:
@@ -302,9 +302,9 @@ def main():
                 try:
                     wpath = os.path.join(effective_cache_dir, 'csp_W.joblib')
                     joblib.dump(W, wpath)
-                    print(f"Saved CSP weights to {wpath}")
+                    # print(f"Saved CSP weights to {wpath}")
                 except Exception:
-                    print('Warning: failed to save CSP weights to cache')
+                    # print('Warning: failed to save CSP weights to cache')
         # Safety: ensure names length matches X feature dimension
         if len(names) < X.shape[1]:
             names = names + [f"f{i}" for i in range(len(names), X.shape[1])]
@@ -334,7 +334,7 @@ def main():
     trained = []
 
     for name, clf in clfs.items():
-        print(f"Training {name}...")
+        # print(f"Training {name}...")
         if name in grids:
             grid = GridSearchCV(clf, grids[name], cv=3, n_jobs=-1)
             grid.fit(X_train, y_train)
@@ -349,7 +349,7 @@ def main():
         f1 = f1_score(y_test, y_pred)
         metrics = {"accuracy": acc, "precision": prec, "recall": rec, "f1": f1}
         trained.append((name, model))
-        print(f"  => acc={acc:.3f} f1={f1:.3f}")
+        # print(f"  => acc={acc:.3f} f1={f1:.3f}")
 
         if f1 > best_f1:
             best_f1 = f1
@@ -379,16 +379,16 @@ def main():
             best_metrics = {"accuracy": acc, "precision": precision_score(y_test, y_pred),
                             "recall": recall_score(y_test, y_pred), "f1": f1}
 
-    print("\nBest model:", best_name)
-    print("Metrics:", best_metrics)
-    print("\nClassification report:\n", classification_report(y_test, best_model.predict(X_test)))
+    # print("\nBest model:", best_name)
+    # print("Metrics:", best_metrics)
+    # print("\nClassification report:\n", classification_report(y_test, best_model.predict(X_test)))
 
     # Cache artifacts
     joblib.dump(best_model, fmodel)
     joblib.dump(best_metrics, fmetrics)
     joblib.dump(scaler, fscaler)
     joblib.dump(sel_names, fselected)
-    print(f"Saved model and artifacts to {effective_cache_dir}")
+    # print(f"Saved model and artifacts to {effective_cache_dir}")
 
     # Write a manifest.json so deployers can deterministically load features
     try:
@@ -405,9 +405,9 @@ def main():
         }
         with open(os.path.join(effective_cache_dir, 'manifest.json'), 'w') as mf:
             json.dump(manifest, mf, indent=2)
-        print(f'Wrote manifest to {os.path.join(effective_cache_dir, "manifest.json")}')
+        # print(f'Wrote manifest to {os.path.join(effective_cache_dir, "manifest.json")}')
     except Exception:
-        print('Warning: failed to write manifest.json')
+        # print('Warning: failed to write manifest.json')
 
     # Write a small summary log like mi_v1
     logs_dir = os.path.join(os.path.dirname(args.cache_dir), "logs")

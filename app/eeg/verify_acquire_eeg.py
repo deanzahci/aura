@@ -57,36 +57,36 @@ def main() -> int:
                 continue
 
             if not isinstance(msg, dict):
-                print(f"[verify] unexpected message: {msg}")
+                # print(f"[verify] unexpected message: {msg}")
                 continue
 
             mtype = msg.get('type')
             if mtype == 'status':
                 status = msg.get('status')
                 data = msg.get('data')
-                print(f"[child status] {status} - {data}")
+                # print(f"[child status] {status} - {data}")
                 if status == 'acquisition_started':
                     acquisition_started = True
                 if status == 'failed':
-                    print("[verify] child reported acquisition failure", file=sys.stderr)
+                    # print("[verify] child reported acquisition failure", file=sys.stderr)
                     return 2
             elif mtype == 'epoch':
                 epochs_received += 1
                 epoch = msg.get('epoch')
                 channels = epoch.get('channels') if isinstance(epoch, dict) else None
                 sample_count = epoch.get('sample_count') if isinstance(epoch, dict) else None
-                print(f"[verify] received epoch #{epochs_received}: samples={sample_count} channels={channels}")
+                # print(f"[verify] received epoch #{epochs_received}: samples={sample_count} channels={channels}")
                 if epochs_received >= args.epochs and acquisition_started:
-                    print("[verify] success: required epochs received")
+                    # print("[verify] success: required epochs received")
                     return 0
             else:
-                print(f"[child message] {msg}")
+                # print(f"[child message] {msg}")
 
         # timeout
         if not acquisition_started:
-            print("[verify] timeout waiting for acquisition to start", file=sys.stderr)
+            # print("[verify] timeout waiting for acquisition to start", file=sys.stderr)
         else:
-            print(f"[verify] timeout: received {epochs_received}/{args.epochs} epochs", file=sys.stderr)
+            # print(f"[verify] timeout: received {epochs_received}/{args.epochs} epochs", file=sys.stderr)
         return 1
 
     finally:

@@ -189,13 +189,13 @@ def main():
 
     trials_sha1 = hashlib.sha1(",".join(map(str, trials)).encode("utf-8")).hexdigest()
 
-    print("=" * 70)
-    print(f"Session {session_id} | Trials per class: {n_each} (total {total})")
-    print(f"Durations: Fix {args.fix}s | Cue {args.cue}s | Window {args.mi}s | ITI {args.rest_base}+U(0,{args.rest_jitter})s")
-    print(f"Flow per trial: FIXATION -> CUE(MI_GRASP[{args.hand}]/REST) -> EXECUTE({args.mi}s) -> ITI | Block {args.block_size} (break {args.break_sec}s)")
-    print("Align EEG stream timestamps to UNIX clock if collected in a separate process.")
-    print("Ctrl+C to stop.")
-    print("=" * 70)
+    # print("=" * 70)
+    # print(f"Session {session_id} | Trials per class: {n_each} (total {total})")
+    # print(f"Durations: Fix {args.fix}s | Cue {args.cue}s | Window {args.mi}s | ITI {args.rest_base}+U(0,{args.rest_jitter})s")
+    # print(f"Flow per trial: FIXATION -> CUE(MI_GRASP[{args.hand}]/REST) -> EXECUTE({args.mi}s) -> ITI | Block {args.block_size} (break {args.break_sec}s)")
+    # print("Align EEG stream timestamps to UNIX clock if collected in a separate process.")
+    # print("Ctrl+C to stop.")
+    # print("=" * 70)
 
     # Meta (created before running)
     meta = {
@@ -247,7 +247,7 @@ def main():
                 # ---- FIXATION ----
                 ts_fix_start_unix = now_unix()
                 ts_fix_start_iso  = now_iso(args.tz)
-                print(f"[{i}/{total}] Block {block_idx} | FIXATION (+)")
+                # print(f"[{i}/{total}] Block {block_idx} | FIXATION (+)")
                 next_t += args.fix
                 sleep_until(next_t, args.dry_run)
 
@@ -255,7 +255,7 @@ def main():
                 ts_cue_onset_unix = now_unix()
                 ts_cue_onset_iso  = now_iso(args.tz)
                 cue_text = "GRASP" if lbl == LABEL_MI else "REST"
-                print(f"CUE: {cue_text}")
+                # print(f"CUE: {cue_text}")
                 next_t += args.cue
                 sleep_until(next_t, args.dry_run)
 
@@ -263,9 +263,9 @@ def main():
                 ts_exec_start_unix = now_unix()
                 ts_exec_start_iso  = now_iso(args.tz)
                 if lbl == LABEL_MI:
-                    print(f"EXECUTE: Imagine GRASP with {args.hand.upper()} hand")
+                    # print(f"EXECUTE: Imagine GRASP with {args.hand.upper()} hand")
                 else:
-                    print("EXECUTE: Keep REST (do nothing)")
+                    # print("EXECUTE: Keep REST (do nothing)")
                 next_t += args.mi
                 sleep_until(next_t, args.dry_run)
                 ts_exec_end_unix = now_unix()
@@ -274,7 +274,7 @@ def main():
                 # ---- ITI ----
                 ts_iti_start_unix = now_unix()
                 ts_iti_start_iso  = now_iso(args.tz)
-                print(f"ITI ~{iti:.1f}s\n")
+                # print(f"ITI ~{iti:.1f}s\n")
                 next_t += iti
                 sleep_until(next_t, args.dry_run)
                 ts_iti_end_unix = now_unix()
@@ -306,7 +306,7 @@ def main():
                 # ---- BLOCK BREAK ----
                 if i % args.block_size == 0 and i != total:
                     block_idx += 1
-                    print(f"--- Short break {args.break_sec:.0f}s ---\n")
+                    # print(f"--- Short break {args.break_sec:.0f}s ---\n")
                     br_start_unix = now_unix()
                     br_start_iso  = now_iso(args.tz)
                     if not args.dry_run:
@@ -326,15 +326,15 @@ def main():
 
     except KeyboardInterrupt:
         meta["stopped_early"] = True
-        print("\nStopped by user.")
+        # print("\nStopped by user.")
 
     # Save meta
     with open(meta_path, "w") as fm:
         json.dump(meta, fm, indent=2)
 
-    print("Saved:", events_path)
-    print("Saved:", meta_path)
-    print("Note: Align EEG stream timestamps to UNIX clock if collected in a separate process.")
+    # print("Saved:", events_path)
+    # print("Saved:", meta_path)
+    # print("Note: Align EEG stream timestamps to UNIX clock if collected in a separate process.")
 
 if __name__ == "__main__":
     main()
