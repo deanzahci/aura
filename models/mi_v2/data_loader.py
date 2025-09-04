@@ -59,7 +59,7 @@ def load_mat_subjects(data_dir: str) -> Dict[str, dict]:
                 right_trials.append(_as_2d(right_trial))
             
             if len(left_trials) == 0 or len(right_trials) == 0:
-                # print(f"[WARN] Skip {sid}: No valid trials found")
+                print(f"[WARN] Skip {sid}: No valid trials found")
                 continue
                 
             subjects[sid] = {
@@ -67,9 +67,9 @@ def load_mat_subjects(data_dir: str) -> Dict[str, dict]:
                 'left': left_trials,
                 'right': right_trials,
             }
-            # print(f"[INFO] Loaded {sid}: {len(left_trials)} left, {len(right_trials)} right trials, {samples_per_trial} samples/trial, {n_channels} channels")
+            print(f"[INFO] Loaded {sid}: {len(left_trials)} left, {len(right_trials)} right trials, {samples_per_trial} samples/trial, {n_channels} channels")
         except Exception as e:
-            # print(f"[WARN] Skip {sid}: {e}")
+            print(f"[WARN] Skip {sid}: {e}")
             import traceback
             traceback.print_exc()
     return subjects

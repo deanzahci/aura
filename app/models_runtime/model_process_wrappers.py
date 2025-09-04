@@ -42,7 +42,7 @@ def run_p300_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, 
 			'timestamp': time.time()
 		})
         
-		# logging.info("P300 model process started and ready")
+		logging.info("P300 model process started and ready")
         
 		# Process commands loop
 		while True:
@@ -79,13 +79,12 @@ def run_p300_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, 
 							'timestamp': p300_response_timestamp     # For backward compatibility
 						}
 						output_queue.put(result)
-						# logging.debug(f"P300 prediction: prob={probability:.3f}, class={pred_class}, p300_ts={p300_response_timestamp:.3f}")
+						logging.debug(f"P300 prediction: prob={probability:.3f}, class={pred_class}, p300_ts={p300_response_timestamp:.3f}")
 					else:
-         pass
-						# logging.warning("P300 received predict command but no EEG data")
+						logging.warning("P300 received predict command but no EEG data")
                 
 				elif command['command'] == 'stop':
-					# logging.info("P300 model stopping")
+					logging.info("P300 model stopping")
 					break
                     
 			except Exception as queue_error:
@@ -93,7 +92,7 @@ def run_p300_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, 
 					# Timeout waiting for command - continue running
 					continue
 				else:
-					# logging.error(f"P300 process error: {queue_error}")
+					logging.error(f"P300 process error: {queue_error}")
 					output_queue.put({
 						'type': 'error',
 						'message': str(queue_error),
@@ -101,7 +100,7 @@ def run_p300_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, 
 					})
         
 	except Exception as e:
-		# logging.error(f"Failed to start P300 model process: {e}")
+		logging.error(f"Failed to start P300 model process: {e}")
 		# Send error status
 		try:
 			output_queue.put({
@@ -144,7 +143,7 @@ def run_mi_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, ou
 			'timestamp': time.time()
 		})
         
-		# logging.info("MI model process started and ready")
+		logging.info("MI model process started and ready")
         
 		# Process commands loop
 		while True:
@@ -168,13 +167,12 @@ def run_mi_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, ou
 							'timestamp': timestamp
 						}
 						output_queue.put(result)
-						# logging.debug(f"MI prediction: {prediction}, confidence: {confidence}")
+						logging.debug(f"MI prediction: {prediction}, confidence: {confidence}")
 					else:
-         pass
-						# logging.warning("MI received predict command but no EEG data")
+						logging.warning("MI received predict command but no EEG data")
                 
 				elif command['command'] == 'stop':
-					# logging.info("MI model stopping")
+					logging.info("MI model stopping")
 					break
                     
 			except Exception as queue_error:
@@ -182,7 +180,7 @@ def run_mi_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, ou
 					# Timeout waiting for command - continue running
 					continue
 				else:
-					# logging.error(f"MI process error: {queue_error}")
+					logging.error(f"MI process error: {queue_error}")
 					output_queue.put({
 						'type': 'error',
 						'message': str(queue_error),
@@ -190,7 +188,7 @@ def run_mi_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, ou
 					})
         
 	except Exception as e:
-		# logging.error(f"Failed to start MI model process: {e}")
+		logging.error(f"Failed to start MI model process: {e}")
 		# Send error status
 		try:
 			output_queue.put({

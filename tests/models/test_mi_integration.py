@@ -17,7 +17,7 @@ from app.models import P300V1RandomForestModel, MIV3LinearDiscriminantAnalysisMo
 
 def test_dual_model_integration():
     """Test both P300 and MI models running simultaneously."""
-    # print("=== Testing Dual Model Integration (P300 + MI) ===")
+    print("=== Testing Dual Model Integration (P300 + MI) ===")
     
     # Create queues for both models
     p300_input_queue = Queue()
@@ -41,21 +41,21 @@ def test_dual_model_integration():
         p300_status = p300_output_queue.get(timeout=5.0)
         mi_status = mi_output_queue.get(timeout=5.0)
         
-        # print(f"P300 Model initialized: {p300_status['model_loaded']}")
-        # print(f"MI Model initialized: {mi_status['model_loaded']}")
+        print(f"P300 Model initialized: {p300_status['model_loaded']}")
+        print(f"MI Model initialized: {mi_status['model_loaded']}")
         
         # Simulate a BCI session with both paradigms
-        # print("\n🧠 Simulating BCI session with both paradigms...")
+        print("\n🧠 Simulating BCI session with both paradigms...")
         
         # Phase 1: P300 speller task
-        # print("\n📝 Phase 1: P300 Speller Task")
-        # print("=" * 30)
+        print("\n📝 Phase 1: P300 Speller Task")
+        print("=" * 30)
         
         target_chars = ['A', 'B', 'C']
         p300_results = []
         
         for i, char in enumerate(target_chars):
-            # print(f"\n🎯 Target character: {char}")
+            print(f"\n🎯 Target character: {char}")
             
             # Send P300 prediction request
             p300_request = {
@@ -73,25 +73,25 @@ def test_dual_model_integration():
             predicted_char = char if p300_result['prediction'] == 1.0 else 'NONE'
             confidence = p300_result['probability']
             
-            # print(f"✉️  P300 Prediction: {predicted_char} "
+            print(f"✉️  P300 Prediction: {predicted_char} "
                   f"(confidence: {confidence:.3f})")
             
             p300_results.append(p300_result)
             time.sleep(0.2)
         
         # Phase 2: Motor Imagery task
-        # print("\n🤖 Phase 2: Motor Imagery Control Task")
-        # print("=" * 35)
+        print("\n🤖 Phase 2: Motor Imagery Control Task")
+        print("=" * 35)
         
         mi_tasks = ['REST', 'MI_GRASP', 'REST', 'MI_GRASP', 'REST']
         mi_results = []
         
         for i, task in enumerate(mi_tasks):
-            # print(f"\n🎯 Task: {task}")
+            print(f"\n🎯 Task: {task}")
             if task == 'MI_GRASP':
-                # print("✋ Imagine grasping with right hand...")
+                print("✋ Imagine grasping with right hand...")
             else:
-                # print("😴 Relax and stay still...")
+                print("😴 Relax and stay still...")
             
             # Send MI prediction request
             mi_request = {
@@ -105,15 +105,15 @@ def test_dual_model_integration():
             mi_input_queue.put(mi_request)
             mi_result = mi_output_queue.get(timeout=5.0)
             
-            # print(f"🧠 MI Prediction: {mi_result['class_name']} "
+            print(f"🧠 MI Prediction: {mi_result['class_name']} "
                   f"(confidence: {mi_result['confidence']:.3f})")
             
             mi_results.append(mi_result)
             time.sleep(0.3)
         
         # Phase 3: Alternating paradigms (rapid switching)
-        # print("\n⚡ Phase 3: Rapid Paradigm Switching")
-        # print("=" * 35)
+        print("\n⚡ Phase 3: Rapid Paradigm Switching")
+        print("=" * 35)
         
         alternating_tasks = [
             ('P300', 'D'),
@@ -126,7 +126,7 @@ def test_dual_model_integration():
         alternating_results = []
         
         for i, (paradigm, task) in enumerate(alternating_tasks):
-            # print(f"\n🔄 Switch to {paradigm}: {task}")
+            print(f"\n🔄 Switch to {paradigm}: {task}")
             
             if paradigm == 'P300':
                 request = {
@@ -139,7 +139,7 @@ def test_dual_model_integration():
                 p300_input_queue.put(request)
                 result = p300_output_queue.get(timeout=5.0)
                 predicted_char = task if result['prediction'] == 1.0 else 'NONE'
-                # print(f"📝 P300: {predicted_char} ({result['probability']:.3f})")
+                print(f"📝 P300: {predicted_char} ({result['probability']:.3f})")
                 
             else:  # MI
                 request = {
@@ -151,40 +151,40 @@ def test_dual_model_integration():
                 }
                 mi_input_queue.put(request)
                 result = mi_output_queue.get(timeout=5.0)
-                # print(f"🤖 MI: {result['class_name']} ({result['confidence']:.3f})")
+                print(f"🤖 MI: {result['class_name']} ({result['confidence']:.3f})")
             
             alternating_results.append((paradigm, result))
             time.sleep(0.2)
         
         # Session Summary
-        # print("\n📊 BCI Session Summary")
-        # print("=" * 25)
+        print("\n📊 BCI Session Summary")
+        print("=" * 25)
         
         p300_accuracy = sum(1 for r in p300_results if r['probability'] > 0.6) / len(p300_results)
         mi_accuracy = sum(1 for r in mi_results if r['confidence'] > 0.6) / len(mi_results)
         
-        # print(f"📝 P300 Speller:")
-        # print(f"   • Total characters: {len(p300_results)}")
-        # print(f"   • Avg probability: {np.mean([r['probability'] for r in p300_results]):.3f}")
-        # print(f"   • High probability rate: {p300_accuracy:.1%}")
+        print(f"📝 P300 Speller:")
+        print(f"   • Total characters: {len(p300_results)}")
+        print(f"   • Avg probability: {np.mean([r['probability'] for r in p300_results]):.3f}")
+        print(f"   • High probability rate: {p300_accuracy:.1%}")
         
-        # print(f"🤖 Motor Imagery:")
-        # print(f"   • Total tasks: {len(mi_results)}")
-        # print(f"   • Avg confidence: {np.mean([r['confidence'] for r in mi_results]):.3f}")
-        # print(f"   • High confidence rate: {mi_accuracy:.1%}")
+        print(f"🤖 Motor Imagery:")
+        print(f"   • Total tasks: {len(mi_results)}")
+        print(f"   • Avg confidence: {np.mean([r['confidence'] for r in mi_results]):.3f}")
+        print(f"   • High confidence rate: {mi_accuracy:.1%}")
         
-        # print(f"⚡ Rapid switching: {len(alternating_results)} transitions completed")
+        print(f"⚡ Rapid switching: {len(alternating_results)} transitions completed")
         
-        # print("✅ Dual model integration test completed successfully!")
+        print("✅ Dual model integration test completed successfully!")
         
     except Exception as e:
-        # print(f"❌ Integration test failed: {e}")
+        print(f"❌ Integration test failed: {e}")
         import traceback
         traceback.print_exc()
         
     finally:
         # Clean shutdown of both processes
-        # print("\n🛑 Shutting down both model processes...")
+        print("\n🛑 Shutting down both model processes...")
         
         p300_input_queue.put({'command': 'stop'})
         mi_input_queue.put({'command': 'stop'})
@@ -200,11 +200,11 @@ def test_dual_model_integration():
             mi_process.terminate()
             mi_process.join()
         
-        # print("✅ All processes shut down successfully")
+        print("✅ All processes shut down successfully")
 
 def test_mi_model_robustness():
     """Test MI model robustness with various edge cases."""
-    # print("=== Testing MI Model Robustness ===")
+    print("=== Testing MI Model Robustness ===")
     
     model = MIV3LinearDiscriminantAnalysisModel()
     
@@ -232,25 +232,25 @@ def test_mi_model_robustness():
         }
     ]
     
-    # print(f"\n🧪 Running {len(test_cases)} robustness tests...")
+    print(f"\n🧪 Running {len(test_cases)} robustness tests...")
     
     for i, test_case in enumerate(test_cases):
-        # print(f"\n--- Test {i+1}: {test_case['name']} ---")
+        print(f"\n--- Test {i+1}: {test_case['name']} ---")
         
         try:
             test_data = test_case['data_gen']()
             confidence, predicted_class = model.predict(test_data)
             class_name = "MI_GRASP" if predicted_class == 1 else "REST"
             
-            # print(f"  Data shape: {test_data.shape}")
-            # print(f"  Data range: [{test_data.min():.2f}, {test_data.max():.2f}]")
-            # print(f"  Prediction: {class_name} (confidence: {confidence:.3f})")
-            # print(f"  Status: ✓ Model handled data successfully")
+            print(f"  Data shape: {test_data.shape}")
+            print(f"  Data range: [{test_data.min():.2f}, {test_data.max():.2f}]")
+            print(f"  Prediction: {class_name} (confidence: {confidence:.3f})")
+            print(f"  Status: ✓ Model handled data successfully")
             
         except Exception as e:
-            # print(f"  Status: ✗ Model failed: {e}")
+            print(f"  Status: ✗ Model failed: {e}")
     
-    # print("\n✓ MI model robustness test completed")
+    print("\n✓ MI model robustness test completed")
 
 def _generate_spike_data(model):
     """Generate EEG data with artifact spikes."""
@@ -262,10 +262,10 @@ def _generate_spike_data(model):
 
 if __name__ == "__main__":
     # Configure logging
-    # logging.basicConfig(level=# logging.WARNING, format='%(asctime)s - %(levelname)s - %(message)s')
+    logging.basicConfig(level=logging.WARNING, format='%(asctime)s - %(levelname)s - %(message)s')
     
-    # print("MIV3LinearDiscriminantAnalysisModel Integration Test Suite")
-    # print("=" * 65)
+    print("MIV3LinearDiscriminantAnalysisModel Integration Test Suite")
+    print("=" * 65)
     
     try:
         # Run integration tests
@@ -273,9 +273,9 @@ if __name__ == "__main__":
         time.sleep(1)  # Brief pause between tests
         test_mi_model_robustness()
         
-        # print("\n🎉 All MI integration tests completed successfully!")
+        print("\n🎉 All MI integration tests completed successfully!")
         
     except Exception as e:
-        # print(f"❌ Integration test suite failed: {e}")
+        print(f"❌ Integration test suite failed: {e}")
         import traceback
         traceback.print_exc()

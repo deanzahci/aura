@@ -79,7 +79,7 @@ def main():
     process = multiprocessing.Process(target=run_eeg_acquisition_process, args=(config, input_q, output_q))
     process.start()
 
-    # print(f"EEG acquisition process started (pid={process.pid}), collecting up to {args.epochs} epochs or {args.timeout}s")
+    print(f"EEG acquisition process started (pid={process.pid}), collecting up to {args.epochs} epochs or {args.timeout}s")
 
     start_time = time.time()
     epochs_collected = 0
@@ -108,13 +108,12 @@ def main():
                 fh.write(json.dumps(record) + '\n')
                 fh.flush()
                 epochs_collected += 1
-                # print(f"Saved epoch #{epochs_collected} id={serial.get('epoch_id')} shape={len(serial.get('data', []))}x{serial.get('channels')}")
+                print(f"Saved epoch #{epochs_collected} id={serial.get('epoch_id')} shape={len(serial.get('data', []))}x{serial.get('channels')}")
             elif mtype == 'status':
                 status = msg.get('status')
-                # print(f"[child status] {status} - {msg.get('data')}")
+                print(f"[child status] {status} - {msg.get('data')}")
             else:
-                pass
-                # print(f"[child message] {msg}")
+                print(f"[child message] {msg}")
 
     # Tell child to stop gracefully
     try:
@@ -125,11 +124,11 @@ def main():
     # Give child a short time to stop
     process.join(timeout=5.0)
     if process.is_alive():
-        # print("Child process did not exit in time; terminating.")
+        print("Child process did not exit in time; terminating.")
         process.terminate()
         process.join(timeout=2.0)
 
-    # print(f"Finished. Collected {epochs_collected} epochs -> {out_path}")
+    print(f"Finished. Collected {epochs_collected} epochs -> {out_path}")
 
 
 if __name__ == '__main__':

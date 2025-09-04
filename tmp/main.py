@@ -121,7 +121,7 @@ class PageMove(ttk.Frame):
         self.rowconfigure(0, weight=1)
         self.rowconfigure(1, weight=1)
 
-        # print(time.time(), "1")
+        print(time.time(), "1")
         text1 = ttk.Label(self, text="Arm is Moving", anchor="center", font=self.conf.Tk.heading_font)
         text1.grid(row=0, column=0, padx=10, pady=10, sticky="ew")
         self.update_idletasks()

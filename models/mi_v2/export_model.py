@@ -54,14 +54,14 @@ def build_classifier(model: str) -> Pipeline:
 
 def export_model(data_dir: str, model_name: str, out_path: str, meta_path: str | None = None,
                  limit_subjects: int | None = None) -> Dict[str, Any]:
-    # print(f"[INFO] Loading subjects from {data_dir} ...")
+    print(f"[INFO] Loading subjects from {data_dir} ...")
     subjects = load_mat_subjects(data_dir)
     if limit_subjects is not None and limit_subjects > 0:
         sel = list(subjects.keys())[:limit_subjects]
         subjects = {k: subjects[k] for k in sel}
-        # print(f"[INFO] Limited to {len(subjects)} subjects")
+        print(f"[INFO] Limited to {len(subjects)} subjects")
 
-    # print("[INFO] Building feature matrix ...")
+    print("[INFO] Building feature matrix ...")
     X_list, y_list, groups, fs_list = split_trials(subjects)
     y = np.asarray(y_list, dtype=int)
 
@@ -75,15 +75,15 @@ def export_model(data_dir: str, model_name: str, out_path: str, meta_path: str |
     n_features = X.shape[1]
     unique_fs = sorted(set(fs_list))
     n_channels = X_list[0].shape[1] if len(X_list) else None
-    # print(f"[INFO] Feature matrix: {X.shape}, unique fs: {unique_fs}, channels: {n_channels}")
+    print(f"[INFO] Feature matrix: {X.shape}, unique fs: {unique_fs}, channels: {n_channels}")
 
-    # print(f"[INFO] Training final {model_name.upper()} pipeline ...")
+    print(f"[INFO] Training final {model_name.upper()} pipeline ...")
     pipe = build_classifier(model_name)
     pipe.fit(X, y)
 
     os.makedirs(os.path.dirname(out_path) or '.', exist_ok=True)
     dump(pipe, out_path)
-    # print(f"[INFO] Saved model to {out_path}")
+    print(f"[INFO] Saved model to {out_path}")
 
     meta = {
         'created_at': datetime.utcnow().isoformat() + 'Z',
@@ -102,7 +102,7 @@ def export_model(data_dir: str, model_name: str, out_path: str, meta_path: str |
         os.makedirs(os.path.dirname(meta_path) or '.', exist_ok=True)
         with open(meta_path, 'w') as f:
             json.dump(meta, f, indent=2)
-        # print(f"[INFO] Saved metadata to {meta_path}")
+        print(f"[INFO] Saved metadata to {meta_path}")
 
     return meta
 

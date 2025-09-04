@@ -18,10 +18,10 @@ class P300Manager:
         self.count = 0
 
         if len(rec_ids) < 1:
-            # logging.error("The number of rectangles are under 1; invalid")
+            logging.error("The number of rectangles are under 1; invalid")
             return
 
-        # print("test")
+        print("test")
     
         while True:
             self.rec_id = self.count % len(self.rec_ids)
@@ -48,7 +48,7 @@ class P300Manager:
         if self.enable_blink:
             self.enable_blink = False
         else:
-            # logging.error("enable_blink is already false, but stop function is called")
+            logging.error("enable_blink is already false, but stop function is called")
             return
 
 class MIManager:

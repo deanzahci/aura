@@ -24,7 +24,7 @@ while True:
             rc.values = armVals.copy()
             rc.updateArm()
 
-    # print(marker4)
+    print(marker4)
     cv2.imshow('Aruco Pose Estimation', frame)
     if cv2.waitKey(1) & 0xFF == ord('q'):
         if hasattr(rc, 'ser') and rc.ser:

@@ -36,7 +36,7 @@ class SSVEPClassifier:
         """
         Train the classifier with cross-validation and hyperparameter optimization.
         """
-        # print(f"Training {self.classifier_type.upper()} classifier...")
+        print(f"Training {self.classifier_type.upper()} classifier...")
         
         # Split data into training and testing sets
         X_train, X_test, y_train, y_test = train_test_split(
@@ -49,11 +49,11 @@ class SSVEPClassifier:
         
         # Perform cross-validation
         cv_scores = cross_val_score(self.classifier, X_train_scaled, y_train, cv=5)
-        # print(f"Cross-validation accuracy: {cv_scores.mean():.3f} (+/- {cv_scores.std() * 2:.3f})")
+        print(f"Cross-validation accuracy: {cv_scores.mean():.3f} (+/- {cv_scores.std() * 2:.3f})")
         
         # Hyperparameter optimization for SVM
         if self.classifier_type == 'svm' and optimize_hyperparams:
-            # print("Optimizing SVM hyperparameters...")
+            print("Optimizing SVM hyperparameters...")
             param_grid = {
                 'C': [0.1, 1, 10, 100],
                 'gamma': ['scale', 'auto', 0.001, 0.01, 0.1]
@@ -62,7 +62,7 @@ class SSVEPClassifier:
                                      param_grid, cv=5, scoring='accuracy')
             grid_search.fit(X_train_scaled, y_train)
             self.classifier = grid_search.best_estimator_
-            # print(f"Best parameters: {grid_search.best_params_}")
+            print(f"Best parameters: {grid_search.best_params_}")
         
         # Train final model
         self.classifier.fit(X_train_scaled, y_train)
@@ -71,9 +71,9 @@ class SSVEPClassifier:
         y_pred = self.classifier.predict(X_test_scaled)
         test_accuracy = accuracy_score(y_test, y_pred)
         
-        # print(f"Test accuracy: {test_accuracy:.3f}")
-        # print("\nClassification Report:")
-        # print(classification_report(y_test, y_pred))
+        print(f"Test accuracy: {test_accuracy:.3f}")
+        print("\nClassification Report:")
+        print(classification_report(y_test, y_pred))
         
         # Confusion matrix
         cm = confusion_matrix(y_test, y_pred)
@@ -120,7 +120,7 @@ class SSVEPClassifier:
         """
         Simulate real-time classification using test data.
         """
-        # print(f"\nSimulating real-time classification for {num_epochs} epochs...")
+        print(f"\nSimulating real-time classification for {num_epochs} epochs...")
         
         # Reset prediction history
         self.prediction_history.clear()
@@ -142,15 +142,15 @@ class SSVEPClassifier:
             total_predictions += 1
             
             # Print results
-            # print(f"Epoch {i+1}: True={true_label}, Predicted={prediction}, "
+            print(f"Epoch {i+1}: True={true_label}, Predicted={prediction}, "
                   f"Confidence={confidence:.3f}, Correct={is_correct}")
             
             # Monitor confidence and suggest adaptations
             if confidence < 0.6:
-                # print(f"  ⚠️  Low confidence ({confidence:.3f}) - consider longer stimulus duration")
+                print(f"  ⚠️  Low confidence ({confidence:.3f}) - consider longer stimulus duration")
         
         real_time_accuracy = correct_predictions / total_predictions
-        # print(f"\nReal-time accuracy: {real_time_accuracy:.3f}")
+        print(f"\nReal-time accuracy: {real_time_accuracy:.3f}")
         return real_time_accuracy
     
     def plot_confusion_matrix(self, cm, accuracy):
@@ -200,57 +200,57 @@ def main():
     """Main function to run SSVEP classification."""
     
     # Load features and labels
-    # print("Loading SSVEP features...")
+    print("Loading SSVEP features...")
     features = np.load('S11_all_features.npy')
     labels = np.load('S11_all_labels.npy')
     
-    # print(f"Feature matrix shape: {features.shape}")
-    # print(f"Labels shape: {labels.shape}")
+    print(f"Feature matrix shape: {features.shape}")
+    print(f"Labels shape: {labels.shape}")
     
     # Train LDA classifier
-    # print("\n" + "="*50)
-    # print("TRAINING LDA CLASSIFIER")
-    # print("="*50)
+    print("\n" + "="*50)
+    print("TRAINING LDA CLASSIFIER")
+    print("="*50)
     lda_classifier = SSVEPClassifier(classifier_type='lda', smoothing_window=3)
     lda_accuracy = lda_classifier.train(features, labels)
     
     # Train SVM classifier
-    # print("\n" + "="*50)
-    # print("TRAINING SVM CLASSIFIER")
-    # print("="*50)
+    print("\n" + "="*50)
+    print("TRAINING SVM CLASSIFIER")
+    print("="*50)
     svm_classifier = SSVEPClassifier(classifier_type='svm', smoothing_window=3)
     svm_accuracy = svm_classifier.train(features, labels)
     
     # Compare results
-    # print("\n" + "="*50)
-    # print("CLASSIFICATION RESULTS COMPARISON")
-    # print("="*50)
-    # print(f"LDA Accuracy: {lda_accuracy:.3f}")
-    # print(f"SVM Accuracy: {svm_accuracy:.3f}")
+    print("\n" + "="*50)
+    print("CLASSIFICATION RESULTS COMPARISON")
+    print("="*50)
+    print(f"LDA Accuracy: {lda_accuracy:.3f}")
+    print(f"SVM Accuracy: {svm_accuracy:.3f}")
     
     # Choose best classifier
     if lda_accuracy > svm_accuracy:
         best_classifier = lda_classifier
-        # print(f"LDA performs better - using LDA for real-time simulation")
+        print(f"LDA performs better - using LDA for real-time simulation")
     else:
         best_classifier = svm_classifier
-        # print(f"SVM performs better - using SVM for real-time simulation")
+        print(f"SVM performs better - using SVM for real-time simulation")
     
     # Real-time simulation
-    # print("\n" + "="*50)
-    # print("REAL-TIME CLASSIFICATION SIMULATION")
-    # print("="*50)
+    print("\n" + "="*50)
+    print("REAL-TIME CLASSIFICATION SIMULATION")
+    print("="*50)
     real_time_accuracy = best_classifier.simulate_real_time(num_epochs=20)
     
     # Plot feature importance (for LDA)
     if best_classifier.classifier_type == 'lda':
-        # print("\nPlotting feature importance...")
+        print("\nPlotting feature importance...")
         best_classifier.plot_feature_importance()
     
-    # print(f"\nFinal Results:")
-    # print(f"Best classifier: {best_classifier.classifier_type.upper()}")
-    # print(f"Test accuracy: {best_classifier.classifier.score(best_classifier.X_test, best_classifier.y_test):.3f}")
-    # print(f"Real-time accuracy: {real_time_accuracy:.3f}")
+    print(f"\nFinal Results:")
+    print(f"Best classifier: {best_classifier.classifier_type.upper()}")
+    print(f"Test accuracy: {best_classifier.classifier.score(best_classifier.X_test, best_classifier.y_test):.3f}")
+    print(f"Real-time accuracy: {real_time_accuracy:.3f}")
 
 if __name__ == "__main__":
     main() 

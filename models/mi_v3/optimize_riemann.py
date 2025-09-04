@@ -159,12 +159,12 @@ def run_riemann_optimization(data_root, runs, fixed_len=2.5, channels=None):
     if channels is None:
         channels = list(range(7))
     
-    # print("Loading data...")
+    print("Loading data...")
     all_epochs = []
     all_labels = []
     
     for run in runs:
-        # print(f"Loading run {run}...")
+        print(f"Loading run {run}...")
         epochs, labels, _ = build_epochs(
             data_root=data_root,
             runs=[run],
@@ -210,11 +210,11 @@ def run_riemann_optimization(data_root, runs, fixed_len=2.5, channels=None):
                 
                 for clf_name, clf in classifiers:
                     current += 1
-                    # print(f"\n[{current}/{total_configs}] Testing {cov_method} + {clf_name}")
+                    print(f"\n[{current}/{total_configs}] Testing {cov_method} + {clf_name}")
                     if shrinkage:
-                        # print(f"  Shrinkage: {shrinkage}")
+                        print(f"  Shrinkage: {shrinkage}")
                     if pca_comp:
-                        # print(f"  PCA components: {pca_comp}")
+                        print(f"  PCA components: {pca_comp}")
                     
                     try:
                         # Run LOSO cross-validation
@@ -286,15 +286,15 @@ def run_riemann_optimization(data_root, runs, fixed_len=2.5, channels=None):
                         }
                         results.append(result)
                         
-                        # print(f"  F1: {f1:.3f}, Acc: {accuracy:.3f}")
+                        print(f"  F1: {f1:.3f}, Acc: {accuracy:.3f}")
                         
                         if f1 > best_score:
                             best_score = f1
                             best_config = result.copy()
-                            # print(f"  NEW BEST: F1={f1:.3f}")
+                            print(f"  NEW BEST: F1={f1:.3f}")
                         
                     except Exception as e:
-                        # print(f"  Error: {e}")
+                        print(f"  Error: {e}")
                         continue
     
     # Save results
@@ -309,20 +309,20 @@ def run_riemann_optimization(data_root, runs, fixed_len=2.5, channels=None):
             'all_results': results
         }, f, indent=2)
     
-    # print(f"\n{'='*60}")
-    # print(f"RIEMANNIAN OPTIMIZATION COMPLETE")
-    # print(f"{'='*60}")
-    # print(f"Best F1 Score: {best_score:.3f}")
-    # print(f"Best Configuration:")
+    print(f"\n{'='*60}")
+    print(f"RIEMANNIAN OPTIMIZATION COMPLETE")
+    print(f"{'='*60}")
+    print(f"Best F1 Score: {best_score:.3f}")
+    print(f"Best Configuration:")
     for key, value in best_config.items():
-        # print(f"  {key}: {value}")
-    # print(f"Results saved to: {results_file}")
+        print(f"  {key}: {value}")
+    print(f"Results saved to: {results_file}")
     
     # Show top 5 results
-    # print(f"\nTop 5 Results:")
+    print(f"\nTop 5 Results:")
     sorted_results = sorted(results, key=lambda x: x['f1'], reverse=True)
     for i, result in enumerate(sorted_results[:5]):
-        # print(f"{i+1}. F1={result['f1']:.3f} | {result['cov_method']} + {result['classifier']}")
+        print(f"{i+1}. F1={result['f1']:.3f} | {result['cov_method']} + {result['classifier']}")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description='Optimize Riemannian geometry parameters')

@@ -20,7 +20,7 @@ def main():
 
     mgr = BCIMultiprocessingManager(eeg_config)
     started = mgr.start()
-    # print(f"BCI manager start() returned: {started}")
+    print(f"BCI manager start() returned: {started}")
 
     # Wait up to 10s for P300 process and EEG process to appear/runnable
     p300_alive = False
@@ -44,25 +44,25 @@ def main():
                 except Exception:
                     eeg_pid = None
         except Exception as e:
-            # print(f"Check loop error: {e}")
+            print(f"Check loop error: {e}")
 
-        # print(f"p300_alive={p300_alive} (pid={p300_pid}), eeg_alive={eeg_alive} (pid={eeg_pid})")
+        print(f"p300_alive={p300_alive} (pid={p300_pid}), eeg_alive={eeg_alive} (pid={eeg_pid})")
         if p300_alive and eeg_alive:
             break
         time.sleep(0.5)
 
     success = p300_alive and eeg_alive
     if success:
-        # print("INTEGRATION OK: main, p300, eeg processes are running")
+        print("INTEGRATION OK: main, p300, eeg processes are running")
     else:
-        # print("INTEGRATION FAIL: expected processes not all running")
+        print("INTEGRATION FAIL: expected processes not all running")
 
     # cleanup
-    # print("Stopping manager...")
+    print("Stopping manager...")
     try:
         mgr.stop()
     except Exception as e:
-        # print(f"Error stopping manager: {e}")
+        print(f"Error stopping manager: {e}")
 
     sys.exit(0 if success else 2)
 

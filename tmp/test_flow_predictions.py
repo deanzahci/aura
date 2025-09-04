@@ -23,7 +23,7 @@ def main():
     mgr = BCIMultiprocessingManager(eeg_config)
     mgr.add_result_callback(example_result_callback)
     started = mgr.start()
-    # print(f"Manager started: {started}")
+    print(f"Manager started: {started}")
 
     deadline = time.time() + 20.0
     got_prediction = False
@@ -31,7 +31,7 @@ def main():
     try:
         while time.time() < deadline:
             status = mgr.get_system_status()
-            # print(f"status: p300_alive={status['p300_process_alive']}, eeg_running={status['eeg_status'].get('is_running') if status['eeg_status'] else None}")
+            print(f"status: p300_alive={status['p300_process_alive']}, eeg_running={status['eeg_status'].get('is_running') if status['eeg_status'] else None}")
             time.sleep(1.0)
             # example_result_callback prints predictions to stdout
             # We treat any printed prediction as success; otherwise rely on manager.get_system_status

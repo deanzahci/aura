@@ -13,7 +13,7 @@ try:
 except Exception:
     FBcspDeployer = None  # type: ignore
     extract_features_per_channel = None  # type: ignore
-    # logging.warning("Could not import MI components from models/mi_v3")
+    logging.warning("Could not import MI components from models/mi_v3")
 
 class MIV3LinearDiscriminantAnalysisModel:
     def __init__(self, model_path: Optional[str] = None, eeg_data_manager: Optional[EEGDataManager] = None):
@@ -28,7 +28,7 @@ class MIV3LinearDiscriminantAnalysisModel:
         self.epoch_samples = int(self.epoch_duration * self.fs)
         self.eeg_data_manager = eeg_data_manager
         self.prediction_counter = 0
-        # logging.info(f"MI model initialized with path: {self.model_path}")
+        logging.info(f"MI model initialized with path: {self.model_path}")
 
     def _get_default_model_path(self) -> str:
         current_dir = Path(__file__).parent.parent
@@ -46,34 +46,32 @@ class MIV3LinearDiscriminantAnalysisModel:
         try:
             if os.path.exists(self.model_path) and FBcspDeployer is not None:
                 self.model = FBcspDeployer(self.model_path)
-                # logging.info(f"Loaded MI model from {self.model_path}")
+                logging.info(f"Loaded MI model from {self.model_path}")
                 return True
-            # logging.warning(f"MI model path not found or deployer unavailable: {self.model_path}")
+            logging.warning(f"MI model path not found or deployer unavailable: {self.model_path}")
             return False
         except Exception as e:
-            # logging.error(f"Failed to load MI model: {e}")
+            logging.error(f"Failed to load MI model: {e}")
             return False
 
     def get_eeg_data(self):
         if self.eeg_data_manager:
             eeg = self.eeg_data_manager.get_latest_epoch_for_mi()
             if eeg is None:
-                pass
-                # logging.warning("No fresh EEG data for MI")
+                logging.warning("No fresh EEG data for MI")
             return eeg
-        # logging.error("No EEG data manager for MI model")
+        logging.error("No EEG data manager for MI model")
         return None
 
     def extract_features_from_epoch(self, epoch: np.ndarray):
         if epoch.shape[1] != len(self.mi_channels):
-            pass
-            # logging.debug(f"MI epoch shape {epoch.shape} expected (samples, {len(self.mi_channels)})")
+            logging.debug(f"MI epoch shape {epoch.shape} expected (samples, {len(self.mi_channels)})")
         if extract_features_per_channel:
             try:
                 feats = extract_features_per_channel(epoch, self.fs)
                 return feats.flatten()
             except Exception as e:
-                # logging.warning(f"Feature extraction failed, fallback: {e}")
+                logging.warning(f"Feature extraction failed, fallback: {e}")
                 return self._fallback(epoch)
         return self._fallback(epoch)
 
@@ -113,11 +111,11 @@ class MIV3LinearDiscriminantAnalysisModel:
                     conf = float(np.clip(0.7 + np.random.normal(0,0.1), 0.5, 1.0))
                     return conf, cls
                 except Exception as e:
-                    # logging.warning(f"Model prediction failed: {e}")
+                    logging.warning(f"Model prediction failed: {e}")
                     return 0.5, 0
             return 0.5, 0
         except Exception as e:
-            # logging.error(f"MI prediction error: {e}")
+            logging.error(f"MI prediction error: {e}")
             return 0.5, 0
 
     def process_loop(self, input_queue: Queue, output_queue: Queue):

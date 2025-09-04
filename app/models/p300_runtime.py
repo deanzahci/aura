@@ -19,10 +19,10 @@ try:
             from p300_v1.p300_model import P300Classifier  # type: ignore
         except ImportError:
             P300Classifier = None  # noqa
-            # logging.warning("Could not import P300Classifier from models/p300_v1")
+            logging.warning("Could not import P300Classifier from models/p300_v1")
 except Exception:
     P300Classifier = None  # noqa
-    # logging.warning("Could not import P300Classifier from models/p300_v1")
+    logging.warning("Could not import P300Classifier from models/p300_v1")
 
 class P300V1RandomForestModel:
     def __init__(self, model_path: Optional[str] = None, eeg_data_manager: Optional[EEGDataManager] = None):
@@ -38,7 +38,7 @@ class P300V1RandomForestModel:
         self.epoch_samples = int((self.epoch_tmax - self.epoch_tmin) * self.fs)
         self.eeg_data_manager = eeg_data_manager
         self.prediction_counter = 0
-        # logging.info(f"P300 model initialized with path: {self.model_path}")
+        logging.info(f"P300 model initialized with path: {self.model_path}")
 
     def _get_default_model_path(self) -> str:
         current_dir = Path(__file__).parent.parent
@@ -55,28 +55,26 @@ class P300V1RandomForestModel:
         try:
             if os.path.exists(self.model_path):
                 self.model = joblib.load(self.model_path)
-                # logging.info(f"Loaded P300 model from {self.model_path}")
+                logging.info(f"Loaded P300 model from {self.model_path}")
                 return True
-            # logging.warning(f"P300 model file not found: {self.model_path}")
+            logging.warning(f"P300 model file not found: {self.model_path}")
             return False
         except Exception as e:
-            # logging.error(f"Failed to load P300 model: {e}")
+            logging.error(f"Failed to load P300 model: {e}")
             return False
 
     def get_eeg_data(self):
         if self.eeg_data_manager:
             eeg = self.eeg_data_manager.get_latest_epoch_for_p300()
             if eeg is None:
-                pass
-                # logging.warning("No fresh EEG data for P300")
+                logging.warning("No fresh EEG data for P300")
             return eeg
-        # logging.error("No EEG data manager for P300 model")
+        logging.error("No EEG data manager for P300 model")
         return None
 
     def extract_features_from_epoch(self, epoch: np.ndarray) -> np.ndarray:
         if epoch.shape[0] != len(self.p300_channels) or epoch.shape[1] != self.epoch_samples:
-            pass
-            # logging.debug(f"Epoch shape {epoch.shape} expected ({len(self.p300_channels)}, {self.epoch_samples})")
+            logging.debug(f"Epoch shape {epoch.shape} expected ({len(self.p300_channels)}, {self.epoch_samples})")
         win = slice(int(0.25 * self.fs), int(0.5 * self.fs))
         n200_win = slice(int(0.15 * self.fs), int(0.25 * self.fs))
         peak_amp = np.max(epoch[:, win], axis=1) if win.stop <= epoch.shape[1] else np.max(epoch, axis=1)
@@ -109,7 +107,7 @@ class P300V1RandomForestModel:
                 return p300_prob, pred_class
             return 0.5, 0.0
         except Exception as e:
-            # logging.error(f"P300 prediction error: {e}")
+            logging.error(f"P300 prediction error: {e}")
             return 0.0, 0.0
 
     def process_loop(self, input_queue: Queue, output_queue: Queue):

@@ -152,6 +152,6 @@ def build_epochs(
     if not X_epochs:
         raise RuntimeError("No epochs built — check timestamps alignment and config")
     if n_gap_reject or n_spike_reject:
-        # print(f"[Epochs] rejected due to gaps: {n_gap_reject}, spikes: {n_spike_reject}")
+        print(f"[Epochs] rejected due to gaps: {n_gap_reject}, spikes: {n_spike_reject}")
 
     return np.array(X_epochs, dtype=object), np.array(y, dtype=int), np.array(run_ids, dtype=int)

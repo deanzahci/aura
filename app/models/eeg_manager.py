@@ -15,7 +15,7 @@ except Exception:
         EEGDataAcquisition = acquire_eeg.EEGDataAcquisition  # type: ignore
         EEG_ACQUISITION_AVAILABLE = True
     except Exception:
-        # logging.warning("Could not import EEGDataAcquisition")
+        logging.warning("Could not import EEGDataAcquisition")
         EEG_ACQUISITION_AVAILABLE = False
 
 class EEGDataManager:
@@ -33,11 +33,9 @@ class EEGDataManager:
         
         # Print data source intention
         if self.eeg_config.get('USE_SYNTHETIC', False):
-            # print("⚙️  CONFIG: EEG Manager configured for SYNTHETIC data")
-            pass
+            print("⚙️  CONFIG: EEG Manager configured for SYNTHETIC data")
         else:
-            # print("⚙️  CONFIG: EEG Manager configured to attempt OpenBCI connection")
-            pass
+            print("⚙️  CONFIG: EEG Manager configured to attempt OpenBCI connection")
             
         self.eeg_process: Optional[Process] = None
         self.eeg_input_queue: Optional[Queue] = None
@@ -45,13 +43,13 @@ class EEGDataManager:
         self.latest_epoch = None
         self.is_running = False
         self.max_epoch_age = 5.0
-        # logging.info("EEGDataManager initialized")
+        logging.info("EEGDataManager initialized")
 
     def start_eeg_acquisition(self):
         from ..eeg.eeg_process_wrapper import run_eeg_acquisition_process
         try:
-            # print("🚀 STARTING: EEG Data Manager initialization...")
-            # print(f"📊 CONFIG: {self.eeg_config}")
+            print("🚀 STARTING: EEG Data Manager initialization...")
+            print(f"📊 CONFIG: {self.eeg_config}")
             self.eeg_input_queue = Queue()
             self.eeg_output_queue = Queue()
             self.eeg_process = Process(
@@ -96,7 +94,7 @@ class EEGDataManager:
                 time.sleep(0.1)
 
             if not started:
-                # logging.error(f"EEG acquisition did not report started (reason={reason}); terminating EEG process")
+                logging.error(f"EEG acquisition did not report started (reason={reason}); terminating EEG process")
                 # Stop child process if still alive
                 try:
                     if self.eeg_input_queue:
@@ -115,12 +113,12 @@ class EEGDataManager:
 
             # If we reach here, acquisition started successfully (real hardware)
             self.is_running = True
-            print("✅ EEG Acquition from OpenBCI Cyton started")
-            # logging.info("EEG acquisition process started successfully (hardware confirmed)")
+            print("✅ SUCCESS: EEG acquisition process started and reported acquisition_started")
+            logging.info("EEG acquisition process started successfully (hardware confirmed)")
             return True
         except Exception as e:
-            # print(f"❌ ERROR: Failed to start EEG acquisition - {e}")
-            # logging.error(f"Failed to start EEG acquisition: {e}")
+            print(f"❌ ERROR: Failed to start EEG acquisition - {e}")
+            logging.error(f"Failed to start EEG acquisition: {e}")
             return False
 
     def get_latest_data(self):
@@ -188,7 +186,7 @@ class EEGDataManager:
         return eeg
 
     def stop_eeg_acquisition(self):
-        # logging.info("Stopping EEG data acquisition...")
+        logging.info("Stopping EEG data acquisition...")
         self.is_running = False
         if self.eeg_input_queue:
             try:
@@ -200,7 +198,7 @@ class EEGDataManager:
             if self.eeg_process.is_alive():
                 self.eeg_process.terminate()
                 self.eeg_process.join()
-        # logging.info("EEG data acquisition stopped")
+        logging.info("EEG data acquisition stopped")
 
     def get_status(self):
         age = None

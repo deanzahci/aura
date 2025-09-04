@@ -10,4 +10,4 @@ marker_img = np.zeros((marker_size, marker_size, 1), dtype=np.uint8)
 cv2.aruco.generateImageMarker(aruco_dict, 10, marker_size, marker_img, 1)
 
 cv2.imwrite("marker_10.png", marker_img)
-# print("Marker saved as marker_10.png")
+print("Marker saved as marker_10.png")

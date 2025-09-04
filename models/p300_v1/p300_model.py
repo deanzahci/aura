@@ -102,10 +102,10 @@ class P300Classifier:
         # Load event markers (comma-separated)
         events_data = pd.read_csv(events_file)
         
-        # print(f"EEG data shape: {eeg_data.shape}")
-        # print(f"Events data shape: {events_data.shape}")
-        # print(f"EEG columns: {eeg_data.columns.tolist()}")
-        # print(f"Events columns: {events_data.columns.tolist()}")
+        print(f"EEG data shape: {eeg_data.shape}")
+        print(f"Events data shape: {events_data.shape}")
+        print(f"EEG columns: {eeg_data.columns.tolist()}")
+        print(f"Events columns: {events_data.columns.tolist()}")
         
         # Add column names for EEG data (second-to-last column is timestamp, last is zeros)
         n_cols = eeg_data.shape[1]
@@ -129,7 +129,7 @@ class P300Classifier:
         stim_events = events_data[events_data['event'] == 'stim_start']
         stim_timestamps = stim_events['timestamp'].values
         
-        # print(f"Found {len(stim_timestamps)} stimulus events")
+        print(f"Found {len(stim_timestamps)} stimulus events")
         
         # Convert event timestamps to EEG sample indices
         event_samples = []
@@ -186,7 +186,7 @@ class P300Classifier:
                 epochs.append(epoch)
                 valid_indices.append(i)
         
-        # print(f"Extracted {len(epochs)} valid epochs (removed {len(event_samples) - len(epochs)} artifacts)")
+        print(f"Extracted {len(epochs)} valid epochs (removed {len(event_samples) - len(epochs)} artifacts)")
         return np.array(epochs)
 
     def extract_baseline_epochs(self, eeg_array, event_samples):
@@ -232,7 +232,7 @@ class P300Classifier:
         
         # Test individual models
         for name, model in self.models.items():
-            # print(f"\n=== Training {name} ===")
+            print(f"\n=== Training {name} ===")
             
             # Train model
             model.fit(X_train, y_train)
@@ -277,19 +277,19 @@ class P300Classifier:
                 'confusion_matrix': cm
             }
             
-            # print(f"Training Accuracy: {train_acc:.3f}")
-            # print(f"Test Accuracy: {test_acc:.3f}")
-            # print(f"Cross-validation: {cv_scores.mean():.3f} ± {cv_scores.std():.3f}")
-            # print(f"Precision: {prec:.3f}, Recall: {rec:.3f}, F1: {f1:.3f}")
-            # print(f"Sensitivity: {sensitivity:.3f}, Specificity: {specificity:.3f}")
-            # print(f"Balanced Accuracy: {balanced_accuracy:.3f}")
-            # print(f"Matthews Correlation Coefficient: {mcc:.3f}")
-            # print(f"Confusion Matrix:")
-            # print(cm)
+            print(f"Training Accuracy: {train_acc:.3f}")
+            print(f"Test Accuracy: {test_acc:.3f}")
+            print(f"Cross-validation: {cv_scores.mean():.3f} ± {cv_scores.std():.3f}")
+            print(f"Precision: {prec:.3f}, Recall: {rec:.3f}, F1: {f1:.3f}")
+            print(f"Sensitivity: {sensitivity:.3f}, Specificity: {specificity:.3f}")
+            print(f"Balanced Accuracy: {balanced_accuracy:.3f}")
+            print(f"Matthews Correlation Coefficient: {mcc:.3f}")
+            print(f"Confusion Matrix:")
+            print(cm)
         
         # Test voting models
         for name, model in self.voting_models.items():
-            # print(f"\n=== Training {name} ===")
+            print(f"\n=== Training {name} ===")
             
             # Train model
             model.fit(X_train, y_train)
@@ -332,15 +332,15 @@ class P300Classifier:
                 'confusion_matrix': cm
             }
             
-            # print(f"Training Accuracy: {train_acc:.3f}")
-            # print(f"Test Accuracy: {test_acc:.3f}")
-            # print(f"Cross-validation: {cv_scores.mean():.3f} ± {cv_scores.std():.3f}")
-            # print(f"Precision: {prec:.3f}, Recall: {rec:.3f}, F1: {f1:.3f}")
-            # print(f"Sensitivity: {sensitivity:.3f}, Specificity: {specificity:.3f}")
-            # print(f"Balanced Accuracy: {balanced_accuracy:.3f}")
-            # print(f"Matthews Correlation Coefficient: {mcc:.3f}")
-            # print(f"Confusion Matrix:")
-            # print(cm)
+            print(f"Training Accuracy: {train_acc:.3f}")
+            print(f"Test Accuracy: {test_acc:.3f}")
+            print(f"Cross-validation: {cv_scores.mean():.3f} ± {cv_scores.std():.3f}")
+            print(f"Precision: {prec:.3f}, Recall: {rec:.3f}, F1: {f1:.3f}")
+            print(f"Sensitivity: {sensitivity:.3f}, Specificity: {specificity:.3f}")
+            print(f"Balanced Accuracy: {balanced_accuracy:.3f}")
+            print(f"Matthews Correlation Coefficient: {mcc:.3f}")
+            print(f"Confusion Matrix:")
+            print(cm)
         
         return results
 
@@ -363,14 +363,14 @@ class P300Classifier:
 if __name__ == '__main__':
     p300 = P300Classifier()
     
-    # print("=== Loading ALL Data from All Files ===")
-    # print("Combining data from:")
-    # print("  EEG data: data/openbci-1.csv through data/openbci-10.csv (10 files)")
-    # print("  Event markers: data/stim-1.csv through data/stim-10.csv (10 files)")
-    # print("  Channels: Pz, Cz, POz, PO3, PO4, O1, O2 (indices: 9, 2, 10, 11, 12, 13, 14)")
-    # print("  Sampling rate: 125 Hz")
-    # print("  P300 window: 250-500ms post-stimulus")
-    # print()
+    print("=== Loading ALL Data from All Files ===")
+    print("Combining data from:")
+    print("  EEG data: data/openbci-1.csv through data/openbci-10.csv (10 files)")
+    print("  Event markers: data/stim-1.csv through data/stim-10.csv (10 files)")
+    print("  Channels: Pz, Cz, POz, PO3, PO4, O1, O2 (indices: 9, 2, 10, 11, 12, 13, 14)")
+    print("  Sampling rate: 125 Hz")
+    print("  P300 window: 250-500ms post-stimulus")
+    print()
     
     all_epochs = []
     all_features = []
@@ -400,10 +400,10 @@ if __name__ == '__main__':
             # not added
             pass
     
-    # print(f"Found {len(available_files)} available data files: {[f[0] for f in available_files]}")
+    print(f"Found {len(available_files)} available data files: {[f[0] for f in available_files]}")
     
     for file_id, eeg_file, events_file in available_files:
-        # print(f"Loading data from file {file_id}...")
+        print(f"Loading data from file {file_id}...")
         
         try:
             # Load and process this file
@@ -428,9 +428,9 @@ if __name__ == '__main__':
                 all_features.append(features_file)
                 all_labels.append(labels_file)
             else:
-                # print(f"File {file_id}: No valid epochs extracted")
+                print(f"File {file_id}: No valid epochs extracted")
             
-            # print(f"File {file_id}: {len(target_epochs)} target epochs, {len(baseline_epochs)} baseline epochs")
+            print(f"File {file_id}: {len(target_epochs)} target epochs, {len(baseline_epochs)} baseline epochs")
             
             # Quick accuracy check for this file
             if len(target_epochs) > 0 and len(baseline_epochs) > 0:
@@ -440,38 +440,38 @@ if __name__ == '__main__':
                 temp_X_train, temp_X_test, temp_y_train, temp_y_test = p300.train_test_split(temp_features, temp_labels, test_size=0.3)
                 p300.pipeline.fit(temp_X_train, temp_y_train)
                 temp_acc, temp_prec, temp_rec, temp_f1, temp_cm = p300.evaluate(temp_X_test, temp_y_test)
-                # print(f"  File {file_id} accuracy: {temp_acc:.3f} (P300: {temp_prec:.3f}, Baseline: {temp_rec:.3f})")
+                print(f"  File {file_id} accuracy: {temp_acc:.3f} (P300: {temp_prec:.3f}, Baseline: {temp_rec:.3f})")
             
         except Exception as e:
-            # print(f"Error processing file {file_id}: {e}")
+            print(f"Error processing file {file_id}: {e}")
             continue
     
     # Combine ALL data for training
     if all_features:
-        # print(f"\n=== Training Model on ALL Combined Data ===")
+        print(f"\n=== Training Model on ALL Combined Data ===")
         
         combined_features = np.vstack(all_features)
         combined_labels = np.hstack(all_labels)
         
-        # print(f"Total dataset: {combined_features.shape[0]} epochs")
-        # print(f"Feature dimensionality: {combined_features.shape[1]}")
-        # print(f"P300 epochs: {np.sum(combined_labels)}")
-        # print(f"Baseline epochs: {np.sum(1 - combined_labels)}")
-        # print(f"Training on: {combined_features.shape[0]} EEG epochs (time windows around stimuli)")
+        print(f"Total dataset: {combined_features.shape[0]} epochs")
+        print(f"Feature dimensionality: {combined_features.shape[1]}")
+        print(f"P300 epochs: {np.sum(combined_labels)}")
+        print(f"Baseline epochs: {np.sum(1 - combined_labels)}")
+        print(f"Training on: {combined_features.shape[0]} EEG epochs (time windows around stimuli)")
         
         # Train/test split on ALL data (80% train, 20% test)
         X_train, X_test, y_train, y_test = p300.train_test_split(combined_features, combined_labels, test_size=0.2)
         
-        # print(f"\n=== DATA SPLIT VALIDATION ===")
-        # print(f"Total samples: {combined_features.shape[0]}")
-        # print(f"Training samples: {X_train.shape[0]} ({X_train.shape[0]/combined_features.shape[0]*100:.1f}%)")
-        # print(f"Test samples: {X_test.shape[0]} ({X_test.shape[0]/combined_features.shape[0]*100:.1f}%)")
-        # print(f"P300 ratio in training: {np.sum(y_train)/len(y_train):.3f}")
-        # print(f"P300 ratio in test: {np.sum(y_test)/len(y_test):.3f}")
-        # print(f"Stratified split: {'YES' if abs(np.sum(y_train)/len(y_train) - np.sum(y_test)/len(y_test)) < 0.1 else 'NO'}")
+        print(f"\n=== DATA SPLIT VALIDATION ===")
+        print(f"Total samples: {combined_features.shape[0]}")
+        print(f"Training samples: {X_train.shape[0]} ({X_train.shape[0]/combined_features.shape[0]*100:.1f}%)")
+        print(f"Test samples: {X_test.shape[0]} ({X_test.shape[0]/combined_features.shape[0]*100:.1f}%)")
+        print(f"P300 ratio in training: {np.sum(y_train)/len(y_train):.3f}")
+        print(f"P300 ratio in test: {np.sum(y_test)/len(y_test):.3f}")
+        print(f"Stratified split: {'YES' if abs(np.sum(y_train)/len(y_train) - np.sum(y_test)/len(y_test)) < 0.1 else 'NO'}")
         
         # Compare all models
-        # print("\nCOMPARING LDA, SVM, AND RANDOM FOREST MODELS")
+        print("\nCOMPARING LDA, SVM, AND RANDOM FOREST MODELS")
         
         model_results = p300.compare_models(X_train, X_test, y_train, y_test)
         
@@ -479,14 +479,14 @@ if __name__ == '__main__':
         best_model = max(model_results.keys(), key=lambda x: model_results[x]['test_acc'])
         best_accuracy = model_results[best_model]['test_acc']
         
-        # print(f"\nMODEL COMPARISON SUMMARY")
-        # print(f"{'Model':<15} {'Test Acc':<8} {'F1':<6} {'Sens':<6} {'Spec':<6} {'Bal Acc':<8} {'MCC':<6}")
-        # print("-" * 80)
+        print(f"\nMODEL COMPARISON SUMMARY")
+        print(f"{'Model':<15} {'Test Acc':<8} {'F1':<6} {'Sens':<6} {'Spec':<6} {'Bal Acc':<8} {'MCC':<6}")
+        print("-" * 80)
         
         for name, results in model_results.items():
-            # print(f"{name:<15} {results['test_acc']:<8.3f} {results['f1']:<6.3f} {results['sensitivity']:<6.3f} {results['specificity']:<6.3f} {results['balanced_accuracy']:<8.3f} {results['mcc']:<6.3f}")
+            print(f"{name:<15} {results['test_acc']:<8.3f} {results['f1']:<6.3f} {results['sensitivity']:<6.3f} {results['specificity']:<6.3f} {results['balanced_accuracy']:<8.3f} {results['mcc']:<6.3f}")
         
-        # print(f"\nBEST MODEL: {best_model} (Test Accuracy: {best_accuracy:.3f})")
+        print(f"\nBEST MODEL: {best_model} (Test Accuracy: {best_accuracy:.3f})")
         
         # Use best model as final pipeline
         p300.pipeline = p300.models[best_model]
@@ -496,22 +496,22 @@ if __name__ == '__main__':
         f1 = model_results[best_model]['f1']
         cm = model_results[best_model]['confusion_matrix']
         
-        # print(f"\n=== OVERALL RESULTS (All Data) ===")
-        # print(f"Test Accuracy: {final_accuracy:.3f}")
-        # print(f"Precision: {precision:.3f}")
-        # print(f"Recall: {recall:.3f}")
-        # print(f"F1-score: {f1:.3f}")
-        # print(f"Confusion Matrix:")
-        # print(cm)
+        print(f"\n=== OVERALL RESULTS (All Data) ===")
+        print(f"Test Accuracy: {final_accuracy:.3f}")
+        print(f"Precision: {precision:.3f}")
+        print(f"Recall: {recall:.3f}")
+        print(f"F1-score: {f1:.3f}")
+        print(f"Confusion Matrix:")
+        print(cm)
         
         # Print detailed accuracy breakdown
-        # print(f"\n=== DETAILED ACCURACY BREAKDOWN ===")
-        # print(f"Training set size: {X_train.shape[0]} samples")
-        # print(f"Test set size: {X_test.shape[0]} samples")
-        # print(f"P300 trials in training: {np.sum(y_train)}")
-        # print(f"P300 trials in test: {np.sum(y_test)}")
-        # print(f"Baseline trials in training: {np.sum(1-y_train)}")
-        # print(f"Baseline trials in test: {np.sum(1-y_test)}")
+        print(f"\n=== DETAILED ACCURACY BREAKDOWN ===")
+        print(f"Training set size: {X_train.shape[0]} samples")
+        print(f"Test set size: {X_test.shape[0]} samples")
+        print(f"P300 trials in training: {np.sum(y_train)}")
+        print(f"P300 trials in test: {np.sum(y_test)}")
+        print(f"Baseline trials in training: {np.sum(1-y_train)}")
+        print(f"Baseline trials in test: {np.sum(1-y_test)}")
         
         # Print per-class accuracy
         y_pred = p300.pipeline.predict(X_test)
@@ -520,19 +520,19 @@ if __name__ == '__main__':
         p300_total = np.sum(y_test == 1)
         baseline_total = np.sum(y_test == 0)
         
-        # print(f"P300 detection accuracy: {p300_correct}/{p300_total} = {p300_correct/p300_total:.3f}")
-        # print(f"Baseline detection accuracy: {baseline_correct}/{baseline_total} = {baseline_correct/baseline_total:.3f}")
+        print(f"P300 detection accuracy: {p300_correct}/{p300_total} = {p300_correct/p300_total:.3f}")
+        print(f"Baseline detection accuracy: {baseline_correct}/{baseline_total} = {baseline_correct/baseline_total:.3f}")
         
-        # print(f"\n=== FINAL MODEL SUMMARY ===")
-        # print(f"Best Model: {best_model}")
-        # print(f"Test Accuracy: {final_accuracy:.3f}")
-        # print(f"Cross-validation Accuracy: {model_results[best_model]['cv_mean']:.3f} ± {model_results[best_model]['cv_std']:.3f}")
-        # print(f"Model Performance: {'GOOD' if final_accuracy > 0.7 else 'FAIR' if final_accuracy > 0.5 else 'NEEDS IMPROVEMENT'}")
-        # print(f"\nThis model is ready for real-time AURA BCI!")
+        print(f"\n=== FINAL MODEL SUMMARY ===")
+        print(f"Best Model: {best_model}")
+        print(f"Test Accuracy: {final_accuracy:.3f}")
+        print(f"Cross-validation Accuracy: {model_results[best_model]['cv_mean']:.3f} ± {model_results[best_model]['cv_std']:.3f}")
+        print(f"Model Performance: {'GOOD' if final_accuracy > 0.7 else 'FAIR' if final_accuracy > 0.5 else 'NEEDS IMPROVEMENT'}")
+        print(f"\nThis model is ready for real-time AURA BCI!")
         
         # Save the trained model (legacy filename)
         joblib.dump(p300.pipeline, 'p300_model_aura.pkl')
-        # print("Model saved as 'p300_model_aura.pkl'")
+        print("Model saved as 'p300_model_aura.pkl'")
 
         # Also save model and a small manifest into a cache directory that
         # `P300Deployer` expects (models/p300_v1/cache/default)
@@ -541,7 +541,7 @@ if __name__ == '__main__':
         try:
             model_path = os.path.join(cache_dir, 'model.joblib')
             joblib.dump(p300.pipeline, model_path)
-            # print(f"Model saved as '{model_path}' for deployer compatibility")
+            print(f"Model saved as '{model_path}' for deployer compatibility")
 
             # Create a simple feature-order manifest so deployers can validate
             metrics = ['peak', 'p2p', 'lat', 'mean', 'auc']
@@ -560,13 +560,13 @@ if __name__ == '__main__':
             manifest_path = os.path.join(cache_dir, 'manifest.json')
             with open(manifest_path, 'w') as mf:
                 json.dump(manifest, mf, indent=2)
-            # print(f"Wrote manifest to '{manifest_path}'")
+            print(f"Wrote manifest to '{manifest_path}'")
         except Exception as e:
-            # print(f"Warning: failed to write deploy artifacts to {cache_dir}: {e}")
+            print(f"Warning: failed to write deploy artifacts to {cache_dir}: {e}")
         
     else:
-        # print("No data was successfully processed. Check your file paths and formats.")
-        # print("Expected files in current directory:")
+        print("No data was successfully processed. Check your file paths and formats.")
+        print("Expected files in current directory:")
         for i in range(1, 11):
-            # print(f"  - openbci-{i}.csv")
-            # print(f"  - stim-{i}.csv")
+            print(f"  - openbci-{i}.csv")
+            print(f"  - stim-{i}.csv")

@@ -130,14 +130,14 @@ def preprocess_ssvep_pipeline(data, sampling_rate=250):
         processed_epochs: List of processed epochs for each condition
         valid_trials: List of valid trial indices for each condition
     """
-    # print("=== SSVEP PREPROCESSING PIPELINE ===")
-    # print(f"Input data shape: {data.shape}")
+    print("=== SSVEP PREPROCESSING PIPELINE ===")
+    print(f"Input data shape: {data.shape}")
     
     processed_epochs = []
     valid_trials = []
     
     for cond_idx in range(data.shape[2]):
-        # print(f"\nProcessing Condition {cond_idx + 1}:")
+        print(f"\nProcessing Condition {cond_idx + 1}:")
         condition_epochs = []
         condition_valid_trials = []
         
@@ -146,36 +146,36 @@ def preprocess_ssvep_pipeline(data, sampling_rate=250):
             epoch = data[:, :, cond_idx, trial_idx].T  # Shape: (samples, channels)
             
             # Step 1: Notch filter (50 Hz mains noise)
-            # print(f"  Trial {trial_idx + 1}: Applying notch filter...")
+            print(f"  Trial {trial_idx + 1}: Applying notch filter...")
             notch_filtered = notch_filter(epoch, sampling_rate)
             
             # Step 2: Bandpass filter (5-20 Hz SSVEP range)
-            # print(f"  Trial {trial_idx + 1}: Applying bandpass filter...")
+            print(f"  Trial {trial_idx + 1}: Applying bandpass filter...")
             bandpass_filtered = bandpass_filter(notch_filtered, sampling_rate)
             
             # Step 3: Spatial filtering (Common Average Reference)
-            # print(f"  Trial {trial_idx + 1}: Applying spatial filtering...")
+            print(f"  Trial {trial_idx + 1}: Applying spatial filtering...")
             spatially_filtered = spatial_filter(bandpass_filtered, method='car')
             
             # Step 4: Artifact rejection
-            # print(f"  Trial {trial_idx + 1}: Checking for artifacts...")
+            print(f"  Trial {trial_idx + 1}: Checking for artifacts...")
             is_valid = artifact_rejection(spatially_filtered)
             
             if is_valid:
                 # Step 5: Normalization
-                # print(f"  Trial {trial_idx + 1}: Normalizing...")
+                print(f"  Trial {trial_idx + 1}: Normalizing...")
                 normalized = normalize_epoch(spatially_filtered)
                 
                 condition_epochs.append(normalized)
                 condition_valid_trials.append(trial_idx)
-                # print(f"  Trial {trial_idx + 1}: ✓ Valid")
+                print(f"  Trial {trial_idx + 1}: ✓ Valid")
             else:
-                # print(f"  Trial {trial_idx + 1}: ✗ Rejected (artifacts)")
+                print(f"  Trial {trial_idx + 1}: ✗ Rejected (artifacts)")
         
         processed_epochs.append(np.array(condition_epochs))
         valid_trials.append(condition_valid_trials)
         
-        # print(f"Condition {cond_idx + 1}: {len(condition_epochs)}/{data.shape[3]} trials kept")
+        print(f"Condition {cond_idx + 1}: {len(condition_epochs)}/{data.shape[3]} trials kept")
     
     return processed_epochs, valid_trials
 
@@ -188,7 +188,7 @@ def save_processed_data(processed_epochs, valid_trials, filename_prefix='S5'):
         valid_trials: List of valid trial indices for each condition
         filename_prefix: Prefix for saved files
     """
-    # print(f"\n=== SAVING PROCESSED DATA ===")
+    print(f"\n=== SAVING PROCESSED DATA ===")
     
     for cond_idx, (epochs, trials) in enumerate(zip(processed_epochs, valid_trials)):
         if len(epochs) > 0:
@@ -198,21 +198,21 @@ def save_processed_data(processed_epochs, valid_trials, filename_prefix='S5'):
             # Save trial information
             np.save(f'{filename_prefix}_cond{cond_idx+1}_trials.npy', np.array(trials))
             
-            # print(f"Condition {cond_idx + 1}: Saved {len(epochs)} epochs")
+            print(f"Condition {cond_idx + 1}: Saved {len(epochs)} epochs")
         else:
-            # print(f"Condition {cond_idx + 1}: No valid epochs to save")
+            print(f"Condition {cond_idx + 1}: No valid epochs to save")
 
 def main():
     """Main preprocessing pipeline for S5.mat."""
     
     # Load S5.mat
-    # print("Loading S5.mat...")
+    print("Loading S5.mat...")
     mat = scipy.io.loadmat('S5.mat')
     data_struct = mat['data'][0, 0]
     eeg_data = data_struct['EEG']  # Shape: (64, 750, 4, 40)
     
-    # print(f"Raw data shape: {eeg_data.shape}")
-    # print(f"Data format: (channels, samples, conditions, trials)")
+    print(f"Raw data shape: {eeg_data.shape}")
+    print(f"Data format: (channels, samples, conditions, trials)")
     
     # Run preprocessing pipeline
     processed_epochs, valid_trials = preprocess_ssvep_pipeline(eeg_data)
@@ -221,17 +221,17 @@ def main():
     save_processed_data(processed_epochs, valid_trials, 'S5')
     
     # Summary
-    # print(f"\n=== PREPROCESSING SUMMARY ===")
+    print(f"\n=== PREPROCESSING SUMMARY ===")
     total_epochs = sum(len(epochs) for epochs in processed_epochs)
     total_trials = eeg_data.shape[2] * eeg_data.shape[3]
-    # print(f"Total trials processed: {total_trials}")
-    # print(f"Total epochs kept: {total_epochs}")
-    # print(f"Epoch retention rate: {total_epochs/total_trials*100:.1f}%")
+    print(f"Total trials processed: {total_trials}")
+    print(f"Total epochs kept: {total_epochs}")
+    print(f"Epoch retention rate: {total_epochs/total_trials*100:.1f}%")
     
     for cond_idx, epochs in enumerate(processed_epochs):
-        # print(f"Condition {cond_idx + 1}: {len(epochs)} epochs")
+        print(f"Condition {cond_idx + 1}: {len(epochs)} epochs")
     
-    # print("Preprocessing complete!")
+    print("Preprocessing complete!")
 
 if __name__ == "__main__":
     main() 

@@ -11,10 +11,10 @@ import time
 
 def run_test(test_path: str, description: str):
     """Run a single test and report results."""
-    # print(f"\n{'=' * 60}")
-    # print(f"🧪 Running: {description}")
-    # print(f"📁 File: {test_path}")
-    # print('=' * 60)
+    print(f"\n{'=' * 60}")
+    print(f"🧪 Running: {description}")
+    print(f"📁 File: {test_path}")
+    print('=' * 60)
     
     try:
         start_time = time.time()
@@ -25,22 +25,22 @@ def run_test(test_path: str, description: str):
         ], cwd=parent_dir, capture_output=False, check=True)
         
         duration = time.time() - start_time
-        # print(f"\n✅ TEST PASSED ({duration:.1f}s)")
+        print(f"\n✅ TEST PASSED ({duration:.1f}s)")
         return True
         
     except subprocess.CalledProcessError as e:
-        # print(f"\n❌ TEST FAILED (Exit code: {e.returncode})")
+        print(f"\n❌ TEST FAILED (Exit code: {e.returncode})")
         return False
     except Exception as e:
-        # print(f"\n💥 TEST ERROR: {e}")
+        print(f"\n💥 TEST ERROR: {e}")
         return False
 
 def main():
     """Run all tests in the project."""
-    # print("🧪 AURA Project Test Suite")
-    # print("=" * 60)
-    # print("📖 For detailed test documentation, see: models/README.md")
-    # print()
+    print("🧪 AURA Project Test Suite")
+    print("=" * 60)
+    print("📖 For detailed test documentation, see: models/README.md")
+    print()
     
     tests = [
         ("models/test_p300_model.py", "P300 Model Unit Tests"),
@@ -60,17 +60,17 @@ def main():
     
     # Final summary
     total_time = time.time() - start_time
-    # print(f"\n{'=' * 60}")
-    # print(f"📊 FINAL TEST SUMMARY")
-    # print(f"{'=' * 60}")
-    # print(f"⏱️  Total time: {total_time:.1f}s")
-    # print(f"✅ Passed: {passed}/{total}")
-    # print(f"❌ Failed: {total - passed}/{total}")
+    print(f"\n{'=' * 60}")
+    print(f"📊 FINAL TEST SUMMARY")
+    print(f"{'=' * 60}")
+    print(f"⏱️  Total time: {total_time:.1f}s")
+    print(f"✅ Passed: {passed}/{total}")
+    print(f"❌ Failed: {total - passed}/{total}")
     
     if passed == total:
-        # print("🎉 ALL TESTS PASSED! Both P300 and MI models are ready for multiprocessing.")
+        print("🎉 ALL TESTS PASSED! Both P300 and MI models are ready for multiprocessing.")
     else:
-        # print("⚠️  Some tests failed. Check the output above for details.")
+        print("⚠️  Some tests failed. Check the output above for details.")
         
     return passed == total
 

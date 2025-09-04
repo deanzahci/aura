@@ -215,7 +215,7 @@ def run_riemann_loso(
         winsor=None,
     )
     
-    # print(f"[Riemann] Loaded {len(X_epochs_all)} epochs from runs {runs}")
+    print(f"[Riemann] Loaded {len(X_epochs_all)} epochs from runs {runs}")
     
     unique_runs = np.unique(run_ids_all)
     fold_metrics = []
@@ -228,7 +228,7 @@ def run_riemann_loso(
     }
     
     for test_run in unique_runs:
-        # print(f"\n[LOSO] Testing on run {test_run}")
+        print(f"\n[LOSO] Testing on run {test_run}")
         
         tr_mask = run_ids_all != test_run
         te_mask = run_ids_all == test_run
@@ -241,8 +241,8 @@ def run_riemann_loso(
         X_test_cov = build_riemann_features(X_epochs_all[te_mask], cov_estimator)
         y_train, y_test = y_all[tr_mask], y_all[te_mask]
         
-        # print(f"  Train: {X_train_cov.shape[0]} covariance matrices {X_train_cov.shape}")
-        # print(f"  Test:  {X_test_cov.shape[0]} covariance matrices {X_test_cov.shape}")
+        print(f"  Train: {X_train_cov.shape[0]} covariance matrices {X_train_cov.shape}")
+        print(f"  Test:  {X_test_cov.shape[0]} covariance matrices {X_test_cov.shape}")
         
         best_f1 = -1.0
         best_method = None
@@ -274,7 +274,7 @@ def run_riemann_loso(
                 prec = precision_score(y_test, y_pred)
                 rec = recall_score(y_test, y_pred)
                 
-                # print(f"    {name:20s}: acc={acc:.3f} f1={f1:.3f}")
+                print(f"    {name:20s}: acc={acc:.3f} f1={f1:.3f}")
                 
                 if f1 > best_f1:
                     best_f1 = f1
@@ -288,7 +288,7 @@ def run_riemann_loso(
                     }
                     
             except Exception as e:
-                # print(f"    {name:20s}: FAILED ({e})")
+                print(f"    {name:20s}: FAILED ({e})")
                 continue
         
         if best_metrics:
@@ -310,10 +310,10 @@ def run_riemann_loso(
             'f1': float(np.mean([fm['f1'] for fm in fold_metrics]))
         }
         
-        # print(f"\n[Riemann LOSO Summary]")
+        print(f"\n[Riemann LOSO Summary]")
         for fm in fold_metrics:
-            # print(f"  run {fm['run']}: {fm['method']:20s} f1={fm['f1']:.3f}")
-        # print(f"\nMean: {mean_metrics}")
+            print(f"  run {fm['run']}: {fm['method']:20s} f1={fm['f1']:.3f}")
+        print(f"\nMean: {mean_metrics}")
         
         return {
             'folds': fold_metrics,
@@ -325,7 +325,7 @@ def run_riemann_loso(
             }
         }
     else:
-        # print("[ERROR] No successful fold evaluations")
+        print("[ERROR] No successful fold evaluations")
         return None
 
 
@@ -354,7 +354,7 @@ def main():
         cache_dir = f"models/mi_v3/cache/riemann_fix{args.fixed_len}_{args.cov_estimator}"
         os.makedirs(cache_dir, exist_ok=True)
         joblib.dump(result, os.path.join(cache_dir, "riemann_loso_results.joblib"))
-        # print(f"\nResults saved to {cache_dir}")
+        print(f"\nResults saved to {cache_dir}")
 
 
 if __name__ == '__main__':

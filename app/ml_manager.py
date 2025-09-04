@@ -10,7 +10,7 @@ except Exception:  # pragma: no cover
 import queue as _queue
 
 # Set logging level to INFO to see debug messages
-# logging.basicConfig(level=# logging.INFO)
+logging.basicConfig(level=logging.INFO)
 
 class P300Manager:
     """
@@ -145,18 +145,17 @@ class P300Manager:
             except Exception:
                 pass
             if flushed:
-                # logging.info(f"P300Manager.start: Flushed {flushed} stale detection messages before run")
-                pass
+                logging.info(f"P300Manager.start: Flushed {flushed} stale detection messages before run")
 
         if rec_ids_num < 1:
-            # logging.error("The number of rectangles are under 1; invalid")
+            logging.error("The number of rectangles are under 1; invalid")
             return
         count = 0
-        # logging.info(f"P300Manager.start: Beginning stimulus loop with {rec_ids_num} rectangles: {rec_ids}")
+        logging.info(f"P300Manager.start: Beginning stimulus loop with {rec_ids_num} rectangles: {rec_ids}")
         
         # Clear stimulus timing log at start to ensure fresh tracking
         self._stimulus_timing_log.clear()
-        # print(f"🔧 [P300MGR] Cleared stimulus timing log for fresh start")
+        print(f"🔧 [P300MGR] Cleared stimulus timing log for fresh start")
         
         # Create randomized stimulus order to prevent position bias
         import random
@@ -166,12 +165,12 @@ class P300Manager:
             # Reshuffle every complete cycle to ensure true randomization
             if count % rec_ids_num == 0:
                 random.shuffle(stimulus_order)
-                # logging.info(f"P300Manager: New randomized stimulus order: {stimulus_order}")
+                logging.info(f"P300Manager: New randomized stimulus order: {stimulus_order}")
             
             rec_idx = stimulus_order[count % rec_ids_num]
             rec_id = rec_ids[rec_idx]
             
-            # logging.info(f"P300Manager: Stimulus cycle {count}: rect_idx={rec_idx}, rect_id={rec_id}")
+            logging.info(f"P300Manager: Stimulus cycle {count}: rect_idx={rec_idx}, rect_id={rec_id}")
             
             # Notify BCI manager about current stimulus
             self.current_stimulus_rect = rec_idx
@@ -181,19 +180,17 @@ class P300Manager:
             self._current_stimulus_start_time = stimulus_start_time
             self._current_stimulus_rect_id = rec_idx
             
-            # logging.info(f"P300Manager: Stimulus started - rect_idx={rec_idx}, timestamp={stimulus_start_time:.6f}")
-            # print(f"🎯 [P300MGR] Starting stimulus {rec_idx} at {stimulus_start_time:.6f}")
+            logging.info(f"P300Manager: Stimulus started - rect_idx={rec_idx}, timestamp={stimulus_start_time:.6f}")
+            print(f"🎯 [P300MGR] Starting stimulus {rec_idx} at {stimulus_start_time:.6f}")
             
             if self.stimulus_callback:
                 try:
-                    # logging.info(f"P300Manager: Calling stimulus_callback with rect_idx={rec_idx}")
+                    logging.info(f"P300Manager: Calling stimulus_callback with rect_idx={rec_idx}")
                     self.stimulus_callback(rec_idx)
                 except Exception as e:
-                    pass
-                    # logging.debug(f"Stimulus callback error: {e}")
+                    logging.debug(f"Stimulus callback error: {e}")
             else:
-                pass
-                # logging.warning("P300Manager: No stimulus_callback configured")
+                logging.warning("P300Manager: No stimulus_callback configured")
             
             # Provisional event (end will be filled after blink completes)
             evt_start = time.monotonic()
@@ -217,10 +214,10 @@ class P300Manager:
             if len(self._stimulus_timing_log) > self._max_timing_log:
                 self._stimulus_timing_log = self._stimulus_timing_log[-self._max_timing_log:]
             
-            # print(f"🔧 [P300MGR] Added to timing log: start={stimulus_start_time:.6f}, end={stimulus_end_time:.6f}, rect_idx={rec_idx}, rec_id={rec_id}")
-            # print(f"🔧 [P300MGR] Timing log now has {len(self._stimulus_timing_log)} entries")
+            print(f"🔧 [P300MGR] Added to timing log: start={stimulus_start_time:.6f}, end={stimulus_end_time:.6f}, rect_idx={rec_idx}, rec_id={rec_id}")
+            print(f"🔧 [P300MGR] Timing log now has {len(self._stimulus_timing_log)} entries")
             
-            # print(f"🎯 [P300MGR] Completed stimulus {rec_idx} at {stimulus_end_time:.6f} (duration: {stimulus_end_time - stimulus_start_time:.3f}s)")
+            print(f"🎯 [P300MGR] Completed stimulus {rec_idx} at {stimulus_end_time:.6f} (duration: {stimulus_end_time - stimulus_start_time:.3f}s)")
             
             self._stim_cycle_count += 1
             # Process any pending detections
@@ -229,7 +226,7 @@ class P300Manager:
                 break
             time.sleep(self.rec_stim_interval)
             count += 1
-        # logging.info("P300Manager blinking loop exited")
+        logging.info("P300Manager blinking loop exited")
 
     def _blink(self, rec_id):
         start = time.monotonic()
@@ -255,16 +252,16 @@ class P300Manager:
             self.enable_blink = False
             if self.stop_reason is None:
                 self.stop_reason = 'manual_or_detection'
-            # logging.info("P300Manager stopped - enable_blink set to False")
+            logging.info("P300Manager stopped - enable_blink set to False")
             # Export detection log if configured
             self._export_detection_log_safe()
         else:
-            # logging.error("enable_blink is already false, but stop function is called")
+            logging.error("enable_blink is already false, but stop function is called")
             return
 
     def reset_state(self):
         """Reset all internal state to prepare for a fresh P300 run."""
-        # logging.info("P300Manager: Resetting state for fresh run")
+        logging.info("P300Manager: Resetting state for fresh run")
         
         # Stop any ongoing blinking
         self.enable_blink = False
@@ -305,10 +302,9 @@ class P300Manager:
             except Exception:
                 pass
             if flushed > 0:
-                pass
-                # logging.info(f"P300Manager.reset_state: Flushed {flushed} stale detection messages")
+                logging.info(f"P300Manager.reset_state: Flushed {flushed} stale detection messages")
         
-        # logging.info("P300Manager: State reset complete")
+        logging.info("P300Manager: State reset complete")
 
     # -------------------- Detection Mapping --------------------
     def _process_detections(self):
@@ -322,24 +318,23 @@ class P300Manager:
                     msg = self.detection_queue.get_nowait()
                 else:
                     msg = self.detection_queue.get()
-                # print(f"🔍 [P300MGR] Received message from detection_queue: {msg}")
+                print(f"🔍 [P300MGR] Received message from detection_queue: {msg}")
             except (_queue.Empty, EOFError, OSError):
                 # No data available or other queue-related benign error -> stop draining
                 break
             except Exception as e:
                 # Unexpected error while reading queue; log and stop draining to avoid crashing UI
-                # logging.debug(f"Unexpected detection_queue error: {e}")
+                logging.debug(f"Unexpected detection_queue error: {e}")
                 break
             try:
                 self._handle_detection_message(msg)
             except Exception as inner_err:
-                pass
-                # logging.debug(f"Detection handling error: {inner_err}")
+                logging.debug(f"Detection handling error: {inner_err}")
 
     def _handle_detection_message(self, msg: Dict[str, Any]):
         """Enhanced detection handling with timestamp validation and multiple confirmation."""
-        # print(f"🔍 [P300MGR] _handle_detection_message called: {msg}")
-        # logging.info(f"Processing detection: {msg}")
+        print(f"🔍 [P300MGR] _handle_detection_message called: {msg}")
+        logging.info(f"Processing detection: {msg}")
         
         # Extract detection information
         detected_rect = msg.get('detected_rect', None)
@@ -362,12 +357,12 @@ class P300Manager:
             is_valid_timing = self._validate_detection_timing(detection_timestamp, detected_rect)
             is_positive = (prediction == 1 and confidence >= self.confidence_threshold) or (confidence >= self.confidence_threshold and prediction is None)
             
-            # print(f"🔍 [P300MGR] Enhanced detection validation:")
-            # print(f"🔍 [P300MGR]   rect={detected_rect}, confidence={confidence:.3f}, threshold={self.confidence_threshold}")
-            # print(f"🔍 [P300MGR]   is_positive={is_positive}, valid_timing={is_valid_timing}")
-            # print(f"🔍 [P300MGR]   current_stimulus_rect={self._current_stimulus_rect_id}, stimulus_time={self._current_stimulus_start_time}")
+            print(f"🔍 [P300MGR] Enhanced detection validation:")
+            print(f"🔍 [P300MGR]   rect={detected_rect}, confidence={confidence:.3f}, threshold={self.confidence_threshold}")
+            print(f"🔍 [P300MGR]   is_positive={is_positive}, valid_timing={is_valid_timing}")
+            print(f"🔍 [P300MGR]   current_stimulus_rect={self._current_stimulus_rect_id}, stimulus_time={self._current_stimulus_start_time}")
             
-            # logging.info(f"Enhanced detection: rect={detected_rect}, is_positive={is_positive}, valid_timing={is_valid_timing}")
+            logging.info(f"Enhanced detection: rect={detected_rect}, is_positive={is_positive}, valid_timing={is_valid_timing}")
             
             # Log every detection evaluation for audit trail
             self._detection_trigger_log.append({
@@ -393,9 +388,9 @@ class P300Manager:
                         self._last_positive_rect = detected_rect
                         self._last_positive_streak = 1
                     
-                    # print(f"🔍 [P300MGR] Enhanced streak update: rect={detected_rect} streak={self._last_positive_streak}/{self.require_same_rect_hits} (conf={confidence:.3f}>={self.min_confidence_for_streak})")
+                    print(f"🔍 [P300MGR] Enhanced streak update: rect={detected_rect} streak={self._last_positive_streak}/{self.require_same_rect_hits} (conf={confidence:.3f}>={self.min_confidence_for_streak})")
                 else:
-                    # print(f"🔍 [P300MGR] Detection ignored: confidence {confidence:.3f} below streak minimum {self.min_confidence_for_streak}")
+                    print(f"🔍 [P300MGR] Detection ignored: confidence {confidence:.3f} below streak minimum {self.min_confidence_for_streak}")
                     return
                 
                 # Check if we have enough confirmations
@@ -406,22 +401,20 @@ class P300Manager:
                             self._last_committed_conf is not None and
                             abs(self._last_committed_conf - confidence) < 1e-9 and
                             (now - self._last_committed_time) < self._dedup_min_interval):
-                            pass
-                        # print(f"🔍 [P300MGR] Duplicate committed detection suppressed (rect={detected_rect})")
+                        print(f"🔍 [P300MGR] Duplicate committed detection suppressed (rect={detected_rect})")
                     else:
-                        # print(f"🔍 [P300MGR] ✅ CONFIRMED DETECTION! target_rec_id={self.target_rec_id}, accept_any_target={self.accept_any_target}")
-                        # print(f"🔍 [P300MGR] Final validation: {self._last_positive_streak} confirmations for rect={detected_rect}")
-                        # logging.info(f"Confirmed detection: rectangle {detected_rect} detected with {self._last_positive_streak} confirmations (confidence={confidence:.3f}). Stopping.")
+                        print(f"🔍 [P300MGR] ✅ CONFIRMED DETECTION! target_rec_id={self.target_rec_id}, accept_any_target={self.accept_any_target}")
+                        print(f"🔍 [P300MGR] Final validation: {self._last_positive_streak} confirmations for rect={detected_rect}")
+                        logging.info(f"Confirmed detection: rectangle {detected_rect} detected with {self._last_positive_streak} confirmations (confidence={confidence:.3f}). Stopping.")
                         
                         if os.getenv('P300_DEBUG_FORCE_NO_DETECTION', 'false').lower() == 'true':
-                            # print("⚠️ [P300MGR] DEBUG_FORCE_NO_DETECTION active -> not stopping despite positive detection")
-                            pass
+                            print("⚠️ [P300MGR] DEBUG_FORCE_NO_DETECTION active -> not stopping despite positive detection")
                         else:
                             self.stop_reason = f'confirmed_detection(rect={detected_rect}, conf={confidence:.3f}, confirmations={self._last_positive_streak}, cycle={self._stim_cycle_count})'
                         
                         try:
                             if getattr(self, '_result_callback', None):
-                                # print(f"🔍 [P300MGR] Calling result_callback({detected_rect}, {confidence})")
+                                print(f"🔍 [P300MGR] Calling result_callback({detected_rect}, {confidence})")
                                 self._result_callback(detected_rect, confidence)
                         except Exception:
                             pass
@@ -433,21 +426,18 @@ class P300Manager:
                         if os.getenv('P300_DEBUG_FORCE_NO_DETECTION', 'false').lower() != 'true':
                             self.stop()
                 else:
-                    # print(f"🔍 [P300MGR] ⏳ Waiting for more confirmations: {self._last_positive_streak}/{self.require_same_rect_hits} for rect={detected_rect}")
-                    pass
+                    print(f"🔍 [P300MGR] ⏳ Waiting for more confirmations: {self._last_positive_streak}/{self.require_same_rect_hits} for rect={detected_rect}")
             else:
                 if not is_valid_timing:
-                    # print(f"🔍 [P300MGR] ❌ Detection REJECTED - invalid timing (detection for rect {detected_rect} outside stimulus window)")
-                    pass
+                    print(f"🔍 [P300MGR] ❌ Detection REJECTED - invalid timing (detection for rect {detected_rect} outside stimulus window)")
                 else:
-                    # print(f"🔍 [P300MGR] ❌ Detection ignored - not positive or low confidence")
-                    pass
-                # logging.info("Detection ignored: invalid timing, not target, or low confidence")
+                    print(f"🔍 [P300MGR] ❌ Detection ignored - not positive or low confidence")
+                logging.info("Detection ignored: invalid timing, not target, or low confidence")
             return
 
         # Legacy fallback for event-based processing (keeping existing logic)
         if not self._events:
-            # logging.info("No events to map detection to")
+            logging.info("No events to map detection to")
             return
         
         # [Rest of existing event-based processing...]
@@ -462,13 +452,13 @@ class P300Manager:
             ev_start_wall = ev['start'] + self._wall_clock_offset - self.tolerance
             ev_end_mono = ev['end'] if ev['end'] is not None else now_mono
             ev_end_wall = ev_end_mono + self._wall_clock_offset + self.tolerance
-            # logging.debug(f"Checking event {ev['rec_idx']}: {ev_start_wall:.3f} <= {adjusted_wall_ts:.3f} <= {ev_end_wall:.3f}")
+            logging.debug(f"Checking event {ev['rec_idx']}: {ev_start_wall:.3f} <= {adjusted_wall_ts:.3f} <= {ev_end_wall:.3f}")
             if ev_start_wall <= adjusted_wall_ts <= ev_end_wall:
                 target_event = ev
-                # logging.info(f"Mapped detection to event: rec_idx={ev['rec_idx']}")
+                logging.info(f"Mapped detection to event: rec_idx={ev['rec_idx']}")
                 break
         if target_event is None:
-            # logging.info(f"Detection timestamp {adjusted_wall_ts:.3f} did not map to any event")
+            logging.info(f"Detection timestamp {adjusted_wall_ts:.3f} did not map to any event")
             return
         
         prediction = msg.get('prediction')
@@ -479,9 +469,9 @@ class P300Manager:
         else:
             is_positive = confidence >= self.confidence_threshold
 
-        # logging.info(f"Detection result: is_positive={is_positive}, target_rect={target_event['rec_idx']}, target_rec_id={self.target_rec_id}")
+        logging.info(f"Detection result: is_positive={is_positive}, target_rect={target_event['rec_idx']}, target_rec_id={self.target_rec_id}")
         if is_positive and (target_event['rec_idx'] == self.target_rec_id or self.accept_any_target):
-            # logging.info(f"P300 rectangle {target_event['rec_idx']} detected (confidence={confidence:.3f}). Stopping.")
+            logging.info(f"P300 rectangle {target_event['rec_idx']} detected (confidence={confidence:.3f}). Stopping.")
             try:
                 if getattr(self, '_result_callback', None):
                     self._result_callback(target_event['rec_idx'], confidence)
@@ -489,27 +479,25 @@ class P300Manager:
                 pass
             self.stop()
         else:
-            # logging.info(f"Detection ignored: not target rectangle or insufficient confidence")
-            pass
+            logging.info(f"Detection ignored: not target rectangle or insufficient confidence")
 
     def _validate_detection_timing(self, detection_timestamp: float, detected_rect: int) -> bool:
         """Enhanced validation of detection timing against stimulus history."""
-        # print(f"🔍 [P300MGR] Timing validation called: timestamp={detection_timestamp:.6f}, detected_rect={detected_rect}")
-        # print(f"🔍 [P300MGR] Current timing log size: {len(self._stimulus_timing_log)}")
+        print(f"🔍 [P300MGR] Timing validation called: timestamp={detection_timestamp:.6f}, detected_rect={detected_rect}")
+        print(f"🔍 [P300MGR] Current timing log size: {len(self._stimulus_timing_log)}")
         
         if not self._stimulus_timing_log:
-            # print(f"🔍 [P300MGR] Timing validation: No stimulus timing log available")
+            print(f"🔍 [P300MGR] Timing validation: No stimulus timing log available")
             return False
         
         # Debug: show all entries in timing log
         for i, entry in enumerate(self._stimulus_timing_log):
             if len(entry) == 4:
                 start_time, end_time, rect_idx, rec_id = entry
-                # print(f"🔍 [P300MGR] Timing log[{i}]: start={start_time:.6f}, end={end_time:.6f}, rect_idx={rect_idx}, rec_id={rec_id}")
+                print(f"🔍 [P300MGR] Timing log[{i}]: start={start_time:.6f}, end={end_time:.6f}, rect_idx={rect_idx}, rec_id={rec_id}")
             else:
-                # print(f"🔍 [P300MGR] Timing log[{i}]: {entry}")
-                pass
-
+                print(f"🔍 [P300MGR] Timing log[{i}]: {entry}")
+        
         # Find matching stimulus periods for the detected rectangle
         # detected_rect should match either rect_idx (index) or rec_id (actual rectangle ID)
         valid_periods = []
@@ -531,7 +519,7 @@ class P300Manager:
                     valid_periods.append((valid_start, valid_end, start_time, end_time))
         
         if not valid_periods:
-            # print(f"🔍 [P300MGR] Timing validation: No stimulus history found for rect {detected_rect}")
+            print(f"🔍 [P300MGR] Timing validation: No stimulus history found for rect {detected_rect}")
             return False
         
         # Check if detection timestamp falls within any valid period
@@ -539,19 +527,18 @@ class P300Manager:
             if valid_start <= detection_timestamp <= valid_end:
                 time_from_start = detection_timestamp - original_start
                 time_from_end = detection_timestamp - original_end
-                # print(f"✅ [P300MGR] Timing validation PASSED:")
-                # print(f"✅ [P300MGR]   Detection at {detection_timestamp:.6f} is valid for rect {detected_rect}")
-                # print(f"✅ [P300MGR]   Time from stimulus start: {time_from_start:.3f}s")
-                # print(f"✅ [P300MGR]   Time from stimulus end: {time_from_end:.3f}s")
+                print(f"✅ [P300MGR] Timing validation PASSED:")
+                print(f"✅ [P300MGR]   Detection at {detection_timestamp:.6f} is valid for rect {detected_rect}")
+                print(f"✅ [P300MGR]   Time from stimulus start: {time_from_start:.3f}s")
+                print(f"✅ [P300MGR]   Time from stimulus end: {time_from_end:.3f}s")
                 return True
         
         # Show debugging info for failed validation
-        # print(f"❌ [P300MGR] Timing validation FAILED for rect {detected_rect}:")
-        # print(f"❌ [P300MGR]   Detection timestamp: {detection_timestamp:.6f}")
-        # print(f"❌ [P300MGR]   Valid periods for rect {detected_rect}:")
+        print(f"❌ [P300MGR] Timing validation FAILED for rect {detected_rect}:")
+        print(f"❌ [P300MGR]   Detection timestamp: {detection_timestamp:.6f}")
+        print(f"❌ [P300MGR]   Valid periods for rect {detected_rect}:")
         for i, (valid_start, valid_end, orig_start, orig_end) in enumerate(valid_periods):
-            # print(f"❌ [P300MGR]     Period {i+1}: {valid_start:.6f} - {valid_end:.6f} (original: {orig_start:.6f} - {orig_end:.6f})")
-            pass
+            print(f"❌ [P300MGR]     Period {i+1}: {valid_start:.6f} - {valid_end:.6f} (original: {orig_start:.6f} - {orig_end:.6f})")
         
         return False
 
@@ -569,10 +556,9 @@ class P300Manager:
             with p.open('w', encoding='utf-8') as f:
                 for rec in list(self._detection_trigger_log):
                     f.write(json.dumps(rec, ensure_ascii=False) + '\n')
-            # logging.info(f"P300Manager exported detection log -> {p}")
+            logging.info(f"P300Manager exported detection log -> {p}")
         except Exception as e:
-            # logging.debug(f"Failed to export detection log: {e}")
-            pass
+            logging.debug(f"Failed to export detection log: {e}")
 
 class MIManager:
     """
@@ -595,15 +581,14 @@ class MIManager:
         # Allow MI confidence threshold override via environment variable
         if threshold is None:
             try:
-                # Configure here to change the MI confidence threshold
-                self.threshold = float(os.getenv('MI_CONF_THRESHOLD', '0.3'))  # Default 0.1 for poor MI model performance
+                self.threshold = float(os.getenv('MI_CONF_THRESHOLD', '0.1'))  # Default 0.1 for poor MI model performance
             except ValueError:
                 self.threshold = 0.1
         else:
             self.threshold = threshold
         
-        # print(f"🔧 [MIManager] Initialized with confidence threshold: {self.threshold}")
-        # logging.info(f"MIManager initialized with threshold={self.threshold}")
+        print(f"🔧 [MIManager] Initialized with confidence threshold: {self.threshold}")
+        logging.info(f"MIManager initialized with threshold={self.threshold}")
         self._running = False
         self._input_queue = None  # external queue (e.g., multiprocessing.Queue)
         self._thread = None
@@ -636,16 +621,16 @@ class MIManager:
         self.detection_queue = detection_queue
         self._detection_callback = result_callback
         self.detection_mode = 'queue'
-        # logging.info(f"MIManager: Attached detection queue, switched to queue mode")
-        # print(f"🔧 [MIManager] Attached detection queue, mode=queue")
+        logging.info(f"MIManager: Attached detection queue, switched to queue mode")
+        print(f"🔧 [MIManager] Attached detection queue, mode=queue")
     
     def switch_to_polling_mode(self):
         """Switch back to original polling mode."""
         self.detection_mode = 'polling'
         self.detection_queue = None
         self._detection_callback = None
-        # logging.info(f"MIManager: Switched to polling mode")
-        # print(f"🔧 [MIManager] Switched to polling mode")
+        logging.info(f"MIManager: Switched to polling mode")
+        print(f"🔧 [MIManager] Switched to polling mode")
 
     def start(self, input_queue=None, result_callback=None, poll_interval: float = 0.1):
         """Start MI detection in the current mode.
@@ -656,7 +641,7 @@ class MIManager:
             poll_interval: Sleep interval between queue polls in seconds (polling mode only)
         """
         if self._running:
-            # logging.warning("MIManager.start called while already running")
+            logging.warning("MIManager.start called while already running")
             return
         
         self._running = True
@@ -668,8 +653,8 @@ class MIManager:
             import threading
             self._queue_thread = threading.Thread(target=self._process_detection_queue, daemon=True)
             self._queue_thread.start()
-            # logging.info("MIManager started in queue mode")
-            # print(f"🔧 [MIManager] Started in queue mode with detection_queue")
+            logging.info("MIManager started in queue mode")
+            print(f"🔧 [MIManager] Started in queue mode with detection_queue")
         else:
             # Polling mode: original behavior
             self.detection_mode = 'polling'
@@ -678,8 +663,8 @@ class MIManager:
             import threading
             self._thread = threading.Thread(target=self._loop, args=(poll_interval,), daemon=True)
             self._thread.start()
-            # logging.info("MIManager started in polling mode")
-            # print(f"🔧 [MIManager] Started in polling mode with input_queue")
+            logging.info("MIManager started in polling mode")
+            print(f"🔧 [MIManager] Started in polling mode with input_queue")
 
     def stop(self, wait: bool = False):
         """Stop the MI detection processing.
@@ -688,7 +673,7 @@ class MIManager:
             wait: If True, join the background thread(s).
         """
         if not self._running:
-            # logging.info("MIManager.stop called but manager not running")
+            logging.info("MIManager.stop called but manager not running")
             return
         
         self._running = False
@@ -708,8 +693,8 @@ class MIManager:
             except Exception:
                 pass
                 
-        # logging.info("MIManager stopped")
-        # print(f"🔧 [MIManager] Stopped (mode={self.detection_mode})")
+        logging.info("MIManager stopped")
+        print(f"🔧 [MIManager] Stopped (mode={self.detection_mode})")
 
     def pop(self):
         """Return and clear the latest detection record.
@@ -753,18 +738,17 @@ class MIManager:
         """
         if self.detection_mode == 'queue':
             self._detection_callback = callback
-            # logging.info("MIManager: Detection callback set for queue mode")
-            # print(f"🔧 [MIManager] Detection callback set for queue mode")
+            logging.info("MIManager: Detection callback set for queue mode")
+            print(f"🔧 [MIManager] Detection callback set for queue mode")
         else:
-            # logging.warning("MIManager: Cannot set detection callback - not in queue mode")
-            # print(f"🚨 [MIManager] Cannot set detection callback: not in queue mode (current: {self.detection_mode})")
-            pass
+            logging.warning("MIManager: Cannot set detection callback - not in queue mode")
+            print(f"🚨 [MIManager] Cannot set detection callback: not in queue mode (current: {self.detection_mode})")
 
     # ---------------- Internal ----------------
     def _process_detection_queue(self):
         """Process detection queue in queue mode (similar to P300Manager)."""
-        # logging.info("MIManager: Detection queue processing thread started")
-        # print(f"🔧 [MIManager] Detection queue processing thread started")
+        logging.info("MIManager: Detection queue processing thread started")
+        print(f"🔧 [MIManager] Detection queue processing thread started")
         
         while self._running and self._queue_processing_active:
             try:
@@ -772,12 +756,12 @@ class MIManager:
                     self._drain_detection_queue()
                 time.sleep(0.01)  # Small sleep to prevent high CPU usage
             except Exception as e:
-                # logging.error(f"MIManager detection queue processing error: {e}")
-                # print(f"❌ [MIManager] Detection queue processing error: {e}")
+                logging.error(f"MIManager detection queue processing error: {e}")
+                print(f"❌ [MIManager] Detection queue processing error: {e}")
                 time.sleep(0.1)
         
-        # logging.info("MIManager: Detection queue processing thread stopped")
-        # print(f"🔧 [MIManager] Detection queue processing thread stopped")
+        logging.info("MIManager: Detection queue processing thread stopped")
+        print(f"🔧 [MIManager] Detection queue processing thread stopped")
     
     def _drain_detection_queue(self):
         """Drain all messages from detection queue non-blocking."""
@@ -792,7 +776,7 @@ class MIManager:
                     msg = self.detection_queue.get_nowait()
                 else:
                     msg = self.detection_queue.get(block=False)
-                # print(f"🔍 [MIManager] Received message from detection_queue: {msg}")
+                print(f"🔍 [MIManager] Received message from detection_queue: {msg}")
                 self._handle_detection_message(msg)
             except:
                 # No more messages available
@@ -801,7 +785,7 @@ class MIManager:
     def _handle_detection_message(self, msg):
         """Handle detection message from BCI system."""
         try:
-            # print(f"🔍 [MIManager] Processing detection message: {msg}")
+            print(f"🔍 [MIManager] Processing detection message: {msg}")
             
             # Extract MI detection information
             confidence = msg.get('confidence', msg.get('prob', 0.0))
@@ -815,18 +799,18 @@ class MIManager:
                 # Special handling for poor MI model: prediction 0.5 might indicate MI_GRASP
                 # Accept prediction >= 0.5 as positive MI detection
                 detected = (float(prediction) >= 0.5) and float(confidence) >= self.threshold
-                # print(f"🔍 [MIManager] Prediction-based detection: prediction={prediction} >= 0.5 = {float(prediction) >= 0.5}, confidence={confidence} >= {self.threshold} = {float(confidence) >= self.threshold}")
+                print(f"🔍 [MIManager] Prediction-based detection: prediction={prediction} >= 0.5 = {float(prediction) >= 0.5}, confidence={confidence} >= {self.threshold} = {float(confidence) >= self.threshold}")
             else:
                 # Fall back to confidence threshold only
                 detected = float(confidence) >= self.threshold
-                # print(f"🔍 [MIManager] Confidence-based detection: confidence={confidence} >= {self.threshold} = {detected}")
+                print(f"🔍 [MIManager] Confidence-based detection: confidence={confidence} >= {self.threshold} = {detected}")
             
             # Additional fallback: if confidence is 0 but prediction is 0.5, still consider it a weak positive
             if not detected and float(confidence) == 0.0 and prediction == 0.5:
                 detected = True
-                # print(f"🔍 [MIManager] Fallback detection: prediction=0.5 with confidence=0.0 accepted as weak positive")
+                print(f"🔍 [MIManager] Fallback detection: prediction=0.5 with confidence=0.0 accepted as weak positive")
             
-            # print(f"🎯 [MIManager] MI detection: detected={detected}, confidence={confidence:.3f}, threshold={self.threshold}, prediction={prediction}")
+            print(f"🎯 [MIManager] MI detection: detected={detected}, confidence={confidence:.3f}, threshold={self.threshold}, prediction={prediction}")
             
             # Store latest result (for compatibility)
             record = {
@@ -846,18 +830,16 @@ class MIManager:
             if detected and self._detection_callback:
                 try:
                     self._detection_callback(True, confidence, timestamp)
-                    # print(f"✅ [MIManager] Called detection callback for positive detection")
+                    print(f"✅ [MIManager] Called detection callback for positive detection")
                 except Exception as e:
-                    # logging.error(f"MIManager detection callback error: {e}")
-                    # print(f"❌ [MIManager] Detection callback error: {e}")
-                    pass
+                    logging.error(f"MIManager detection callback error: {e}")
+                    print(f"❌ [MIManager] Detection callback error: {e}")
             
-            # logging.info(f"MIManager detection processed -> detected={detected} conf={confidence:.3f}")
+            logging.info(f"MIManager detection processed -> detected={detected} conf={confidence:.3f}")
             
         except Exception as e:
-            # logging.error(f"MIManager _handle_detection_message error: {e}")
-            # print(f"❌ [MIManager] Message handling error: {e}")
-            pass
+            logging.error(f"MIManager _handle_detection_message error: {e}")
+            print(f"❌ [MIManager] Message handling error: {e}")
 
     def _loop(self, poll_interval: float):
         while self._running:
@@ -896,11 +878,11 @@ class MIManager:
                 prob = 1.0 if pred == 1 else 0.0
                 conf = prob
         else:
-            # logging.debug(f"MIManager received unsupported message type: {type(msg)}")
+            logging.debug(f"MIManager received unsupported message type: {type(msg)}")
             return
 
         if prob is None:
-            # logging.debug(f"MIManager could not derive probability from message: {msg}")
+            logging.debug(f"MIManager could not derive probability from message: {msg}")
             return
 
         detected = (prob >= self.threshold)
@@ -917,4 +899,4 @@ class MIManager:
             except Exception:
                 pass
 
-        # logging.info(f"MIManager msg processed -> detected={detected} conf={record['confidence']:.3f}")
+        logging.info(f"MIManager msg processed -> detected={detected} conf={record['confidence']:.3f}")

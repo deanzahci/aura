@@ -107,10 +107,10 @@ def load_subject_data_cached(file_path, cache_dir="cache", overwrite=False):
     cache_path = os.path.join(cache_dir, f"{subject_id}_features.joblib")
 
     if os.path.exists(cache_path) and not overwrite:
-        # print(f"[Cache HIT] Loaded cached features for {subject_id}")
+        print(f"[Cache HIT] Loaded cached features for {subject_id}")
         return joblib.load(cache_path)
 
-    # print(f"[Cache MISS] Computing features for {subject_id} ...")
+    print(f"[Cache MISS] Computing features for {subject_id} ...")
     data = loadmat(file_path)
     eeg = data['eeg'][0][0]
     fs = eeg['srate'][0][0]
@@ -129,7 +129,7 @@ def load_subject_data_cached(file_path, cache_dir="cache", overwrite=False):
 
     X, y = np.array(features), np.array(labels)
     joblib.dump((X, y), cache_path)
-    # print(f"[Cache SAVE] Features cached for {subject_id}")
+    print(f"[Cache SAVE] Features cached for {subject_id}")
     return X, y
 
 # === Cache trained models and scaler ===
@@ -146,13 +146,13 @@ def cache_trained_model(model, metrics, scaler, model_name, selected_names, cach
 
     if not os.path.exists(model_path):
         joblib.dump(model, model_path)
-        # print(f"[Cache SAVE] Model {model_name} saved.")
+        print(f"[Cache SAVE] Model {model_name} saved.")
     if not os.path.exists(metrics_path):
         joblib.dump(data, metrics_path)
-        # print(f"[Cache SAVE] Metrics for {model_name} saved.")
+        print(f"[Cache SAVE] Metrics for {model_name} saved.")
     if not os.path.exists(scaler_path): # Save the scaler
         joblib.dump(scaler, scaler_path)
-        # print(f"[Cache SAVE] Scaler for {model_name} saved.")
+        print(f"[Cache SAVE] Scaler for {model_name} saved.")
 
     return model_path, metrics_path, scaler_path
 
@@ -163,7 +163,7 @@ def load_cached_model(model_name, cache_dir="cache"):
     scaler_path = os.path.join(cache_dir, f"{model_name}_scaler.joblib") # New scaler path
 
     if os.path.exists(model_path) and os.path.exists(metrics_path) and os.path.exists(scaler_path):
-        # print(f"[Cache HIT] Model {model_name} loaded from cache.")
+        print(f"[Cache HIT] Model {model_name} loaded from cache.")
         model = joblib.load(model_path)
         metrics_data = joblib.load(metrics_path)
         metrics = metrics_data["metrics"]
@@ -171,7 +171,7 @@ def load_cached_model(model_name, cache_dir="cache"):
         scaler = joblib.load(scaler_path) # Load the scaler
         return model, metrics, features, scaler
     else:
-        # print(f"[Cache MISS] No cached model/scaler for {model_name}.")
+        print(f"[Cache MISS] No cached model/scaler for {model_name}.")
         return None, None, None, None
 
 # === Feature selection ===
@@ -225,7 +225,7 @@ if __name__ == "__main__":
         for subj in range(1, 53):  # Change number of subjects here
             subj_id = f"s{subj:02d}"
             path = f"data/EEG Raw Data/{subj_id}.mat"
-            # print(f"\n>> Processing {subj_id}")
+            print(f"\n>> Processing {subj_id}")
             try:
                 X, y = load_subject_data_cached(path)
                 f_log.write(f"\n=== {subj_id} ===\n")
@@ -315,4 +315,4 @@ if __name__ == "__main__":
         for sid, model_name, acc, metrics in summary:
             f.write(f"{sid}: Best Model - {model_name} | ({acc:.2f}%) Metrics: {metrics}\n")
 
-    # print("\n🎉 All done! Check logs/details.txt and logs/summary.txt")
+    print("\n🎉 All done! Check logs/details.txt and logs/summary.txt")

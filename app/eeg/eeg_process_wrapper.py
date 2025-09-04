@@ -21,8 +21,8 @@ def run_eeg_acquisition_process(eeg_config: Dict[str, Any], input_queue: Queue, 
 	"""
 	try:
 		# Ensure logging configured inside subprocess
-		# logging.basicConfig(level=# logging.INFO, format='[EEG CHILD %(process)d] %(asctime)s - %(levelname)s - %(message)s')
-		# print("[EEG DEBUG] run_eeg_acquisition_process invoked", flush=True)
+		logging.basicConfig(level=logging.INFO, format='[EEG CHILD %(process)d] %(asctime)s - %(levelname)s - %(message)s')
+		print("[EEG DEBUG] run_eeg_acquisition_process invoked", flush=True)
 		# Notify parent immediately that wrapper started
 		try:
 			output_queue.put({'type':'status','status':'debug','timestamp':__import__('time').time(),'data':{'phase':'wrapper_start'}})
@@ -40,8 +40,8 @@ def run_eeg_acquisition_process(eeg_config: Dict[str, Any], input_queue: Queue, 
 			output_queue.put({'type':'status','status':'debug','timestamp':__import__('time').time(),'data':{'phase':'instance_created'}})
 		except Exception:
 			pass
-		# logging.info("Starting EEG acquisition process...")
-		# print("[EEG DEBUG] About to call acquisition.start()", flush=True)
+		logging.info("Starting EEG acquisition process...")
+		print("[EEG DEBUG] About to call acquisition.start()", flush=True)
 		acquisition.start(input_queue, output_queue)
 		# If start returns (normally shouldn't until stop), notify parent
 		try:
@@ -50,7 +50,7 @@ def run_eeg_acquisition_process(eeg_config: Dict[str, Any], input_queue: Queue, 
 			pass
 
 	except Exception as e:
-		# logging.error(f"Failed to start EEG acquisition process: {e}")
+		logging.error(f"Failed to start EEG acquisition process: {e}")
 		# Notify the caller via output_queue if possible
 		try:
 			output_queue.put({'type': 'status', 'status': 'error', 'error': str(e), 'timestamp': __import__('time').time()})

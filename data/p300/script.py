@@ -128,7 +128,7 @@ def schedule_next():
 # End experiment
 def end_experiment():
     log_file.close()
-    # print("Experiment finished.")
+    print("Experiment finished.")
     root.destroy()
 
 # Initial schedule

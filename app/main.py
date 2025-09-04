@@ -46,9 +46,9 @@ class App(tk.Tk):
         # Attach detection queue and start queue processing for BCI integration
         self.mi.attach_detection_queue(self._mi_detection_queue)
         self.mi.start()  # Start queue processing immediately
-        # print("🔧 [App] MIManager initialized with detection_queue for BCI integration")
-        # print(f"🔧 [App] MIManager mode: {self.mi.get_mode()}")
-        # print("🔧 [App] MIManager queue processing started")
+        print("🔧 [App] MIManager initialized with detection_queue for BCI integration")
+        print(f"🔧 [App] MIManager mode: {self.mi.get_mode()}")
+        print("🔧 [App] MIManager queue processing started")
         
         # Allow overriding P300 detection confidence threshold via env var for testing
                 # For 80% accuracy model, optimal threshold is typically 0.65-0.70 (lowered from 0.75)
@@ -91,21 +91,20 @@ class App(tk.Tk):
     def destroy(self):
         """Clean shutdown of BCI components before app termination."""
         try:
-            # print("🔄 [App] Shutting down BCI components...")
+            print("🔄 [App] Shutting down BCI components...")
             
             # Stop MIManager
             if hasattr(self, 'mi') and self.mi:
                 self.mi.stop(wait=True)
-                # print("🔄 [App] MIManager stopped")
+                print("🔄 [App] MIManager stopped")
             
             # Stop BCIManager
             if hasattr(self, 'bci_manager') and self.bci_manager:
                 self.bci_manager.stop()
-                # print("🔄 [App] BCIManager stopped")
+                print("🔄 [App] BCIManager stopped")
                 
         except Exception as e:
-            # print(f"⚠️ [App] Error during cleanup: {e}")
-            pass
+            print(f"⚠️ [App] Error during cleanup: {e}")
         finally:
             super().destroy()
 
@@ -118,7 +117,7 @@ class App(tk.Tk):
             self._p300_run_count = 0
             self.object_id = None
             self.destination_id = None
-            # print("🔄 [App] Reset P300 run count and selections for new cycle")
+            print("🔄 [App] Reset P300 run count and selections for new cycle")
 
         # Clear all existing widgets to free memory
         for widget in self.winfo_children():
@@ -131,7 +130,7 @@ class App(tk.Tk):
     def _setup_real_bci(self):
         """Setup real BCI system with OpenBCI connection."""
         try:
-            # print("🔧 [DEBUG] Attempting to setup real BCI system...")
+            print("🔧 [DEBUG] Attempting to setup real BCI system...")
             # Configure for real OpenBCI connection
             eeg_config = {
                 # Use 16 channels so that manifest channel indices (e.g. 9,10,11...) are available
@@ -144,46 +143,45 @@ class App(tk.Tk):
                 'QUEUE_SIZE': 50,
             }
             
-            # print(f"🔧 [DEBUG] Creating BCIMultiprocessingManager with config: {eeg_config}")
+            print(f"🔧 [DEBUG] Creating BCIMultiprocessingManager with config: {eeg_config}")
             self.bci_manager = BCIMultiprocessingManager(eeg_config)
             self.bci_manager.add_result_callback(self._handle_bci_result)
             
-            # print("🔧 [DEBUG] Starting BCI manager...")
+            print("🔧 [DEBUG] Starting BCI manager...")
             if self.bci_manager.start():
-                # print("✅ Real BCI system started successfully")
-                # print("🔗 BCI → ARM: Connection established! Ready to send signals to arm.")
-                pass
+                print("✅ Real BCI system started successfully")
+                print("🔗 BCI → ARM: Connection established! Ready to send signals to arm.")
             else:
-                # print("❌❌❌ CRITICAL ERROR: Failed to start real BCI system ❌❌❌")
-                # print("🚨 [SYSTEM] OpenBCI connection failed - P300 detection will NOT work properly")
-                # print("🚨 [SYSTEM] This explains why only rectangle ID 0 is being detected!")
-                # print("🚨 [SYSTEM] Please check:")
-                # print("🚨 [SYSTEM]   1. OpenBCI device is connected via USB/Bluetooth")
-                # print("🚨 [SYSTEM]   2. Device drivers are installed")
-                # print("🚨 [SYSTEM]   3. No other applications are using the device")
-                # print("🔧 [DEBUG] BCI manager start() returned False")
-                # logging.error("Failed to start BCI manager; application will continue without BCI support")
+                print("❌❌❌ CRITICAL ERROR: Failed to start real BCI system ❌❌❌")
+                print("🚨 [SYSTEM] OpenBCI connection failed - P300 detection will NOT work properly")
+                print("🚨 [SYSTEM] This explains why only rectangle ID 0 is being detected!")
+                print("🚨 [SYSTEM] Please check:")
+                print("🚨 [SYSTEM]   1. OpenBCI device is connected via USB/Bluetooth")
+                print("🚨 [SYSTEM]   2. Device drivers are installed")
+                print("🚨 [SYSTEM]   3. No other applications are using the device")
+                print("🔧 [DEBUG] BCI manager start() returned False")
+                logging.error("Failed to start BCI manager; application will continue without BCI support")
                 self.bci_manager = None
                 
                 # Option to exit the application completely
                 import os
                 if os.getenv('EXIT_ON_BCI_FAILURE', 'false').lower() == 'true':
-                    # print("🚨 [SYSTEM] EXIT_ON_BCI_FAILURE=true - Terminating application")
+                    print("🚨 [SYSTEM] EXIT_ON_BCI_FAILURE=true - Terminating application")
                     self.destroy()
                     import sys
                     sys.exit(1)
                 
         except Exception as e:
-            # print(f"❌❌❌ CRITICAL ERROR: Exception setting up BCI: {e} ❌❌❌")
-            # print(f"🚨 [SYSTEM] BCI initialization failed with exception: {type(e).__name__}: {e}")
-            # print(f"� [SYSTEM] This explains why only rectangle ID 0 is being detected!")
-            # print(f"�🔧 [DEBUG] Exception details: {type(e).__name__}: {e}")
+            print(f"❌❌❌ CRITICAL ERROR: Exception setting up BCI: {e} ❌❌❌")
+            print(f"🚨 [SYSTEM] BCI initialization failed with exception: {type(e).__name__}: {e}")
+            print(f"� [SYSTEM] This explains why only rectangle ID 0 is being detected!")
+            print(f"�🔧 [DEBUG] Exception details: {type(e).__name__}: {e}")
             self.bci_manager = None
             
             # Option to exit the application completely
             import os
             if os.getenv('EXIT_ON_BCI_FAILURE', 'false').lower() == 'true':
-                # print("🚨 [SYSTEM] EXIT_ON_BCI_FAILURE=true - Terminating application")
+                print("🚨 [SYSTEM] EXIT_ON_BCI_FAILURE=true - Terminating application")
                 self.destroy()
                 import sys
                 sys.exit(1)
@@ -191,33 +189,31 @@ class App(tk.Tk):
     def _handle_bci_result(self, result):
         """Handle real BCI results and forward to appropriate managers."""
         model = result.get('model', 'Unknown')
-        # print(f"🔍 [FLOW] _handle_bci_result called: model={model}")
-        # print(f"🔍 [FLOW] Full BCI result: {result}")
+        print(f"🔍 [FLOW] _handle_bci_result called: model={model}")
+        print(f"🔍 [FLOW] Full BCI result: {result}")
         
         # Skip status messages - these are not detection results
         if result.get('type') == 'status':
-            # print(f"🔍 [FLOW] Skipping status message: {result.get('message', 'Unknown status')}")
+            print(f"🔍 [FLOW] Skipping status message: {result.get('message', 'Unknown status')}")
             if 'P300 model ready' in result.get('message', ''):
-                # print(f"2025-09-02 16:19:11,922 - INFO - Detected P300 model ready signal")
-                # print(f"2025-09-02 16:19:11,922 - INFO - Starting EEG acquisition after P300 ready")
-                pass
+                print(f"2025-09-02 16:19:11,922 - INFO - Detected P300 model ready signal")
+                print(f"2025-09-02 16:19:11,922 - INFO - Starting EEG acquisition after P300 ready")
             return
         
         if model == 'P300':
             # Forward P300 results to P300Manager
-            # print(f"🔍 [FLOW] Checking P300Manager: hasattr(p300)={hasattr(self, 'p300')}, detection_queue={getattr(self.p300, 'detection_queue', None) is not None if hasattr(self, 'p300') else 'N/A'}")
+            print(f"🔍 [FLOW] Checking P300Manager: hasattr(p300)={hasattr(self, 'p300')}, detection_queue={getattr(self.p300, 'detection_queue', None) is not None if hasattr(self, 'p300') else 'N/A'}")
             
             if hasattr(self, 'p300') and self.p300.detection_queue:
                 # Normalize potential legacy / inverted schemas
                 raw_pred = result.get('prediction')
                 raw_prob = result.get('probability')
                 raw_conf = result.get('confidence')
-                # print(f"🔍 [FLOW] Raw BCI values: prediction={raw_pred}, probability={raw_prob}, confidence={raw_conf}")
+                print(f"🔍 [FLOW] Raw BCI values: prediction={raw_pred}, probability={raw_prob}, confidence={raw_conf}")
                 
                 # Detect old wrapper ordering (prediction=probability float, confidence=class flag)
                 if (raw_prob is None and isinstance(raw_pred, float) and (raw_conf in (0.0, 1.0)) and raw_pred in (0.0, 0.5)):
-                    # logging.debug("Detected legacy P300 schema inversion; remapping fields")
-                    pass
+                    logging.debug("Detected legacy P300 schema inversion; remapping fields")
                 # Prefer explicit probability
                 prob = None
                 if isinstance(raw_prob, (int, float)):
@@ -246,20 +242,20 @@ class App(tk.Tk):
                     stimulus = result.get('detected_rect')
                 
                 # Enhanced validation and debugging
-                # print(f"🔍 [FLOW] BCI result keys: {list(result.keys())}")
-                # print(f"🔍 [FLOW] Raw stimulus values: stimulus_name={result.get('stimulus_name')}, stimulus={result.get('stimulus')}, detected_rect={result.get('detected_rect')}")
-                # print(f"🔍 [FLOW] Final stimulus extracted: {stimulus}")
+                print(f"🔍 [FLOW] BCI result keys: {list(result.keys())}")
+                print(f"🔍 [FLOW] Raw stimulus values: stimulus_name={result.get('stimulus_name')}, stimulus={result.get('stimulus')}, detected_rect={result.get('detected_rect')}")
+                print(f"🔍 [FLOW] Final stimulus extracted: {stimulus}")
                 
                 # CRITICAL FIX: If stimulus is not available, log error and skip processing
                 if stimulus is None:
-                    # print(f"🚨 [FLOW] ❌ P300 result DROPPED: Stimulus ID not found in BCI result")
-                    # print(f"🚨 [FLOW] ❌ Available keys: {list(result.keys())}")
-                    # print(f"🚨 [FLOW] ❌ Full result: {result}")
-                    # logging.error(f"P300 result dropped: No stimulus ID found. Keys: {list(result.keys())}")
+                    print(f"🚨 [FLOW] ❌ P300 result DROPPED: Stimulus ID not found in BCI result")
+                    print(f"🚨 [FLOW] ❌ Available keys: {list(result.keys())}")
+                    print(f"🚨 [FLOW] ❌ Full result: {result}")
+                    logging.error(f"P300 result dropped: No stimulus ID found. Keys: {list(result.keys())}")
                     return
                 
                 print(f"🎯 BCI → ARM: P300 signal detected! Stimulus={stimulus}, Probability={prob:.3f}, Prediction={'TARGET' if pred else 'NON-TARGET'}")
-                # print(f"🔍 [FLOW] Processed values: stimulus={stimulus}, prob={prob}, pred={pred}")
+                print(f"🔍 [FLOW] Processed values: stimulus={stimulus}, prob={prob}, pred={pred}")
                 
                 # Publish a message that contains both common key names so downstream
                 # consumers (P300Manager, bridges) can read whichever they expect.
@@ -272,19 +268,17 @@ class App(tk.Tk):
                     'stimulus_name': stimulus,
                 }
                 try:
-                    # print(f"🔍 [FLOW] Putting message to P300Manager.detection_queue: {msg}")
+                    print(f"🔍 [FLOW] Putting message to P300Manager.detection_queue: {msg}")
                     self.p300.detection_queue.put(msg)
-                    # print(f"🔍 [FLOW] ✅ Message successfully queued to P300Manager")
+                    print(f"🔍 [FLOW] ✅ Message successfully queued to P300Manager")
                 except Exception as e:
                     # If putting to queue fails, log and continue
-                    # print(f"🔍 [FLOW] ❌ Failed to put P300 message into detection_queue: {e}")
-                    # logging.debug("Failed to put P300 message into detection_queue")
-                    pass
+                    print(f"🔍 [FLOW] ❌ Failed to put P300 message into detection_queue: {e}")
+                    logging.debug("Failed to put P300 message into detection_queue")
             else:
-                # print(f"�🚨🚨 CRITICAL: P300Manager not ready - ML signal DROPPED! 🚨🚨🚨")
-                # print(f"🚨 [SYSTEM] P300Manager detection_queue is not available")
-                # print(f"🚨 [SYSTEM] This means real BCI signals are being lost!")
-                pass
+                print(f"�🚨🚨 CRITICAL: P300Manager not ready - ML signal DROPPED! 🚨🚨🚨")
+                print(f"🚨 [SYSTEM] P300Manager detection_queue is not available")
+                print(f"🚨 [SYSTEM] This means real BCI signals are being lost!")
         elif model == 'MI':
             # Forward MI results to MIManager via the new detection_queue system (similar to P300)
             if hasattr(self, 'mi') and hasattr(self.mi, 'detection_queue') and self.mi.detection_queue:
@@ -292,8 +286,8 @@ class App(tk.Tk):
                 class_name = result.get('class_name', 'unknown')
                 prediction = result.get('prediction', 0)
                 
-                # print(f"🎯 BCI → ARM: MI signal detected! Class={class_name}, Confidence={conf:.3f}, Prediction={prediction}")
-                # print(f"🔍 [FLOW] Forwarding MI result to MIManager.detection_queue")
+                print(f"🎯 BCI → ARM: MI signal detected! Class={class_name}, Confidence={conf:.3f}, Prediction={prediction}")
+                print(f"🔍 [FLOW] Forwarding MI result to MIManager.detection_queue")
                 
                 # Record the detection
                 self._on_mi_detected(prediction == 1, conf, class_name)
@@ -308,19 +302,17 @@ class App(tk.Tk):
                 }
                 
                 try:
-                    # print(f"🔍 [FLOW] Putting message to MIManager.detection_queue: {msg}")
+                    print(f"🔍 [FLOW] Putting message to MIManager.detection_queue: {msg}")
                     self.mi.detection_queue.put(msg)
-                    # print(f"🔍 [FLOW] ✅ MI result successfully queued to MIManager")
+                    print(f"🔍 [FLOW] ✅ MI result successfully queued to MIManager")
                 except Exception as e:
-                    # print(f"🔍 [FLOW] ❌ Failed to put MI message into detection_queue: {e}")
-                    # logging.debug("Failed to put MI message into detection_queue")
-                    pass
+                    print(f"🔍 [FLOW] ❌ Failed to put MI message into detection_queue: {e}")
+                    logging.debug("Failed to put MI message into detection_queue")
             else:
-                # print(f"🚨🚨 CRITICAL: MIManager detection_queue not ready - MI signal DROPPED! 🚨🚨🚨")
-                # print(f"🚨 [SYSTEM] MIManager.detection_queue is not available")
-                # print(f"🚨 [SYSTEM] This means real MI BCI signals are being lost!")
-                # print(f"🚨 [SYSTEM] MIManager mode: {getattr(self.mi, 'detection_mode', 'unknown') if hasattr(self, 'mi') else 'no MI manager'}")
-                pass
+                print(f"🚨🚨 CRITICAL: MIManager detection_queue not ready - MI signal DROPPED! 🚨🚨🚨")
+                print(f"🚨 [SYSTEM] MIManager.detection_queue is not available")
+                print(f"🚨 [SYSTEM] This means real MI BCI signals are being lost!")
+                print(f"🚨 [SYSTEM] MIManager mode: {getattr(self.mi, 'detection_mode', 'unknown') if hasattr(self, 'mi') else 'no MI manager'}")
 
     def _on_p300_detected(self, detected_rect: int, confidence: float, slot: str = None):
         """Called by P300Manager when a positive detection occurs.
@@ -352,18 +344,16 @@ class App(tk.Tk):
             # Schedule a lightweight UI-safe update (print for now)
             try:
                 # Show the most recent detection summary
-                # self.after(0, lambda: print(f"App: P300 detected rect={idx} slot={slot} conf={conf:.3f}"))
-                pass
+                self.after(0, lambda: print(f"App: P300 detected rect={idx} slot={slot} conf={conf:.3f}"))
             except Exception:
                 pass
         except Exception as e:
-            # logging.debug(f"_on_p300_detected error: {e}")
-            pass
+            logging.debug(f"_on_p300_detected error: {e}")
 
     def _on_mi_detected(self, detected: bool, confidence: float, class_name: str = None):
         """Called when MI detection occurs. Store detection info for debugging."""
         try:
-            # print(f"🎯 [App] MI detection: detected={detected}, confidence={confidence:.3f}, class={class_name}")
+            print(f"🎯 [App] MI detection: detected={detected}, confidence={confidence:.3f}, class={class_name}")
             # Store latest MI detection for debugging/monitoring
             self._latest_mi_detection = {
                 'timestamp': time.time(),
@@ -372,8 +362,7 @@ class App(tk.Tk):
                 'class_name': class_name or 'unknown'
             }
         except Exception as e:
-            # logging.debug(f"_on_mi_detected error: {e}")
-            pass
+            logging.debug(f"_on_mi_detected error: {e}")
 
 class PageStart(ttk.Frame):
     """
@@ -425,12 +414,12 @@ class PageStart(ttk.Frame):
 
         def _stimulus_callback(stimulus_rect):
             # Notify BCI manager about current stimulus
-            # print(f"🔍 [FLOW] _stimulus_callback called: stimulus_rect={stimulus_rect}")
+            print(f"🔍 [FLOW] _stimulus_callback called: stimulus_rect={stimulus_rect}")
             if self.parent.bci_manager:
                 self.parent.bci_manager.set_current_stimulus(stimulus_rect)
 
-        # print(f"🔍 [FLOW] PageStart: Setting up P300Manager with detection_queue={self.detection_queue}")
-        # print(f"🔍 [FLOW] PageStart: P300Manager current detection_queue={getattr(self.p300, 'detection_queue', 'None')}")
+        print(f"🔍 [FLOW] PageStart: Setting up P300Manager with detection_queue={self.detection_queue}")
+        print(f"🔍 [FLOW] PageStart: P300Manager current detection_queue={getattr(self.p300, 'detection_queue', 'None')}")
         
         self.blink_thread = threading.Thread(
             target=self.p300.start,
@@ -445,14 +434,14 @@ class PageStart(ttk.Frame):
             self.p300.confidence_threshold = 0.50  # Lower threshold for PageStart
             # default start target is the first rectangle (index 0)
             self.p300.target_rec_id = 0
-            # print(f"🔍 [FLOW] PageStart: P300Manager configured - threshold={self.p300.confidence_threshold}, target_rec_id={self.p300.target_rec_id}")
+            print(f"🔍 [FLOW] PageStart: P300Manager configured - threshold={self.p300.confidence_threshold}, target_rec_id={self.p300.target_rec_id}")
         except Exception:
             pass
         self.blink_thread.start()
-        # print(f"🔍 [FLOW] PageStart: Blink thread started")
+        print(f"🔍 [FLOW] PageStart: Blink thread started")
         
         # Verify P300Manager detection_queue is now set
-        # print(f"🔍 [FLOW] PageStart: After start() - P300Manager detection_queue={getattr(self.p300, 'detection_queue', 'None') is not None}")
+        print(f"🔍 [FLOW] PageStart: After start() - P300Manager detection_queue={getattr(self.p300, 'detection_queue', 'None') is not None}")
 
         # Start polling to detect when the blink thread finishes and then move to next page
         # Use this Frame's after so callbacks run on the Tk mainloop
@@ -470,13 +459,11 @@ class PageStart(ttk.Frame):
                     stop_reason = getattr(self.p300, 'stop_reason', None)
                     cycle_count = getattr(self.p300, '_stim_cycle_count', None)
                     det_log = list(getattr(self.p300, '_detection_trigger_log', []) )[-3:]
-                    # print(f"🔄 PageStart: Blink thread finished (stop_reason={stop_reason}, cycles={cycle_count}) -> Transitioning to PageSelect...")
-                    # print(f"🔄 PageStart: Last detection evaluations (tail): {det_log}")
+                    print(f"🔄 PageStart: Blink thread finished (stop_reason={stop_reason}, cycles={cycle_count}) -> Transitioning to PageSelect...")
+                    print(f"🔄 PageStart: Last detection evaluations (tail): {det_log}")
                 except Exception:
-                    # print("🔄 PageStart: Blink thread finished (instrumentation error) -> Transitioning to PageSelect...")
-                    pass
+                    print("🔄 PageStart: Blink thread finished (instrumentation error) -> Transitioning to PageSelect...")
                 # Schedule the page update on the App instance (parent) shortly after
-                print("P300 detected; proceed to start application")
                 self.parent.after(10, lambda: self.parent.update_page(PageSelect))
             else:
                 # Keep polling until the thread finishes
@@ -502,7 +489,7 @@ class PageSelect(ttk.Frame):
     def __init__(self, parent):
         super().__init__(parent)
         self.parent = parent  # needed for after / navigation
-        # print("✅ PageSelect: Successfully transitioned from PageStart!")
+        print("✅ PageSelect: Successfully transitioned from PageStart!")
         self.p300 = parent.p300
         self.conf = parent.conf
         self.columnconfigure(0, weight=1)
@@ -535,7 +522,7 @@ class PageSelect(ttk.Frame):
         # through _handle_bci_result callback
         
         # Add initial delay before starting first P300 run
-        # print(f"🔄 PageSelect: Waiting {self._initial_delay_seconds} seconds before starting first run")
+        print(f"🔄 PageSelect: Waiting {self._initial_delay_seconds} seconds before starting first run")
         self.after(int(self._initial_delay_seconds * 1000), self._start_next_p300_run)
 
     def _update_ui_text_for_run(self):
@@ -557,40 +544,37 @@ class PageSelect(ttk.Frame):
         try:
             self.heading_label.config(text=heading_text)
             self.instruction_label.config(text=instruction_text)
-            # print(f"🎨 [PageSelect] Updated UI text: '{heading_text}' | '{instruction_text}'")
+            print(f"🎨 [PageSelect] Updated UI text: '{heading_text}' | '{instruction_text}'")
         except Exception as e:
-            # print(f"⚠️ [PageSelect] Failed to update UI text: {e}")
-            pass
+            print(f"⚠️ [PageSelect] Failed to update UI text: {e}")
 
     def _start_next_p300_run(self):
         start_time = time.time()
-        # print(f"🚀 [PageSelect] _start_next_p300_run called at {start_time:.3f}, current run count: {self.parent._p300_run_count}")
+        print(f"🚀 [PageSelect] _start_next_p300_run called at {start_time:.3f}, current run count: {self.parent._p300_run_count}")
         
         # DEBUG: Check BCI manager status
         if hasattr(self.parent, 'bci_manager') and self.parent.bci_manager:
-            # print(f"🔍 [DEBUG] BCI Manager is ACTIVE and running")
-            pass
+            print(f"🔍 [DEBUG] BCI Manager is ACTIVE and running")
         else:
-            # print(f"�🚨🚨 CRITICAL: BCI Manager is NOT ACTIVE! 🚨🚨🚨")
-            # print(f"🚨 [SYSTEM] This is WHY only rectangle ID 0 is being detected!")
-            # print(f"🚨 [SYSTEM] Without real BCI signals, P300 detection falls back to default behavior")
-            # print(f"🚨 [SYSTEM] Real ML predictions are NOT being received!")
-            pass
+            print(f"�🚨🚨 CRITICAL: BCI Manager is NOT ACTIVE! 🚨🚨🚨")
+            print(f"🚨 [SYSTEM] This is WHY only rectangle ID 0 is being detected!")
+            print(f"🚨 [SYSTEM] Without real BCI signals, P300 detection falls back to default behavior")
+            print(f"🚨 [SYSTEM] Real ML predictions are NOT being received!")
         
         # Update UI text for the current run
         self._update_ui_text_for_run()
         
         # If we've completed two runs, proceed to PageMove
         if self.parent._p300_run_count >= 2:
-            # print("🔜 PageSelect: Completed both P300 runs, moving to PageMove")
+            print("🔜 PageSelect: Completed both P300 runs, moving to PageMove")
             # DISABLED: Auto-advance based on run count - wait for actual P300 detection
             # self.parent.after(10, lambda: self.parent.update_page(PageMove))
-            # print("🔄 PageSelect: Auto-advance disabled - waiting for P300 detection to proceed")
+            print("🔄 PageSelect: Auto-advance disabled - waiting for P300 detection to proceed")
             return
 
-        # print(f"🎯 [PageSelect] Starting P300 run {self.parent._p300_run_count + 1} ({'object' if self.parent._p300_run_count == 0 else 'destination'} selection)")
-        # print(f"🎯 [PageSelect] Canvas rectangles: {self.rec_ids}")
-        # print(f"🎯 [PageSelect] P300 threshold: {getattr(self.parent, '_p300_conf_threshold', 'unknown')}")
+        print(f"🎯 [PageSelect] Starting P300 run {self.parent._p300_run_count + 1} ({'object' if self.parent._p300_run_count == 0 else 'destination'} selection)")
+        print(f"🎯 [PageSelect] Canvas rectangles: {self.rec_ids}")
+        print(f"🎯 [PageSelect] P300 threshold: {getattr(self.parent, '_p300_conf_threshold', 'unknown')}")
 
         # Store run start time for interval tracking
         if not hasattr(self, '_run_start_times'):
@@ -599,42 +583,42 @@ class PageSelect(ttk.Frame):
         
         if len(self._run_start_times) > 1:
             interval = start_time - self._run_start_times[-2]
-            # print(f"⏱️ [PageSelect] Time since last run start: {interval:.2f} seconds")
+            print(f"⏱️ [PageSelect] Time since last run start: {interval:.2f} seconds")
 
         # Start a model bridge thread for this page if the main app doesn't provide one
         # (PageStart had a simulated bridge; here we reuse the detection_queue)
         # Attach a result callback to capture positive detections
         def result_callback(detected_rect, confidence):
             detection_time = time.time()
-            # print(f"🎯 [PageSelect] result_callback called at {detection_time:.3f}: detected_rect={detected_rect}, confidence={confidence:.3f}")
-            # print(f"🎯 [PageSelect] Current run count: {self.parent._p300_run_count}")
-            # print(f"⏱️ [PageSelect] Time from run start to detection: {detection_time - start_time:.2f} seconds")
+            print(f"🎯 [PageSelect] result_callback called at {detection_time:.3f}: detected_rect={detected_rect}, confidence={confidence:.3f}")
+            print(f"🎯 [PageSelect] Current run count: {self.parent._p300_run_count}")
+            print(f"⏱️ [PageSelect] Time from run start to detection: {detection_time - start_time:.2f} seconds")
             
             if self.parent._p300_run_count == 0:
                 self.parent.object_id = detected_rect
-                # print(f'🎯 [PageSelect] OBJECT SELECTED: ID={detected_rect}, confidence={confidence:.3f}')
-                # print('SELECTEDED ID ISSSSSSSSSS: ', detected_rect, " \n\n\n")
-                # logging.info(f"PageSelect: Selected object_id={detected_rect} (conf={confidence:.3f})")
+                print(f'🎯 [PageSelect] OBJECT SELECTED: ID={detected_rect}, confidence={confidence:.3f}')
+                print('SELECTEDED ID ISSSSSSSSSS: ', detected_rect, " \n\n\n")
+                logging.info(f"PageSelect: Selected object_id={detected_rect} (conf={confidence:.3f})")
                 # Increment counter after object selection
                 self.parent._p300_run_count += 1
-                # print(f"🔄 [PageSelect] Updated run count to {self.parent._p300_run_count} after object selection")
+                print(f"🔄 [PageSelect] Updated run count to {self.parent._p300_run_count} after object selection")
             else:
                 self.parent.destination_id = detected_rect
-                # print(f'🎯 [PageSelect] DESTINATION SELECTED: ID={detected_rect}, confidence={confidence:.3f}')
-                # print("DESTINATTION ID ISSSSSSS: ", detected_rect, "\n\n\n")
-                # logging.info(f"PageSelect: Selected destination_id={detected_rect} (conf={confidence:.3f})")
+                print(f'🎯 [PageSelect] DESTINATION SELECTED: ID={detected_rect}, confidence={confidence:.3f}')
+                print("DESTINATTION ID ISSSSSSS: ", detected_rect, "\n\n\n")
+                logging.info(f"PageSelect: Selected destination_id={detected_rect} (conf={confidence:.3f})")
                 # Increment counter after destination selection
                 self.parent._p300_run_count += 1
-                # print(f"🔄 [PageSelect] Updated run count to {self.parent._p300_run_count} after destination selection")
+                print(f"🔄 [PageSelect] Updated run count to {self.parent._p300_run_count} after destination selection")
                 # Both object and destination selected - proceed to PageMove
-                # print("🔜 PageSelect: P300 detected both selections, moving to PageMove")
+                print("🔜 PageSelect: P300 detected both selections, moving to PageMove")
                 self.parent.after(500, lambda: self.parent.update_page(PageMove))
 
         # Wrap the page callback and the App-level callback so both receive detections
         def combined_callback(detected_rect, confidence):
-            # print(f"🔍 [PageSelect] combined_callback called: detected_rect={detected_rect}, confidence={confidence:.3f}")
-            # print(f"🔍 [PageSelect] self.rec_ids={self.rec_ids}")
-            # print(f"🔍 [PageSelect] _p300_run_count={self.parent._p300_run_count}")
+            print(f"🔍 [PageSelect] combined_callback called: detected_rect={detected_rect}, confidence={confidence:.3f}")
+            print(f"🔍 [PageSelect] self.rec_ids={self.rec_ids}")
+            print(f"🔍 [PageSelect] _p300_run_count={self.parent._p300_run_count}")
             
             # Rectangle position mapping for user reference:
             position_map = {
@@ -645,51 +629,47 @@ class PageSelect(ttk.Frame):
             }
             
             if detected_rect in position_map:
-                # print(f"🔍 [PageSelect] detected_rect {detected_rect} is at {position_map[detected_rect]}")
-                pass
+                print(f"🔍 [PageSelect] detected_rect {detected_rect} is at {position_map[detected_rect]}")
             
             # Normalize detected_rect to this page's rectangle index
             try:
                 if detected_rect in self.rec_ids:
                     norm = self.rec_ids.index(detected_rect)
                     position = ["top-left", "top-right", "bottom-left", "bottom-right"][norm]
-                    # print(f"🔍 [PageSelect] detected_rect {detected_rect} found in rec_ids at index {norm} ({position})")
+                    print(f"🔍 [PageSelect] detected_rect {detected_rect} found in rec_ids at index {norm} ({position})")
                 else:
                     try:
                         norm = int(detected_rect) % len(self.rec_ids)
                         position = ["top-left", "top-right", "bottom-left", "bottom-right"][norm]
-                        # print(f"🔍 [PageSelect] detected_rect {detected_rect} not in rec_ids, normalized to {norm} ({position})")
+                        print(f"🔍 [PageSelect] detected_rect {detected_rect} not in rec_ids, normalized to {norm} ({position})")
                     except Exception as e:
                         norm = 0
-                        # print(f"🔍 [PageSelect] Error normalizing detected_rect {detected_rect}: {e}, defaulting to 0 (top-left)")
+                        print(f"🔍 [PageSelect] Error normalizing detected_rect {detected_rect}: {e}, defaulting to 0 (top-left)")
             except Exception as e:
                 norm = 0
-                # print(f"🔍 [PageSelect] Exception in normalization: {e}, defaulting to 0 (top-left)")
+                print(f"🔍 [PageSelect] Exception in normalization: {e}, defaulting to 0 (top-left)")
 
-            # print(f"🔍 [PageSelect] Final normalized rect: {norm} = {['top-left', 'top-right', 'bottom-left', 'bottom-right'][norm]}")
+            print(f"🔍 [PageSelect] Final normalized rect: {norm} = {['top-left', 'top-right', 'bottom-left', 'bottom-right'][norm]}")
 
             try:
                 result_callback(norm, confidence)
             except Exception as e:
-                # print(f"🔍 [PageSelect] Error in result_callback: {e}")
-                pass
+                print(f"🔍 [PageSelect] Error in result_callback: {e}")
             try:
                 # Forward to App-level storage callback
                 slot = 'object' if self.parent._p300_run_count == 0 else 'destination'
                 self.parent._on_p300_detected(norm, confidence, slot=slot)
             except Exception as e:
-                pass
-                # print(f"🔍 [PageSelect] Error in _on_p300_detected: {e}")
+                print(f"🔍 [PageSelect] Error in _on_p300_detected: {e}")
         
         def _stimulus_callback(stimulus_rect):
-            # print(f"💡 [PageSelect] Stimulus callback: rect={stimulus_rect}")
+            print(f"💡 [PageSelect] Stimulus callback: rect={stimulus_rect}")
             # Notify BCI manager about current stimulus
             if self.parent.bci_manager:
-                # print(f"💡 [PageSelect] Setting stimulus {stimulus_rect} in BCI manager")
+                print(f"💡 [PageSelect] Setting stimulus {stimulus_rect} in BCI manager")
                 self.parent.bci_manager.set_current_stimulus(stimulus_rect)
             else:
-                pass
-                # print(f"💡 [PageSelect] No BCI manager available")
+                print(f"💡 [PageSelect] No BCI manager available")
 
         # Start blinking in background thread and poll for completion
         # Accept any rectangle as a stop condition for selection
@@ -697,18 +677,17 @@ class PageSelect(ttk.Frame):
         try:
             self.parent.p300.confidence_threshold = float(getattr(self.parent, '_p300_conf_threshold', 0.0))
             self.parent.p300.target_rec_id = 0
-            # print(f"🔧 [PageSelect] P300 Manager configured: threshold={self.parent.p300.confidence_threshold}, target_rec_id={self.parent.p300.target_rec_id}")
+            print(f"🔧 [PageSelect] P300 Manager configured: threshold={self.parent.p300.confidence_threshold}, target_rec_id={self.parent.p300.target_rec_id}")
         except Exception as e:
-            pass
-            # print(f"🔧 [PageSelect] Error configuring P300 Manager: {e}")
+            print(f"🔧 [PageSelect] Error configuring P300 Manager: {e}")
             
         # CRITICAL: Reset P300Manager state before each run to prevent stimulus carryover
-        # print(f"🔄 [PageSelect] Resetting P300Manager state before run...")
+        print(f"🔄 [PageSelect] Resetting P300Manager state before run...")
         try:
             # Stop any existing P300 process
             if hasattr(self.parent.p300, 'stop'):
                 self.parent.p300.stop()
-                # print(f"🔄 [PageSelect] Stopped existing P300 process")
+                print(f"🔄 [PageSelect] Stopped existing P300 process")
             
             # Wait a moment for full stop
             time.sleep(0.1)
@@ -716,33 +695,32 @@ class PageSelect(ttk.Frame):
             # Reset P300Manager internal state
             if hasattr(self.parent.p300, 'reset_state'):
                 self.parent.p300.reset_state()
-                # print(f"🔄 [PageSelect] Called reset_state on P300Manager")
+                print(f"🔄 [PageSelect] Called reset_state on P300Manager")
                 
             # Clear any stale stimulus settings
             if self.parent.bci_manager:
                 self.parent.bci_manager.set_current_stimulus(None)
-                # print(f"🔄 [PageSelect] Cleared stimulus in BCI manager")
+                print(f"🔄 [PageSelect] Cleared stimulus in BCI manager")
                 
             # Force garbage collection to clean up any stale state
             import gc
             gc.collect()
-            # print(f"🔄 [PageSelect] Forced garbage collection")
+            print(f"🔄 [PageSelect] Forced garbage collection")
             
             # Small delay to ensure clean state
             time.sleep(0.2)
             
         except Exception as e:
-            pass
-            # print(f"🔄 [PageSelect] Warning: Error during P300 reset: {e}")
+            print(f"🔄 [PageSelect] Warning: Error during P300 reset: {e}")
 
-        # print(f"🔧 [PageSelect] Attaching detection queue with accept_any_target=True")
+        print(f"🔧 [PageSelect] Attaching detection queue with accept_any_target=True")
         self.parent.p300.attach_detection_queue(self.detection_queue, accept_any_target=True, result_callback=combined_callback, stimulus_callback=_stimulus_callback)
         
-        # print(f"🔧 [PageSelect] Starting blink thread with parameters:")
-        # print(f"🔧 [PageSelect]   - canvas: {self.canvas}")
-        # print(f"🔧 [PageSelect]   - rec_ids: {self.rec_ids}")
-        # print(f"🔧 [PageSelect]   - confidence_threshold: {self.parent._p300_conf_threshold}")
-        # print(f"🔧 [PageSelect]   - accept_any_target: True")
+        print(f"🔧 [PageSelect] Starting blink thread with parameters:")
+        print(f"🔧 [PageSelect]   - canvas: {self.canvas}")
+        print(f"🔧 [PageSelect]   - rec_ids: {self.rec_ids}")
+        print(f"🔧 [PageSelect]   - confidence_threshold: {self.parent._p300_conf_threshold}")
+        print(f"🔧 [PageSelect]   - accept_any_target: True")
         
         self.blink_thread = threading.Thread(
             target=self.parent.p300.start,
@@ -751,7 +729,7 @@ class PageSelect(ttk.Frame):
             daemon=True
         )
         self.blink_thread.start()
-        # print(f"🔧 [PageSelect] Blink thread started, polling for completion...")
+        print(f"🔧 [PageSelect] Blink thread started, polling for completion...")
         # Poll for blink thread completion; when done, increment counter and start next
         self.after(100, self._check_p300_blink_thread)
 
@@ -761,23 +739,22 @@ class PageSelect(ttk.Frame):
                 # Completed one run - but don't increment counter here since it's handled in result_callback
                 completion_time = time.time()
                 current_run = self.parent._p300_run_count  # Already updated in result_callback
-                # print(f"🔁 PageSelect: Completed P300 run {current_run} at {completion_time:.3f}")
-                # print(f"🔁 PageSelect: Current object_id={getattr(self.parent, 'object_id', 'None')}")
-                # print(f"🔁 PageSelect: Current destination_id={getattr(self.parent, 'destination_id', 'None')}")
+                print(f"🔁 PageSelect: Completed P300 run {current_run} at {completion_time:.3f}")
+                print(f"🔁 PageSelect: Current object_id={getattr(self.parent, 'object_id', 'None')}")
+                print(f"🔁 PageSelect: Current destination_id={getattr(self.parent, 'destination_id', 'None')}")
                 # Add configurable delay before next run to allow user to prepare for different selection
                 wait_duration = self._run_interval_seconds  # Use configurable interval
-                # print(f"🔁 PageSelect: Waiting {wait_duration} seconds before next run...")
-                # print(f"🔁 PageSelect: Next run will start at approximately {completion_time + wait_duration:.3f}")
+                print(f"🔁 PageSelect: Waiting {wait_duration} seconds before next run...")
+                print(f"🔁 PageSelect: Next run will start at approximately {completion_time + wait_duration:.3f}")
                 self.after(int(wait_duration * 1000), self._start_next_p300_run)
             else:
                 self.after(100, self._check_p300_blink_thread)
         except Exception as e:
-            # print(f"🔁 PageSelect: Error in _check_p300_blink_thread: {e}")
+            print(f"🔁 PageSelect: Error in _check_p300_blink_thread: {e}")
             try:
                 self.after(200, self._check_p300_blink_thread)
             except Exception as e2:
-                pass
-                # print(f"🔁 PageSelect: Error in recovery: {e2}")
+                print(f"🔁 PageSelect: Error in recovery: {e2}")
 
     def place_rectangles(self):
         self.canvas = tk.Canvas(self, width=self.conf.P300.width, height=self.conf.P300.height, bg=self.conf.P300.canvas_bg)
@@ -799,18 +776,18 @@ class PageSelect(ttk.Frame):
         # Bottom-right
         rec_4 = self.canvas.create_rectangle(canvas_width - rec_width - gap, canvas_height - rec_height - gap, canvas_width - gap, canvas_height - gap, fill=self.conf.P300.rec_basic_color)
         self.rec_ids = [rec_1, rec_2, rec_3, rec_4]
-        # print(f"🎨 [PageSelect] Rectangle layout created:")
-        # print(f"🎨 [PageSelect] rec_1 (top-left): ID={rec_1}")
-        # print(f"🎨 [PageSelect] rec_2 (top-right): ID={rec_2}")
-        # print(f"🎨 [PageSelect] rec_3 (bottom-left): ID={rec_3}")
-        # print(f"🎨 [PageSelect] rec_4 (bottom-right): ID={rec_4}")
-        # print(f"🎨 [PageSelect] rec_ids list: {self.rec_ids}")
-        # print(f"🎨 [PageSelect] Canvas size: {self.conf.P300.width}x{self.conf.P300.height}")
-        # print(f"🎨 [PageSelect] Rectangle mapping:")
-        # print(f"🎨 [PageSelect]   Index 0 -> Rectangle ID {rec_1} (top-left)")
-        # print(f"🎨 [PageSelect]   Index 1 -> Rectangle ID {rec_2} (top-right)") 
-        # print(f"🎨 [PageSelect]   Index 2 -> Rectangle ID {rec_3} (bottom-left)")
-        # print(f"🎨 [PageSelect]   Index 3 -> Rectangle ID {rec_4} (bottom-right)")
+        print(f"🎨 [PageSelect] Rectangle layout created:")
+        print(f"🎨 [PageSelect] rec_1 (top-left): ID={rec_1}")
+        print(f"🎨 [PageSelect] rec_2 (top-right): ID={rec_2}")
+        print(f"🎨 [PageSelect] rec_3 (bottom-left): ID={rec_3}")
+        print(f"🎨 [PageSelect] rec_4 (bottom-right): ID={rec_4}")
+        print(f"🎨 [PageSelect] rec_ids list: {self.rec_ids}")
+        print(f"🎨 [PageSelect] Canvas size: {self.conf.P300.width}x{self.conf.P300.height}")
+        print(f"🎨 [PageSelect] Rectangle mapping:")
+        print(f"🎨 [PageSelect]   Index 0 -> Rectangle ID {rec_1} (top-left)")
+        print(f"🎨 [PageSelect]   Index 1 -> Rectangle ID {rec_2} (top-right)") 
+        print(f"🎨 [PageSelect]   Index 2 -> Rectangle ID {rec_3} (bottom-left)")
+        print(f"🎨 [PageSelect]   Index 3 -> Rectangle ID {rec_4} (bottom-right)")
 
 class PageMove(ttk.Frame):
     """
@@ -838,8 +815,8 @@ class PageMove(ttk.Frame):
         
         # Set up MI detection callback to use the App-level MIManager
         self._setup_mi_detection_callback()
-        # print("🔄 [PageMove] Using App-level MIManager for MI detection integration")
-        # print(f"🎯 [PageMove] Arm control stage: {self._arm_stage}")
+        print("🔄 [PageMove] Using App-level MIManager for MI detection integration")
+        print(f"🎯 [PageMove] Arm control stage: {self._arm_stage}")
         
         # Update initial UI for pick stage
         self._update_ui_for_stage()
@@ -852,13 +829,13 @@ class PageMove(ttk.Frame):
         ttk.Label(self, text="Arm is moving", anchor="center").grid(row=0, column=0, padx=10, pady=10, sticky="ew")
         # Enable real arm control
         if not is_picked_up:
-            print("ARM: Executing PICK command from BCI signal")
+            print("🤖 ARM: Executing PICK command from BCI signal")
             self.parent.arm.pick()
         else:
-            print("ARM: Executing DROP command from BCI signal")
+            print("🤖 ARM: Executing DROP command from BCI signal")
             self.parent.arm.drop()
         if not is_picked_up and hasattr(self.parent, 'destination_id'):
-            # print(f"🤖 ARM: Moving to deposit {self.parent.destination_id} from BCI signal")
+            print(f"🤖 ARM: Moving to deposit {self.parent.destination_id} from BCI signal")
             self.parent.arm.go_to_deposit(self.parent.destination_id)
     
     def detect_mi(self):
@@ -884,19 +861,19 @@ class PageMove(ttk.Frame):
         
         # Verify MIManager is in detection_queue mode
         if self.parent.mi.get_mode() != 'queue':
-            # print("🚨 [PageMove] ERROR: MIManager not in queue mode!")
-            # print(f"🚨 [PageMove] Current mode: {self.parent.mi.get_mode()}")
-            # print("🚨 [PageMove] PageMove requires MIManager in queue mode for BCI integration")
+            print("🚨 [PageMove] ERROR: MIManager not in queue mode!")
+            print(f"🚨 [PageMove] Current mode: {self.parent.mi.get_mode()}")
+            print("🚨 [PageMove] PageMove requires MIManager in queue mode for BCI integration")
             return
         
         def on_detection(detected: bool, confidence: float, ts: float):
             if detected and not self._stage_completed:
                 self._stage_completed = True  # Prevent multiple triggers
-                # print(f"🎯 BCI → ARM: MI detection triggered! Stage={self._arm_stage}, Confidence={confidence:.3f}")
+                print(f"🎯 BCI → ARM: MI detection triggered! Stage={self._arm_stage}, Confidence={confidence:.3f}")
                 
                 if self._arm_stage == 'pick':
                     # Stage 1: Pick sequence
-                    self.status_lbl.config(text=f"Executing PICK")
+                    self.status_lbl.config(text=f"Executing PICK (conf={confidence:.2f})")
                     self.detail_lbl.config(text="Moving arm to pick object...")
                     
                     # Execute pick sequence in background
@@ -904,22 +881,21 @@ class PageMove(ttk.Frame):
                     
                 elif self._arm_stage == 'drop':
                     # Stage 2: Drop sequence
-                    self.status_lbl.config(text=f"Executing DROP")
+                    self.status_lbl.config(text=f"Executing DROP (conf={confidence:.2f})")
                     self.detail_lbl.config(text="Moving arm to drop object...")
                     
                     # Execute drop sequence in background
                     threading.Thread(target=self._execute_drop_sequence, daemon=True).start()
                     
                 else:
-                    pass
-                    # print(f"🚨 [PageMove] Unexpected arm stage: {self._arm_stage}")
+                    print(f"🚨 [PageMove] Unexpected arm stage: {self._arm_stage}")
 
         # Set detection callback for queue mode (no need to restart MIManager)
         self.parent.mi.set_detection_callback(on_detection)
         
-        # print("🔄 [PageMove] Using App-level MIManager detection_queue mode")
-        # print("🔄 [PageMove] MI detection callback configured for BCI integration")
-        # print("🔄 [PageMove] Waiting for real Motor Imagery data from BCI system...")
+        print("🔄 [PageMove] Using App-level MIManager detection_queue mode")
+        print("🔄 [PageMove] MI detection callback configured for BCI integration")
+        print("🔄 [PageMove] Waiting for real Motor Imagery data from BCI system...")
 
     # --------------- Arm Movement Sequencing ---------------
     def _execute_pick_sequence(self):
@@ -933,7 +909,7 @@ class PageMove(ttk.Frame):
                 self.after(1500, self._advance_to_drop_stage)
                 return
 
-            # print(f"🤖 ARM: Stage 1 - PICK sequence started (object {obj_id})")
+            print(f"🤖 ARM: Stage 1 - PICK sequence started (object {obj_id})")
             
             # Optionally refresh marker positions
             try:
@@ -943,23 +919,21 @@ class PageMove(ttk.Frame):
 
             # Move to object marker
             try:
-                # print(f"🤖 ARM: Moving to object {obj_id}")
+                print(f"🤖 ARM: Moving to object {obj_id}")
                 arm.go_to_position(markerID=obj_id)
             except Exception as e:
-                pass
-                # print(f"🤖 ARM: Failed to move to object {obj_id}: {e}")
+                print(f"🤖 ARM: Failed to move to object {obj_id}: {e}")
 
             # Pick object
             try:
-                # print(f"🤖 ARM: Picking object {obj_id}")
+                print(f"🤖 ARM: Picking object {obj_id}")
                 arm.pick()
             except Exception as e:
-                pass
-                # print(f"🤖 ARM: Failed to pick object {obj_id}: {e}")
+                print(f"🤖 ARM: Failed to pick object {obj_id}: {e}")
 
             # UI feedback and advance to drop stage
             self.after(0, lambda: self.detail_lbl.config(text=f"Object {obj_id} picked! Ready for drop stage."))
-            # print(f"🤖 ARM: Stage 1 complete - object {obj_id} picked")
+            print(f"🤖 ARM: Stage 1 complete - object {obj_id} picked")
             
             # Advance to drop stage after delay
             self.after(1500, self._advance_to_drop_stage)
@@ -982,27 +956,25 @@ class PageMove(ttk.Frame):
                 self.after(1500, self._complete_arm_sequence)
                 return
 
-            # print(f"🤖 ARM: Stage 2 - DROP sequence started (destination {dest_sel} -> deposit {deposit_id})")
+            print(f"🤖 ARM: Stage 2 - DROP sequence started (destination {dest_sel} -> deposit {deposit_id})")
 
             # Move to deposit
             try:
-                # print(f"🤖 ARM: Moving to deposit {deposit_id}")
+                print(f"🤖 ARM: Moving to deposit {deposit_id}")
                 arm.go_to_deposit(deposit_id)
             except Exception as e:
-                pass
-                # print(f"🤖 ARM: Failed to move to deposit {deposit_id}: {e}")
+                print(f"🤖 ARM: Failed to move to deposit {deposit_id}: {e}")
 
             # Drop object
             try:
-                # print(f"🤖 ARM: Dropping object at deposit {deposit_id}")
+                print(f"🤖 ARM: Dropping object at deposit {deposit_id}")
                 arm.drop()
             except Exception as e:
-                pass
-                # print(f"🤖 ARM: Failed to drop object at deposit {deposit_id}: {e}")
+                print(f"🤖 ARM: Failed to drop object at deposit {deposit_id}: {e}")
 
             # UI feedback and complete sequence
             self.after(0, lambda: self.detail_lbl.config(text=f"Object dropped at deposit {deposit_id}! Sequence complete."))
-            # print(f"🤖 ARM: Stage 2 complete - object dropped at deposit {deposit_id}")
+            print(f"🤖 ARM: Stage 2 complete - object dropped at deposit {deposit_id}")
             
             # Complete the arm sequence
             self.after(1500, self._complete_arm_sequence)
@@ -1016,13 +988,13 @@ class PageMove(ttk.Frame):
         self._arm_stage = 'drop'
         self._stage_completed = False  # Reset for next MI detection
         self._update_ui_for_stage()
-        # print(f"🎯 [PageMove] Advanced to drop stage - waiting for next MI detection")
+        print(f"🎯 [PageMove] Advanced to drop stage - waiting for next MI detection")
 
     def _complete_arm_sequence(self):
         """Complete the arm sequence and transition to PageFinish."""
         self._arm_stage = 'complete'
         self._update_ui_for_stage()
-        # print(f"🎯 [PageMove] Arm sequence complete - transitioning to PageFinish")
+        print(f"🎯 [PageMove] Arm sequence complete - transitioning to PageFinish")
         self.after(1500, lambda: self.parent.update_page(PageFinish))
 
 class PageFinish(ttk.Frame):
@@ -1053,9 +1025,9 @@ if __name__ == "__main__":
     mi = MIManager()
     mi.attach_detection_queue(mi_detection_queue)
     mi.start()  # Start queue processing
-    # print("🔧 [MAIN] MIManager initialized with detection_queue for BCI integration")
-    # print(f"🔧 [MAIN] MIManager mode: {mi.get_mode()}")
-    # print("🔧 [MAIN] MIManager queue processing started")
+    print("🔧 [MAIN] MIManager initialized with detection_queue for BCI integration")
+    print(f"🔧 [MAIN] MIManager mode: {mi.get_mode()}")
+    print("🔧 [MAIN] MIManager queue processing started")
 
     app = App(arm=arm, p300=p300, mi=mi, conf=config)
     app.mainloop()
