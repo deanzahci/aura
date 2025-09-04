@@ -873,7 +873,7 @@ class PageMove(ttk.Frame):
                 
                 if self._arm_stage == 'pick':
                     # Stage 1: Pick sequence
-                    self.status_lbl.config(text=f"Executing PICK (conf={confidence:.2f})")
+                    self.status_lbl.config(text=f"Executing PICK")
                     self.detail_lbl.config(text="Moving arm to pick object...")
                     
                     # Execute pick sequence in background
@@ -881,7 +881,7 @@ class PageMove(ttk.Frame):
                     
                 elif self._arm_stage == 'drop':
                     # Stage 2: Drop sequence
-                    self.status_lbl.config(text=f"Executing DROP (conf={confidence:.2f})")
+                    self.status_lbl.config(text=f"Executing DROP")
                     self.detail_lbl.config(text="Moving arm to drop object...")
                     
                     # Execute drop sequence in background
