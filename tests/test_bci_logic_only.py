@@ -8,8 +8,8 @@ import time
 import logging
 from pathlib import Path
 
-# Add app directory to path
-sys.path.append(str(Path(__file__).parent / 'app'))
+# Add project root to path
+sys.path.append('/Users/koichi/Projects/aura')
 
 from app.models import BCIMultiprocessingManager
 

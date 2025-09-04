@@ -1,7 +1,15 @@
+#!/usr/bin/env python3
+"""
+Test script for P300Manager detection functionality
+"""
+import sys
 import threading
 import time
 import queue
 import tkinter as tk
+
+# Add project root to path
+sys.path.append('/Users/koichi/Projects/aura')
 
 from app.ml_manager import P300Manager
 

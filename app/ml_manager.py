@@ -581,7 +581,8 @@ class MIManager:
         # Allow MI confidence threshold override via environment variable
         if threshold is None:
             try:
-                self.threshold = float(os.getenv('MI_CONF_THRESHOLD', '0.1'))  # Default 0.1 for poor MI model performance
+                # Configure here to change the MI confidence threshold
+                self.threshold = float(os.getenv('MI_CONF_THRESHOLD', '0.3'))  # Default 0.1 for poor MI model performance
             except ValueError:
                 self.threshold = 0.1
         else:
