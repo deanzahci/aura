@@ -34,8 +34,10 @@ class EEGDataManager:
         # Print data source intention
         if self.eeg_config.get('USE_SYNTHETIC', False):
             # print("⚙️  CONFIG: EEG Manager configured for SYNTHETIC data")
+            pass
         else:
             # print("⚙️  CONFIG: EEG Manager configured to attempt OpenBCI connection")
+            pass
             
         self.eeg_process: Optional[Process] = None
         self.eeg_input_queue: Optional[Queue] = None
@@ -113,7 +115,7 @@ class EEGDataManager:
 
             # If we reach here, acquisition started successfully (real hardware)
             self.is_running = True
-            # print("✅ SUCCESS: EEG acquisition process started and reported acquisition_started")
+            print("✅ EEG Acquition from OpenBCI Cyton started")
             # logging.info("EEG acquisition process started successfully (hardware confirmed)")
             return True
         except Exception as e:

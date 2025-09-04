@@ -323,6 +323,7 @@ class EEGDataAcquisition:
 				self.buffer.pop(0)
 		self._debug_sample_count += 1
 		if self._debug_sample_count <= 3 or self._debug_sample_count % 250 == 0:
+      pass
 			# print(f"[EEG DEBUG] OpenBCI sample #{self._debug_sample_count} ts={timestamp:.3f} first3={scaled_data[:3]} ...")
 
 	def _synthetic_acquisition_thread(self):
@@ -347,6 +348,7 @@ class EEGDataAcquisition:
 						self.buffer.pop(0)
 				self._debug_sample_count += 1
 				if self._debug_sample_count <= 3 or self._debug_sample_count % 250 == 0:
+        pass
 					# print(f"[EEG DEBUG] Synthetic sample #{self._debug_sample_count} ts={timestamp:.3f} first3={synthetic_sample[:3]} ...")
                 
 				sample_count += 1
@@ -413,8 +415,10 @@ class EEGDataAcquisition:
 						self.epoch_queue.put_nowait(epoch_data)
 						self._debug_epoch_count += 1
 						if self._debug_epoch_count <= 2 or self._debug_epoch_count % 10 == 0:
+          pass
 							# print(f"[EEG DEBUG] Epoch #{self._debug_epoch_count} queued: id={epoch_data['epoch_id']} duration={epoch_data['duration']:.3f}s shape={epoch_data['data'].shape}")
 					except queue.Full:
+         pass
 						# logging.warning("Epoch queue full, dropping epoch")
                     
 					# Remove overlapping samples from buffer
@@ -425,6 +429,7 @@ class EEGDataAcquisition:
 				time.sleep(0.001)  # Small sleep to prevent busy waiting
                 
 			except Exception as e:
+       pass
 				# logging.error(f"Epoching thread error: {e}")
 
 	def _create_epoch(self, window_buffer: list) -> Dict[str, Any]:
@@ -498,6 +503,7 @@ class EEGDataAcquisition:
 		elif cmd_type == 'get_buffer_info':
 			self._send_buffer_info()
 		else:
+      pass
 			# logging.warning(f"Unknown command: {cmd_type}")
 
 	def _stop_acquisition(self):
@@ -511,6 +517,7 @@ class EEGDataAcquisition:
 				self.board.disconnect()
 				# logging.info("OpenBCI disconnected")
 			except Exception as e:
+       pass
 				# logging.error(f"Error disconnecting OpenBCI: {e}")
         
 		self._send_status("stopped", {})
@@ -527,6 +534,7 @@ class EEGDataAcquisition:
 			try:
 				self.output_queue.put_nowait(message)
 			except queue.Full:
+       pass
 				# logging.warning("Output queue full, dropping status message")
 
 	def _send_epoch_data(self, epoch_data: Dict[str, Any]):
@@ -540,6 +548,7 @@ class EEGDataAcquisition:
 			try:
 				self.output_queue.put_nowait(message)
 			except queue.Full:
+       pass
 				# logging.warning("Output queue full, dropping epoch data")
 
 	def _send_periodic_status(self):
@@ -644,11 +653,13 @@ if __name__ == "__main__":
 					epoch = message['epoch']
 					# print(f"Received epoch {epoch_count}: shape={epoch['data'].shape}, duration={epoch['duration']:.3f}s")
 				elif message['type'] == 'status':
+        pass
 					# print(f"Status: {message['status']} - {message['data']}")
             
 			time.sleep(0.1)
     
 	except KeyboardInterrupt:
+     pass
 		# print("Test interrupted by user")
     
 	finally:

@@ -113,6 +113,7 @@ def main():
                 status = msg.get('status')
                 # print(f"[child status] {status} - {msg.get('data')}")
             else:
+                pass
                 # print(f"[child message] {msg}")
 
     # Tell child to stop gracefully

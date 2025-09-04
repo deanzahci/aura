@@ -58,6 +58,7 @@ class MIV3LinearDiscriminantAnalysisModel:
         if self.eeg_data_manager:
             eeg = self.eeg_data_manager.get_latest_epoch_for_mi()
             if eeg is None:
+                pass
                 # logging.warning("No fresh EEG data for MI")
             return eeg
         # logging.error("No EEG data manager for MI model")
@@ -65,6 +66,7 @@ class MIV3LinearDiscriminantAnalysisModel:
 
     def extract_features_from_epoch(self, epoch: np.ndarray):
         if epoch.shape[1] != len(self.mi_channels):
+            pass
             # logging.debug(f"MI epoch shape {epoch.shape} expected (samples, {len(self.mi_channels)})")
         if extract_features_per_channel:
             try:

@@ -67,6 +67,7 @@ class P300V1RandomForestModel:
         if self.eeg_data_manager:
             eeg = self.eeg_data_manager.get_latest_epoch_for_p300()
             if eeg is None:
+                pass
                 # logging.warning("No fresh EEG data for P300")
             return eeg
         # logging.error("No EEG data manager for P300 model")
@@ -74,6 +75,7 @@ class P300V1RandomForestModel:
 
     def extract_features_from_epoch(self, epoch: np.ndarray) -> np.ndarray:
         if epoch.shape[0] != len(self.p300_channels) or epoch.shape[1] != self.epoch_samples:
+            pass
             # logging.debug(f"Epoch shape {epoch.shape} expected ({len(self.p300_channels)}, {self.epoch_samples})")
         win = slice(int(0.25 * self.fs), int(0.5 * self.fs))
         n200_win = slice(int(0.15 * self.fs), int(0.25 * self.fs))

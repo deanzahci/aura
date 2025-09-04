@@ -81,6 +81,7 @@ def run_p300_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, 
 						output_queue.put(result)
 						# logging.debug(f"P300 prediction: prob={probability:.3f}, class={pred_class}, p300_ts={p300_response_timestamp:.3f}")
 					else:
+         pass
 						# logging.warning("P300 received predict command but no EEG data")
                 
 				elif command['command'] == 'stop':
@@ -169,6 +170,7 @@ def run_mi_model_process(eeg_data_manager: Optional[Any], input_queue: Queue, ou
 						output_queue.put(result)
 						# logging.debug(f"MI prediction: {prediction}, confidence: {confidence}")
 					else:
+         pass
 						# logging.warning("MI received predict command but no EEG data")
                 
 				elif command['command'] == 'stop':

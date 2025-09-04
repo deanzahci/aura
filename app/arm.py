@@ -202,6 +202,7 @@ if __name__ == "__main__":
                     x, y, z = float(command[1]), float(command[2]), float(command[3])
                     arm.go_to_position(coords=[x, y, z])
                 except ValueError:
+                    pass
                     # print("Error: x, y, z must be numbers")
                     
             elif command[0] == "marker" and len(command) == 2:
@@ -210,8 +211,10 @@ if __name__ == "__main__":
                     if 0 <= marker_id <= 3:
                         arm.go_to_position(markerID=marker_id)
                     else:
+                        pass
                         # print("Error: marker ID must be 0, 1, 2, or 3")
                 except ValueError:
+                    pass
                     # print("Error: marker ID must be a number")
             elif command[0] == "deposit" and len(command) == 2:
                 try:
@@ -219,11 +222,14 @@ if __name__ == "__main__":
                     if dep_id in (4, 11):
                         arm.go_to_deposit(dep_id)
                     else:
+                        pass
                         # print("Error: deposit id must be 4 or 11")
                 except ValueError:
+                    pass
                     # print("Error: deposit id must be a number")
             elif command[0] == "markers":
                 for i, m in enumerate(arm.markerList):
+                    pass
                     # print(f"marker[{i}] -> [{m.x}, {m.y}]")
             elif command[0] == "deposits":
                 for k in (4,11):
@@ -258,6 +264,7 @@ if __name__ == "__main__":
                 # print(f"Current angles: {angles}")
                 
             else:
+                pass
                 # print("Unknown command. Type 'help' for available commands.")
                 
         except KeyboardInterrupt:
@@ -265,5 +272,6 @@ if __name__ == "__main__":
             arm.close()
             break
         except Exception as e:
+            pass
             # print(f"Error: {e}")
             # print("Type 'help' for available commands.")

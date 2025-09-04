@@ -73,8 +73,10 @@ class P300V1RandomForestModel:
                 self._manifest_loaded = True
                 # logging.info(f"P300 manifest loaded: fs={self.fs}, channels={self.p300_channels}, epoch_samples={self.epoch_samples}")
             else:
+                pass
                 # logging.warning(f"P300 manifest.json not found at {manifest_path}; using defaults")
         except Exception as e:
+            pass
             # logging.warning(f"Failed to load P300 manifest: {e}")
 
     def load_model(self) -> bool:
@@ -85,8 +87,10 @@ class P300V1RandomForestModel:
                 self.model = joblib.load(self.model_path)
                 # logging.info(f"P300 load_model: Successfully loaded model type {type(self.model)}")
                 if hasattr(self.model, 'predict'):
+                    pass
                     # logging.info("P300 load_model: Model has predict method")
                 if hasattr(self.model, 'predict_proba'):
+                    pass
                     # logging.info("P300 load_model: Model has predict_proba method")
                 # Load manifest metadata (channels, fs, epoch length)
                 self._load_manifest()
@@ -104,6 +108,7 @@ class P300V1RandomForestModel:
         if self.eeg_data_manager:
             eeg = self.eeg_data_manager.get_latest_epoch_for_p300()
             if eeg is None:
+                pass
                 # logging.warning("No fresh EEG data for P300")
             return eeg
         # logging.error("No EEG data manager for P300 model")

@@ -80,12 +80,15 @@ def main() -> int:
                     # print("[verify] success: required epochs received")
                     return 0
             else:
+                pass
                 # print(f"[child message] {msg}")
 
         # timeout
         if not acquisition_started:
+            pass
             # print("[verify] timeout waiting for acquisition to start", file=sys.stderr)
         else:
+            pass
             # print(f"[verify] timeout: received {epochs_received}/{args.epochs} epochs", file=sys.stderr)
         return 1
 

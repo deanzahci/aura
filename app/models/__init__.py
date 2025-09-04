@@ -140,6 +140,7 @@ class BCIMultiprocessingManager:
 					if not self.eeg_data_manager.start_eeg_acquisition():
 						# logging.error("Failed to start EEG acquisition after P300 ready")
 						# we continue running; EEG may be started later manually
+						pass
 
 				# Once P300 ready handling is done, enter the regular prediction loop
 				if p300_ready:
@@ -225,6 +226,7 @@ class BCIMultiprocessingManager:
 				time_diff = abs(result_timestamp - data_timestamp)
 				if time_diff > 3.0:  # If time difference is large, be more lenient
 					# logging.warning(f"Large timestamp difference ({time_diff:.3f}s), accepting stimulus mismatch")
+					pass
 				else:
 					stimulus_valid = False
 					validation_reason = f"Stimulus mismatch: reported={reported_stimulus}, expected={expected_stimulus}"
@@ -239,15 +241,18 @@ class BCIMultiprocessingManager:
 			}
 			
 			if not stimulus_valid:
+				pass
 				# print(f"🚨 [BCIManager] ❌ Stimulus validation failed: {validation_reason}")
 				# logging.warning(f"P300 stimulus validation failed: {validation_reason}")
 			else:
+				pass
 				# print(f"✅ [BCIManager] Stimulus validation passed")
 		
 		for cb in self.result_callbacks:
 			try:
 				cb(result)
 			except Exception as e:
+				pass
 				# logging.error(f"Result callback error: {e}")
 
 	def stop(self):
@@ -305,6 +310,7 @@ def example_result_callback(result: Dict[str, Any]):
 			class_name = result.get('class_name', 'unknown')
 			# print(f"✋ MI: {class_name} (confidence: {conf:.3f})")
 	else:
+		pass
 		# print(f"STATUS/OTHER: {result}")
 
 

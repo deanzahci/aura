@@ -15,12 +15,12 @@ import sys
 # If the application hasn't configured logging yet, set a default simple
 # configuration that writes INFO+ messages to stdout. This makes logs visible
 # even in environments that don't configure # logging.
-if not # logging.getLogger().handlers:
-	handler = # logging.StreamHandler(stream=sys.stdout)
-	formatter = # logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
+if not logging.getLogger().handlers:
+	handler = logging.StreamHandler(stream=sys.stdout)
+	formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
 	handler.setFormatter(formatter)
-	root = # logging.getLogger()
+	root = logging.getLogger()
 	root.addHandler(handler)
-	root.setLevel(# logging.INFO)
+	root.setLevel(logging.INFO)
 
 __all__ = []

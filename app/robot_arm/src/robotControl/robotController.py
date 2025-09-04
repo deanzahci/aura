@@ -136,6 +136,7 @@ class robotController:
         else:
             # print("Arduino not connected!")
             # print(data)
+            pass
 
     def close(self):
         # print("Closing Serial")
@@ -143,6 +144,7 @@ class robotController:
             self.ser.close()
         else:
             # print("Serial Detached - simulating closing")
+            pass
         
         
 
