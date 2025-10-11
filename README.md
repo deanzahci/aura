@@ -315,22 +315,22 @@ See individual model READMEs:
 ### **Koichi Nakayamada**
 - De Anza College, AS Math for Transfer
 - President, De Anza Human Computer Interaction
-**Role**: Aura Project Lead and Initiator, Application and pipeline architecture, ML pipeline design & integration, MI model development, EEG acquisition, Data collection, Testing, Documentation
+- **Role**: Aura Project Lead and Initiator, Application and pipeline architecture, ML pipeline design & integration, MI model development, EEG acquisition, Data collection, Testing, Documentation
 
 ### **Alka Ukrani**
 - University of Waterloo, BASc Biomedical Engineering (Co-op)
 - External member, De Anza Human Computer Interaction
-**Role**: Aura Project Initiator, P300 model development, Pipeline bug fixing, ML 
+- **Role**: Aura Project Initiator, P300 model development, Pipeline bug fixing, ML 
 
 ### **Ayan Syed**
 - De Anza College, AS Computer Science for Transfer
 - Member, De Anza Human Computer Interaction
-**Role**: Robotic arm & computer vision hardware/software, arm control integration, testing and fine-tuning
+- **Role**: Robotic arm & computer vision hardware/software, arm control integration, testing and fine-tuning
 
 ### **Begench Gurbanov**
 - UC San Diego, BS Computer Science
 - External Member, De Anza Human Computer Interaction
-**Role**: OpenBCI Cyton headset & Daisy module renting, Initial project discussions
+- **Role**: OpenBCI Cyton headset & Daisy module renting, Initial project discussions
 
 ---
 
