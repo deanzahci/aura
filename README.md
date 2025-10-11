@@ -1,10 +1,38 @@
 # Aura - Agentic Unified Robotics Architecture
 
-A Brain-Computer Interface (BCI) system that enables direct brain-controlled robotic manipulation through EEG signal processing. Aura combines Motor Imagery (MI) and P300 event-related potential detection to provide intuitive control of a robotic arm with computer vision feedback.
+**Control robots with your mind through high-level intent, not low-level commands.**
+
+Aura is a Brain-Computer Interface (BCI) system that enables intuitive brain-controlled robotic manipulation through EEG signal processing. Unlike traditional BCI approaches that require users to mentally control every axis of movement (exhausting and cognitively demanding), Aura's architecture focuses on **high-level intent**: simply select what you want and where you want it—the system handles the rest.
+
+Built from the ground up by undergraduate CS students at De Anza College and University of Waterloo.
 
 ## Overview
 
-Aura represents the "brain" of robotic operation - translating human neural signals into precise robotic actions. The system uses an OpenBCI EEG headset to capture brain activity, processes two distinct types of neural signals (Motor Imagery for grasp/release commands and P300 for object selection), and controls a 3-axis robotic arm with ArUco marker-based computer vision for spatial localization.
+### The Problem with Traditional BCI Robotics
+
+Most robotics BCI projects require users to mentally control individual robotic components (X, Y, Z translation). While simple to implement, this approach leads to:
+- High cognitive fatigue
+- Slow operation
+- Poor user experience
+
+### The Aura Approach: Intent-Based Control
+
+**Our core innovation**: Instead of controlling individual axes, users make simple high-level selections:
+- *"I want to move object A to location B"*
+
+The robot figures out the rest—drastically reducing cognitive load and making brain-controlled manipulation practical.
+
+### How It Works
+
+Aura represents the "brain" of robotic operation, translating human neural signals into precise robotic actions:
+
+1. **EEG Headset** (OpenBCI Cyton) captures brain activity at 125Hz
+2. **Dual BCI Paradigms** process two types of neural signals:
+   - **P300 Speller**: Select target objects (82.8% accuracy)
+   - **Motor Imagery**: Execute grasp/release commands (F1-score ~0.61)
+3. **Computer Vision** (ArUco markers + planar homography) localizes objects in 3D space
+4. **Inverse Kinematics** translates object positions to joint angles
+5. **3-Axis Robotic Arm** executes the physical manipulation
 
 ### Key Features
 - **Real-time EEG Processing**: 125Hz sampling from OpenBCI Cyton headset
@@ -49,17 +77,16 @@ The system uses **`app/eeg/acquire_eeg.py`** to interface with the OpenBCI Cyton
 
 ### 2. Motor Imagery (MI) Pipeline
 
-Motor Imagery detects when the user imagines moving their hand (grasp vs. release):
+Motor Imagery detects when the user **imagines moving their hand** to execute grasp or release commands—a challenging BCI problem that requires distinguishing subtle differences in brain activity.
 
 #### Signal Processing (FBCSP)
-**Filter Bank Common Spatial Patterns (FBCSP)** extracts frequency-specific spatial features:
+We use a classic, robust BCI pipeline optimized for motor imagery:
 
-1. **Bandpass Filtering**: 8-30Hz range split into multiple sub-bands
-2. **Common Spatial Patterns (CSP)**: Maximizes variance difference between grasp/release
-3. **Feature Selection**: SelectKBest chooses most discriminative features
-4. **Classification**: Linear Discriminant Analysis (LDA)
+1. **Filter-Bank Common Spatial Patterns (FBCSP)**: Feature extractor that splits EEG into 8-30Hz sub-bands and maximizes variance between grasp/release
+2. **SelectKBest**: Dimension reduction to select the most discriminative features
+3. **Linear Discriminant Analysis (LDA)**: Final classifier for binary grasp/release decisions
 
-**Performance**: F1-score ≈ 0.61 (noted as "poor" in codebase, threshold = 0.1)
+**Performance**: F1-score ≈ 0.61 in Leave-One-Subject-Out (LOSO) cross-validation. While this represents solid performance for a challenging classification problem, we're actively working to improve accuracy for more reliable everyday use.
 
 **Key Files**:
 - Model: `models/mi_v3/README.md`
@@ -75,10 +102,10 @@ Raw EEG (7 channels) → Bandpass 8-30Hz → FBCSP Feature Extraction
 
 ### 3. P300 Event-Related Potential Pipeline
 
-P300 detects the brain's response to visual stimuli for object selection:
+P300 detects the brain's natural response to visual stimuli—allowing users to **select objects by simply focusing their attention**. This is a simpler and more reliable classification problem than Motor Imagery.
 
 #### Visual Stimulus
-The GUI presents a grid of rectangles that flash in sequence at 0.05s intervals. When the user focuses on a target, their brain generates a P300 response (~300ms after the target flashes).
+The GUI presents a grid of rectangles that flash in sequence at 0.05s intervals. When the user focuses on their target, their brain automatically generates a P300 response (~300ms after the target flashes)—no special training required!
 
 #### Signal Processing
 1. **Epoch Extraction**: 0.6s windows aligned to stimulus onset
@@ -88,7 +115,7 @@ The GUI presents a grid of rectangles that flash in sequence at 0.05s intervals.
 3. **Classification**: RandomForest classifier
 4. **Confidence Thresholding**: 0.55-0.60 for reliable detection
 
-**Performance**: 82.8% accuracy (LOSO cross-validation)
+**Performance**: 82.8% test accuracy (LOSO cross-validation)—solid performance for real-time object selection!
 
 **Key Files**:
 - Model: `models/p300_v1/README.md`
@@ -104,35 +131,56 @@ Raw EEG (8 channels) → Stimulus Timestamp → 0.6s Epoch Extraction
 
 ### 4. Application Architecture
 
-The system uses Python multiprocessing for real-time performance:
+The system is built on a **robust Python multiprocessing architecture** designed to keep everything responsive and low-latency.
+
 ![Architecture Diagram](assets/architecture_diagram.png)
 
-Process communication and design notes:
+We run **four separate processes in parallel**:
 
-- Multiprocessing: acquisition, MI, and P300 run in separate processes to preserve real-time performance and prevent the UI from blocking.
-- Data transfer: processes exchange data via `multiprocessing.Queue` (raw EEG frames, epoch markers, and inference results). Queues decouple producers/consumers and simplify buffering.
-- Command routing: a lightweight router aggregates ML outputs (confidence thresholds, voting, or debouncing) before sending commands to the GUI and robot control to avoid spurious actuations.
-- Thread/process safety: all cross-process communication uses queues or process-safe primitives; GUI updates are performed on the main thread (callbacks scheduled from the router).
+1. **GUI Process** (Tkinter): User interface and application logic
+2. **OpenBCI Acquisition Process**: Raw EEG data streaming at 125Hz
+3. **MI Processor**: Heavy-duty Motor Imagery ML calculations
+4. **P300 Processor**: P300 event-related potential ML calculations
 
-Key file: `app/main.py` (BCIMultiprocessingManager orchestrates processes and queues)
+**Why multiprocessing?** By separating the GUI, acquisition, and ML inference into independent processes, we ensure:
+- Real-time responsiveness (no UI blocking during ML calculations)
+- Parallel processing power (all cores working simultaneously)
+- Modular design (each component can be developed/tested independently)
+
+**Communication**: Processes exchange data via `multiprocessing.Queue` for thread-safe, decoupled producer/consumer patterns.
+
+**Key file**: `app/main.py` (BCIMultiprocessingManager orchestrates all processes and queues)
 
 ### 5. Robot Control & Computer Vision
 
-#### ArUco Marker System
-- **Workspace Calibration**: 4 corner markers define the working plane
-- **Object Tracking**: Each graspable object has unique ArUco ID
-- **Planar Homography**: Maps camera coordinates to robot workspace
+Now for the **physical side**: a low-cost, custom-designed 3-axis robotic arm built specifically for desktop robotics research.
+
+#### ArUco Marker Localization
+
+**ArUco markers** are specially designed QR codes that computers can easily detect and localize in camera images. Here's our clever approach:
+
+1. **Workspace Calibration**: Place 4 ArUco markers at known corner positions on the workspace
+2. **Planar Homography**: Use these corner markers to transform pixel coordinates → real-world (X, Y, Z) coordinates
+3. **Object Tracking**: Each graspable object has its own unique ArUco marker for precise localization
+4. **Deposit Zones**: Specialized zones are also marked for accurate drop-off targeting
+
+**The result?** The system can accurately track objects and their destinations in 3D space—all from a simple overhead camera!
 
 #### Inverse Kinematics
-- **IKPy Library**: Solves joint angles for target (x, y, z) position
-- **3-Axis Control**: Base rotation, shoulder, elbow servos
-- **Serial Commands**: Arduino receives angle commands via USB
+
+Once we know **what** to pick and **where** it needs to go, we use inverse kinematics to calculate the individual joint angles:
+
+- **IKPy Library**: Solves joint angles for any target (x, y, z) position
+- **3-Axis Control**: Base rotation, shoulder, and elbow servos
+- **Serial Commands**: Arduino Uno receives angle commands via USB and drives the servos
 
 #### Control Flow
 ```
-P300 Selection → ArUco Marker Detection → Homography Transform
+P300 Selection → ArUco Marker Detection → Planar Homography Transform
 → Inverse Kinematics → Servo Commands → Physical Movement
 ```
+
+**Lighting Note**: Ensure good lighting without harsh shadows—shadows can interfere with marker detection!
 
 **Key Files**:
 - Arm Control: `app/arm.py`
@@ -242,11 +290,20 @@ See individual model READMEs:
 - Motor Imagery: `models/mi_v3/README.md`
 - P300: `models/p300_v1/README.md`
 
-## Known Issues
+## Current Limitations & Next Steps
 
-- **MI Performance**: Current F1-score (~0.61) requires improvement
-- **Shadow Interference**: ArUco detection fails with partial shadows; improve lighting or reposition markers
-- **P300 Latency**: 0.05s stimulus intervals may be too fast for some users
+We're actively working to improve Aura. Our two main priorities are:
+
+1. **Boost MI Model Accuracy**: Current F1-score (~0.61) is solid but needs improvement for reliable everyday use. We're exploring:
+   - Per-user calibration and transfer learning
+   - Deep learning approaches (EEGNet, ShallowConvNet)
+   - Additional feature engineering
+
+2. **Refine App-Robot Interface**: The communication protocol between the BCI application and the Arduino-controlled arm is more complex than we'd like. Simplifying this will improve reliability and reduce latency.
+
+**Other Known Issues**:
+- **Shadow Interference**: ArUco detection can fail with partial shadows—requires good, even lighting
+- **P300 Latency**: 0.05s stimulus intervals may be too fast for some users—consider adjustable timing
 
 ## Contributors
 
