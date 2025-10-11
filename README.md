@@ -4,7 +4,7 @@
 
 Aura is a Brain-Computer Interface (BCI) system that enables intuitive brain-controlled robotic manipulation through EEG signal processing. Unlike traditional BCI approaches that require users to mentally control every axis of movement (exhausting and cognitively demanding), Aura's architecture focuses on **high-level intent**: simply select what you want and where you want it—the system handles the rest.
 
-Built from the ground up by undergraduate CS students at De Anza College and University of Waterloo.
+Built from the ground up by undergraduate CS students at De Anza College, University of Waterloo, and UC San Diego.
 
 ## Overview
 
@@ -34,7 +34,7 @@ Aura represents the "brain" of robotic operation, translating human neural signa
 4. **Inverse Kinematics** translates object positions to joint angles
 5. **3-Axis Robotic Arm** executes the physical manipulation
 
-### Key Features
+## Key Features
 - **Real-time EEG Processing**: 125Hz sampling from OpenBCI Cyton headset
 - **Dual BCI Paradigms**:
   - Motor Imagery (MI) for grasp/release commands
@@ -42,6 +42,18 @@ Aura represents the "brain" of robotic operation, translating human neural signa
 - **Multiprocessing Architecture**: Separate processes for GUI, EEG acquisition, and ML inference
 - **Computer Vision Integration**: ArUco marker tracking with planar homography
 - **Robotic Control**: 3-axis arm with inverse kinematics
+
+## Performance Metrics
+
+| Component | Metric | Value |
+|-----------|--------|-------|
+| P300 Detection | Accuracy (LOSO) | 82.8% |
+| P300 Detection | Confidence Threshold | 0.55-0.60 |
+| MI Classification | F1-Score | ~0.61 |
+| MI Classification | Confidence Threshold | 0.1 |
+| EEG Sampling | Rate | 125 Hz |
+| Epoch Length | MI | 2.5s (50% overlap) |
+| Epoch Length | P300 | 0.6s (post-stimulus) |
 
 ## Hardware Requirements
 
@@ -73,7 +85,7 @@ The system uses **`app/eeg/acquire_eeg.py`** to interface with the OpenBCI Cyton
 - **Epoch Generation**: Creates 2.5-second overlapping windows (50% overlap) for signal processing
 - **Queue-based Communication**: Sends raw EEG data to ML processing pipelines
 
-**Key File**: `app/eeg/acquire_eeg.py:1`
+**Key File**: `app/eeg/acquire_eeg.py`
 
 ### 2. Motor Imagery (MI) Pipeline
 
@@ -91,7 +103,7 @@ We use a classic, robust BCI pipeline optimized for motor imagery:
 **Key Files**:
 - Model: `models/mi_v3/README.md`
 - Runtime: `app/models_runtime/mi_runtime.py`
-- Manager: `app/ml_manager.py:151` (MIManager class)
+- Manager: `app/ml_manager.py` (MIManager class)
 
 #### MI Detection Flow
 ```
@@ -120,7 +132,7 @@ The GUI presents a grid of rectangles that flash in sequence at 0.05s intervals.
 **Key Files**:
 - Model: `models/p300_v1/README.md`
 - Runtime: `app/models_runtime/p300_runtime.py`
-- Manager: `app/ml_manager.py:1` (P300Manager class)
+- Manager: `app/ml_manager.py` (P300Manager class)
 
 #### P300 Detection Flow
 ```
@@ -149,7 +161,7 @@ We run **four separate processes in parallel**:
 
 **Communication**: Processes exchange data via `multiprocessing.Queue` for thread-safe, decoupled producer/consumer patterns.
 
-**Key file**: `app/main.py` (BCIMultiprocessingManager orchestrates all processes and queues)
+**Key File**: `app/main.py` (BCIMultiprocessingManager orchestrates all processes and queues)
 
 ### 5. Robot Control & Computer Vision
 
@@ -187,18 +199,6 @@ P300 Selection → ArUco Marker Detection → Planar Homography Transform
 - Marker Tracking: `app/robot_arm/src/markerTracking/`
 - Robot Control: `app/robot_arm/src/robotControl/`
 
-## Performance Metrics
-
-| Component | Metric | Value |
-|-----------|--------|-------|
-| P300 Detection | Accuracy (LOSO) | 82.8% |
-| P300 Detection | Confidence Threshold | 0.55-0.60 |
-| MI Classification | F1-Score | ~0.61 |
-| MI Classification | Confidence Threshold | 0.1 |
-| EEG Sampling | Rate | 125 Hz |
-| Epoch Length | MI | 2.5s (50% overlap) |
-| Epoch Length | P300 | 0.6s (post-stimulus) |
-
 ## Getting Started
 
 ### Installation
@@ -210,8 +210,6 @@ cd aura
 
 # Install dependencies (Python 3.11+)
 uv pip install -e .
-# or
-pip install -e .
 ```
 
 ### Hardware Setup
@@ -232,6 +230,13 @@ pip install -e .
    - Print ArUco markers (IDs 0-5)
    - Ensure good lighting for marker detection
 
+### Running the Application
+
+```bash
+# Start the BCI GUI
+python app/main.py
+```
+
 ### Configuration
 
 Edit `app/config.py` to customize:
@@ -240,14 +245,7 @@ Edit `app/config.py` to customize:
 - Camera resolution and settings
 - Model paths
 
-### Running the Application
-
-```bash
-# Start the BCI GUI
-python app/main.py
-```
-
-### Operation Notes
+### Usage Notes
 
 - **Lighting**: Ensure plentiful light on markers; harsh shadows interfere with detection
 - **Marker Visibility**: Object markers must face the camera (both QR codes visible)
@@ -258,20 +256,21 @@ python app/main.py
 
 ```
 aura/
-├── app/                      # Main application
-│   ├── main.py              # GUI and multiprocessing manager
-│   ├── ml_manager.py        # P300/MI manager classes
-│   ├── eeg/                 # EEG acquisition
-│   ├── models_runtime/      # Runtime inference code
-│   └── robot_arm/           # Arduino, CV, robot control
-├── models/                  # Training code and saved models
+├── app/                    # Main application
+│   ├── main.py             # GUI and multiprocessing manager
+│   ├── ml_manager.py       # P300/MI manager classes
+│   ├── eeg/                # EEG acquisition
+│   ├── models_runtime/     # Runtime inference code
+│   └── robot_arm/          # Arduino, CV, robot control
+├── models/                 # Training code and saved models
 │   ├── mi_v3/              # Motor Imagery (FBCSP+LDA)
 │   ├── p300_v1/            # P300 (RandomForest)
-│   └── ssvep_v1/           # SSVEP (experimental)
-├── data/                    # Training datasets
-├── tests/                   # Integration tests
-└── services/                # Optional FastAPI services
+│   └── other models
+├── data/                   # Training datasets
+└── tests/                  # Integration tests
 ```
+
+## Development
 
 ### Testing
 
@@ -290,39 +289,52 @@ See individual model READMEs:
 - Motor Imagery: `models/mi_v3/README.md`
 - P300: `models/p300_v1/README.md`
 
-## Current Limitations & Next Steps
+## Limitations & Future Work
 
-We're actively working to improve Aura. Our two main priorities are:
+### Current Limitations
 
-1. **Boost MI Model Accuracy**: Current F1-score (~0.61) is solid but needs improvement for reliable everyday use. We're exploring:
+- **MI Model Accuracy**: Current F1-score (~0.61) is solid but needs improvement for reliable everyday use
+- **App-Robot Interface**: Communication protocol between BCI application and Arduino could be simplified
+- **Shadow Interference**: ArUco detection can fail with partial shadows—requires good, even lighting
+- **P300 Latency**: 0.05s stimulus intervals may be too fast for some users
+
+### Planned Improvements
+
+1. **Enhanced MI Performance**:
    - Per-user calibration and transfer learning
    - Deep learning approaches (EEGNet, ShallowConvNet)
    - Additional feature engineering
 
-2. **Refine App-Robot Interface**: The communication protocol between the BCI application and the Arduino-controlled arm is more complex than we'd like. Simplifying this will improve reliability and reduce latency.
-
-**Other Known Issues**:
-- **Shadow Interference**: ArUco detection can fail with partial shadows—requires good, even lighting
-- **P300 Latency**: 0.05s stimulus intervals may be too fast for some users—consider adjustable timing
+2. **System Reliability**:
+   - Simplified robot communication protocol
+   - Improved lighting robustness for marker detection
+   - Adjustable P300 stimulus timing
 
 ## Contributors
 
-**Koichi Nakayamada**
-De Anza College, AS Math for Transfer
-President, De Anza Human Computer Interaction  
-Project lead, application and pipeline architecture, ML pipeline design & integration, MI model development, EEG acquisition, data collection, testing, documentation
+### **Koichi Nakayamada**
+*De Anza College, AS Math for Transfer*  
+*President, De Anza Human Computer Interaction*
 
-**Alka Ukrani**
-University of Waterloo, BASc Biomedical Engineering (Co-op)  
-P300 model development, pipeline bug fixing
+**Role**: Aura Project Lead and Initiator, Application and pipeline architecture, ML pipeline design & integration, MI model development, EEG acquisition, Data collection, Testing, Documentation
 
-**Ayan Syed**
-De Anza College, AS Computer Science for Transfer
-Robotic arm & computer vision hardware/software, arm control integration, testing, fine-tuning
+### **Alka Ukrani**
+*University of Waterloo, BASc Biomedical Engineering (Co-op)*
+*External member, De Anza Human Computer Interaction*
 
-**Begench Gurbanov**
-UC San Diego, BS Computer Science  
-OpenBCI Cyton headset & Daisy module rental, initial project discussions
+**Role**: Aura Project Initiator, P300 model development, Pipeline bug fixing, ML 
+
+### **Ayan Syed**
+*De Anza College, AS Computer Science for Transfer*
+*Member, De Anza Human Computer Interaction*
+
+**Role**: Robotic arm & computer vision hardware/software, arm control integration, testing and fine-tuning
+
+### **Begench Gurbanov**
+*UC San Diego, BS Computer Science*
+*External Member, De Anza Human Computer Interaction*
+
+**Role**: OpenBCI Cyton headset & Daisy module renting, Initial project discussions
 
 ---
 
