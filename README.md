@@ -105,29 +105,16 @@ Raw EEG (8 channels) → Stimulus Timestamp → 0.6s Epoch Extraction
 ### 4. Application Architecture
 
 The system uses Python multiprocessing for real-time performance:
+![Architecture Diagram](assets/architecture_diagram.png)
 
-```
-┌─────────────────┐     ┌──────────────────┐
-│   GUI Process   │────▶│  OpenBCI Process │
-│  (Tkinter UI)   │◀────│ (EEG Acquisition)│
-└────────┬────────┘     └──────────────────┘
-         │                       │
-         │              ┌────────▼────────┐
-         ├─────────────▶│  MI Process     │
-         │              │ (FBCSP→LDA)     │
-         │              └─────────────────┘
-         │              ┌─────────────────┐
-         └─────────────▶│  P300 Process   │
-                        │ (RandomForest)  │
-                        └─────────────────┘
-```
+Process communication and design notes:
 
-**Process Communication**:
-- **Queues**: `multiprocessing.Queue` for data transfer
-- **Callbacks**: GUI registers callbacks for ML predictions
-- **Thread Safety**: Queue-based design prevents race conditions
+- Multiprocessing: acquisition, MI, and P300 run in separate processes to preserve real-time performance and prevent the UI from blocking.
+- Data transfer: processes exchange data via `multiprocessing.Queue` (raw EEG frames, epoch markers, and inference results). Queues decouple producers/consumers and simplify buffering.
+- Command routing: a lightweight router aggregates ML outputs (confidence thresholds, voting, or debouncing) before sending commands to the GUI and robot control to avoid spurious actuations.
+- Thread/process safety: all cross-process communication uses queues or process-safe primitives; GUI updates are performed on the main thread (callbacks scheduled from the router).
 
-**Key File**: `app/main.py:1` (BCIMultiprocessingManager)
+Key file: `app/main.py` (BCIMultiprocessingManager orchestrates processes and queues)
 
 ### 5. Robot Control & Computer Vision
 
@@ -238,8 +225,6 @@ aura/
 └── services/                # Optional FastAPI services
 ```
 
-## Development
-
 ### Testing
 
 ```bash
@@ -259,14 +244,31 @@ See individual model READMEs:
 
 ## Known Issues
 
-- **MI Performance**: Current F1-score (~0.61) requires improvement; consider per-user calibration
+- **MI Performance**: Current F1-score (~0.61) requires improvement
 - **Shadow Interference**: ArUco detection fails with partial shadows; improve lighting or reposition markers
 - **P300 Latency**: 0.05s stimulus intervals may be too fast for some users
 
-## License
-
-[Add license information]
-
 ## Contributors
 
-[Add contributor information]
+**Koichi Nakayamada**
+De Anza College, AS Math for Transfer
+President, De Anza Human Computer Interaction  
+Project lead, application and pipeline architecture, ML pipeline design & integration, MI model development, EEG acquisition, data collection, testing, documentation
+
+**Alka Ukrani**
+University of Waterloo, BASc Biomedical Engineering (Co-op)  
+P300 model development, pipeline bug fixing
+
+**Ayan Syed**
+De Anza College, AS Computer Science for Transfer
+Robotic arm & computer vision hardware/software, arm control integration, testing, fine-tuning
+
+**Begench Gurbanov**
+UC San Diego, BS Computer Science  
+OpenBCI Cyton headset & Daisy module rental, initial project discussions
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
