@@ -11,7 +11,13 @@ movement (exhausting and cognitively demanding), Aura's architecture focuses on
 system handles the rest.
 
 Built from the ground up by undergraduate CS students at De Anza College,
-University of Waterloo, and UC San Diego.
+University of Waterloo, UC Berkeley, and UC San Diego.
+
+## Demo
+
+[![Watch the Aura working demo](assets/mq2.webp)](https://youtu.be/n4x-B_yTYeY)
+
+Click the image to watch the working demo on YouTube.
 
 ## Overview
 
